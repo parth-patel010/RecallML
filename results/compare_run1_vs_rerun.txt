@@ -1,0 +1,8 @@
+rows: 2080 vs 2080; common keys: 2080
+non-timing columns compared: 32
+  timing retrain_seconds: median ratio rerun/original = 0.88
+  timing seconds: median ratio rerun/original = 0.89
+  timing sisa_single_shard_seconds: median ratio rerun/original = 0.93
+  timing speedup: median ratio rerun/original = 1.00
+  timing train_seconds: median ratio rerun/original = 0.94
+IDENTICAL (non-timing)

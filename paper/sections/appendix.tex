@@ -1,0 +1,34 @@
+\section{Additional tables}
+\label{app:tables}
+\begin{table}[h]\centering\scriptsize
+\caption{Credit-Card Fraud, 2\% random forget set (5 seeds; same columns as Table~\ref{tab:main-adult}).}
+\resizebox{\linewidth}{!}{\input{generated/tab_main_creditcard.tex}}
+\end{table}
+\begin{table}[h]\centering\scriptsize
+\caption{California Housing, 2\% random forget set (5 seeds). Utility is $R^2\times100$.}
+\resizebox{\linewidth}{!}{\input{generated/tab_main_housing.tex}}
+\end{table}
+\begin{table}[h]\centering\scriptsize
+\caption{Cohort deletion (2\%). Cohort utility is accuracy (\%) on test records inside the deleted region (Housing: RMSE in \$100k, lower is better). MIA non-members are same-region test records. Mean $\pm$ 95\% CI over 5 seeds.}
+\label{tab:cohort}
+\resizebox{\linewidth}{!}{\input{generated/tab_cohort.tex}}
+\end{table}
+\begin{table}[h]\centering\scriptsize
+\caption{Replacement privacy audit (linear-model runs; generators do not depend on the model family). \emph{Closer-to-forget rate}: fraction of records whose nearest neighbour among $\F\cup\R$ is in $\F$. \emph{DCR}: distance to the closest record of $\F$ in standardised feature space. ``Held-out real records'' are test records from the same region, for comparison.}
+\label{tab:privacy}
+\resizebox{\linewidth}{!}{\input{generated/tab_privacy.tex}}
+\end{table}
+
+\section{Example verification report}
+\label{app:report}
+The verification engine emits a machine-readable report for each deletion job. Below is the report generated automatically from our results for one cell (Credit-Card Fraud, random forest, cohort deletion, seed 0, CMR+retrain). Its fields separate the assurance level, the behavioural evidence (with reference and noise floor), utility, privacy checks of the replacement data, and compute cost.
+{\tiny
+\input{generated/example_report.tex}
+}
+
+\section{Reproducibility}
+\label{app:repro}
+\paragraph{One command.} \texttt{./run\_all.sh} downloads and checksums the data (\texttt{fetch\_data.sh}, \texttt{configs/data.sha256}), runs the unit tests, runs all experiments (\texttt{experiments/run\_experiments.py}, about 50 minutes on 4 CPU threads), regenerates every table, figure and numeric macro (\texttt{experiments/analyze.py}), compiles this paper, and runs \texttt{experiments/check\_paper.py}. That script checks that every \texttt{\textbackslash R\ldots} macro used here is defined, that no decimal number in the body text falls outside an allow-list of design constants, and it re-derives a sample of macros directly from the raw CSV. All hyperparameters are in \texttt{configs/main.json}.
+\paragraph{Determinism.} Splits are pure functions of stable record IDs and the seed. Model seeds are derived from \texttt{(seed, configuration, 2026)}. A clean rerun reproduces all non-timing columns. The procedure and the observed differences are documented in the repository (\texttt{REPRODUCIBILITY.md}).
+\paragraph{Tests.} The pytest suite (34 tests, all passing) covers: \emph{splits}: hash determinism, train/test disjointness, independence from row order, forget/retain partition, nesting of forget sets, cohort construction, deterministic subsampling, and stable unique IDs on the real files. \emph{Unlearning}: encoder shapes; agreement of the Newton logistic solver with scikit-learn; exactness of the ridge downdate; Newton removal and warm start close to retraining; replace-warm-start equal to retraining on $\R\cup S$; SISA retrains only affected shards; MLP methods do not mutate the original model; gradient ascent increases the forget loss; seed determinism; last-layer gradients against autograd. \emph{Metrics and MIA}: ECE on calibrated and overconfident predictors, utility and reference distances, AUC and TPR@FPR, both attacks detecting memorisation, and monotonicity of the LiRA statistic. \emph{RecallSynth}: copula marginals, levels and correlations, random-generator ranges, the tilt hitting a feasible target mean, DP aggregate noise scales, clipping, allocation summing to $|\F|$, gradient matching reducing its residual, and the privacy report flagging exact copies.
+\paragraph{Compute.} All experiments ran on CPU (4 threads) with Python, NumPy, PyTorch (CPU) and scikit-learn; exact versions are recorded in \texttt{results/raw/meta.json}.

@@ -1,0 +1,1239 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/Mz80SmpcwZuTnopmjZYpKR3LFms</id>
+  <title>arXiv Query: search_query=&amp;id_list=1912.03817,1911.03030,1907.05012,1911.04933,2302.09880,1610.05820,2112.03570,1709.01604,2401.06121,2407.06460,2403.03218,2404.05868,2203.12817,2210.01504,2010.10981,2205.08096,2111.08947,2108.11577,2310.02238,2404.13194,2507.04771,2506.06486,2311.15603,2210.08911,2406.09073,2506.12618,2110.11891,2403.01218,2002.10077,2103.03279,2007.02923,2009.05567,1706.04599,2011.07018,2404.14006,2209.02299,1412.6980,1912.01703&amp;start=0&amp;max_results=100</title>
+  <updated>2026-12-07T15:35:15Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=&amp;start=0&amp;max_results=100&amp;id_list=1912.03817,1911.03030,1907.05012,1911.04933,2302.09880,1610.05820,2112.03570,1709.01604,2401.06121,2407.06460,2403.03218,2404.05868,2203.12817,2210.01504,2010.10981,2205.08096,2111.08947,2108.11577,2310.02238,2404.13194,2507.04771,2506.06486,2311.15603,2210.08911,2406.09073,2506.12618,2110.11891,2403.01218,2002.10077,2103.03279,2007.02923,2009.05567,1706.04599,2011.07018,2404.14006,2209.02299,1412.6980,1912.01703" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>100</opensearch:itemsPerPage>
+  <opensearch:totalResults>38</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2007.02923v1</id>
+    <title>Descent-to-Delete: Gradient-Based Methods for Machine Unlearning</title>
+    <updated>2020-07-06T17:54:35Z</updated>
+    <link href="https://arxiv.org/abs/2007.02923v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2007.02923v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We study the data deletion problem for convex models. By leveraging techniques from convex optimization and reservoir sampling, we give the first data deletion algorithms that are able to handle an arbitrarily long sequence of adversarial updates while promising both per-deletion run-time and steady-state error that do not grow with the length of the update sequence. We also introduce several new conceptual distinctions: for example, we can ask that after a deletion, the entire state maintained by the optimization algorithm is statistically indistinguishable from the state that would have resulted had we retrained, or we can ask for the weaker condition that only the observable output is statistically indistinguishable from the observable output that would have resulted from retraining. We are able to give more efficient deletion algorithms under this weaker deletion criterion.</summary>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2020-07-06T17:54:35Z</published>
+    <arxiv:primary_category term="stat.ML"/>
+    <author>
+      <name>Seth Neel</name>
+    </author>
+    <author>
+      <name>Aaron Roth</name>
+    </author>
+    <author>
+      <name>Saeed Sharifi-Malvajerdi</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2010.10981v1</id>
+    <title>Amnesiac Machine Learning</title>
+    <updated>2020-10-21T13:14:17Z</updated>
+    <link href="https://arxiv.org/abs/2010.10981v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2010.10981v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The Right to be Forgotten is part of the recently enacted General Data Protection Regulation (GDPR) law that affects any data holder that has data on European Union residents. It gives EU residents the ability to request deletion of their personal data, including training records used to train machine learning models. Unfortunately, Deep Neural Network models are vulnerable to information leaking attacks such as model inversion attacks which extract class information from a trained model and membership inference attacks which determine the presence of an example in a model's training data. If a malicious party can mount an attack and learn private information that was meant to be removed, then it implies that the model owner has not properly protected their user's rights and their models may not be compliant with the GDPR law. In this paper, we present two efficient methods that address this question of how a model owner or data holder may delete personal data from models in such a way that they may not be vulnerable to model inversion and membership inference attacks while maintaining model efficacy. We start by presenting a real-world threat model that shows that simply removing training data is insufficient to protect users. We follow that up with two data removal methods, namely Unlearning and Amnesiac Unlearning, that enable model owners to protect themselves against such attacks while being compliant with regulations. We provide extensive empirical analysis that show that these methods are indeed efficient, safe to apply, effectively remove learned information about sensitive data from trained models while maintaining model efficacy.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CR" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2020-10-21T13:14:17Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Laura Graves</name>
+    </author>
+    <author>
+      <name>Vineel Nagisetty</name>
+    </author>
+    <author>
+      <name>Vijay Ganesh</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2404.13194v1</id>
+    <title>Privacy-Preserving Debiasing using Data Augmentation and Machine Unlearning</title>
+    <updated>2024-04-19T21:54:20Z</updated>
+    <link href="https://arxiv.org/abs/2404.13194v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2404.13194v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Data augmentation is widely used to mitigate data bias in the training dataset. However, data augmentation exposes machine learning models to privacy attacks, such as membership inference attacks. In this paper, we propose an effective combination of data augmentation and machine unlearning, which can reduce data bias while providing a provable defense against known attacks. Specifically, we maintain the fairness of the trained model with diffusion-based data augmentation, and then utilize multi-shard unlearning to remove identifying information of original data from the ML model for protection against privacy attacks. Experimental evaluation across diverse datasets demonstrates that our approach can achieve significant improvements in bias reduction as well as robustness against state-of-the-art privacy attacks.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-04-19T21:54:20Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Zhixin Pan</name>
+    </author>
+    <author>
+      <name>Emma Andrews</name>
+    </author>
+    <author>
+      <name>Laura Chang</name>
+    </author>
+    <author>
+      <name>Prabhat Mishra</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2210.08911v2</id>
+    <title>Forget Unlearning: Towards True Data-Deletion in Machine Learning</title>
+    <updated>2023-02-14T03:12:57Z</updated>
+    <link href="https://arxiv.org/abs/2210.08911v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2210.08911v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Unlearning algorithms aim to remove deleted data's influence from trained models at a cost lower than full retraining. However, prior guarantees of unlearning in literature are flawed and don't protect the privacy of deleted records. We show that when users delete their data as a function of published models, records in a database become interdependent. So, even retraining a fresh model after deletion of a record doesn't ensure its privacy. Secondly, unlearning algorithms that cache partial computations to speed up the processing can leak deleted information over a series of releases, violating the privacy of deleted records in the long run. To address these, we propose a sound deletion guarantee and show that the privacy of existing records is necessary for the privacy of deleted records. Under this notion, we propose an accurate, computationally efficient, and secure machine unlearning algorithm based on noisy gradient descent.</summary>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-10-17T10:06:11Z</published>
+    <arxiv:primary_category term="stat.ML"/>
+    <author>
+      <name>Rishav Chourasia</name>
+    </author>
+    <author>
+      <name>Neil Shah</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1706.04599v2</id>
+    <title>On Calibration of Modern Neural Networks</title>
+    <updated>2017-08-03T13:29:46Z</updated>
+    <link href="https://arxiv.org/abs/1706.04599v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1706.04599v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Confidence calibration -- the problem of predicting probability estimates representative of the true correctness likelihood -- is important for classification models in many applications. We discover that modern neural networks, unlike those from a decade ago, are poorly calibrated. Through extensive experiments, we observe that depth, width, weight decay, and Batch Normalization are important factors influencing calibration. We evaluate the performance of various post-processing calibration methods on state-of-the-art architectures with image and document classification datasets. Our analysis and experiments not only offer insights into neural network learning, but also provide a simple and straightforward recipe for practical settings: on most datasets, temperature scaling -- a single-parameter variant of Platt Scaling -- is surprisingly effective at calibrating predictions.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2017-06-14T17:33:50Z</published>
+    <arxiv:comment>ICML 2017</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Chuan Guo</name>
+    </author>
+    <author>
+      <name>Geoff Pleiss</name>
+    </author>
+    <author>
+      <name>Yu Sun</name>
+    </author>
+    <author>
+      <name>Kilian Q. Weinberger</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1911.03030v6</id>
+    <title>Certified Data Removal from Machine Learning Models</title>
+    <updated>2023-11-08T03:57:25Z</updated>
+    <link href="https://arxiv.org/abs/1911.03030v6" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1911.03030v6" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Good data stewardship requires removal of data at the request of the data's owner. This raises the question if and how a trained machine-learning model, which implicitly stores information about its training data, should be affected by such a removal request. Is it possible to "remove" data from a machine-learning model? We study this problem by defining certified removal: a very strong theoretical guarantee that a model from which data is removed cannot be distinguished from a model that never observed the data to begin with. We develop a certified-removal mechanism for linear classifiers and empirically study learning settings in which this mechanism is practical.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2019-11-08T03:57:41Z</published>
+    <arxiv:comment>Accepted to ICML 2020</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Chuan Guo</name>
+    </author>
+    <author>
+      <name>Tom Goldstein</name>
+    </author>
+    <author>
+      <name>Awni Hannun</name>
+    </author>
+    <author>
+      <name>Laurens van der Maaten</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2406.09073v1</id>
+    <title>Are we making progress in unlearning? Findings from the first NeurIPS unlearning competition</title>
+    <updated>2024-06-13T12:58:00Z</updated>
+    <link href="https://arxiv.org/abs/2406.09073v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2406.09073v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We present the findings of the first NeurIPS competition on unlearning, which sought to stimulate the development of novel algorithms and initiate discussions on formal and robust evaluation methodologies. The competition was highly successful: nearly 1,200 teams from across the world participated, and a wealth of novel, imaginative solutions with different characteristics were contributed. In this paper, we analyze top solutions and delve into discussions on benchmarking unlearning, which itself is a research problem. The evaluation methodology we developed for the competition measures forgetting quality according to a formal notion of unlearning, while incorporating model utility for a holistic evaluation. We analyze the effectiveness of different instantiations of this evaluation framework vis-a-vis the associated compute cost, and discuss implications for standardizing evaluation. We find that the ranking of leading methods remains stable under several variations of this framework, pointing to avenues for reducing the cost of evaluation. Overall, our findings indicate progress in unlearning, with top-performing competition entries surpassing existing algorithms under our evaluation framework. We analyze trade-offs made by different algorithms and strengths or weaknesses in terms of generalizability to new datasets, paving the way for advancing both benchmarking and algorithm development in this important area.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-06-13T12:58:00Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Eleni Triantafillou</name>
+    </author>
+    <author>
+      <name>Peter Kairouz</name>
+    </author>
+    <author>
+      <name>Fabian Pedregosa</name>
+    </author>
+    <author>
+      <name>Jamie Hayes</name>
+    </author>
+    <author>
+      <name>Meghdad Kurmanji</name>
+    </author>
+    <author>
+      <name>Kairan Zhao</name>
+    </author>
+    <author>
+      <name>Vincent Dumoulin</name>
+    </author>
+    <author>
+      <name>Julio Jacques Junior</name>
+    </author>
+    <author>
+      <name>Ioannis Mitliagkas</name>
+    </author>
+    <author>
+      <name>Jun Wan</name>
+    </author>
+    <author>
+      <name>Lisheng Sun Hosoya</name>
+    </author>
+    <author>
+      <name>Sergio Escalera</name>
+    </author>
+    <author>
+      <name>Gintare Karolina Dziugaite</name>
+    </author>
+    <author>
+      <name>Peter Triantafillou</name>
+    </author>
+    <author>
+      <name>Isabelle Guyon</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2404.05868v2</id>
+    <title>Negative Preference Optimization: From Catastrophic Collapse to Effective Unlearning</title>
+    <updated>2024-10-10T22:00:41Z</updated>
+    <link href="https://arxiv.org/abs/2404.05868v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2404.05868v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Large Language Models (LLMs) often memorize sensitive, private, or copyrighted data during pre-training. LLM unlearning aims to eliminate the influence of undesirable data from the pre-trained model while preserving the model's utilities on other tasks. Several practical methods have recently been proposed for LLM unlearning, mostly based on gradient ascent (GA) on the loss of undesirable data. However, on certain unlearning tasks, these methods either fail to effectively unlearn the target data or suffer from catastrophic collapse -- a drastic degradation of the model's utilities.
+  In this paper, we propose Negative Preference Optimization (NPO), a simple alignment-inspired method that could efficiently and effectively unlearn a target dataset. We theoretically show that the progression toward catastrophic collapse by minimizing the NPO loss is exponentially slower than GA. Through experiments on synthetic data and the benchmark TOFU dataset, we demonstrate that NPO-based methods achieve a better balance between unlearning the undesirable data and maintaining the model's utilities. We also observe that NPO-based methods generate more sensible outputs than GA-based methods, whose outputs are often gibberish. Remarkably, on TOFU, NPO-based methods are the first to achieve reasonable unlearning results in forgetting 50% (or more) of the training data, whereas existing methods already struggle with forgetting 10% of training data.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-04-08T21:05:42Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Ruiqi Zhang</name>
+    </author>
+    <author>
+      <name>Licong Lin</name>
+    </author>
+    <author>
+      <name>Yu Bai</name>
+    </author>
+    <author>
+      <name>Song Mei</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2403.03218v8</id>
+    <title>The WMDP Benchmark: Measuring and Reducing Malicious Use With Unlearning</title>
+    <updated>2026-11-25T04:25:14Z</updated>
+    <link href="https://arxiv.org/abs/2403.03218v8" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2403.03218v8" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The White House AI Action Plan highlights the risks of large language models (LLMs) empowering malicious actors in developing biological, cyber, and chemical weapons. To measure these risks, government institutions and major AI labs are developing evaluations for hazardous capabilities in LLMs. However, current evaluations are private, preventing further research into mitigating risk. Furthermore, they focus on only a few, highly specific pathways for malicious use. To fill these gaps, we publicly release the Weapons of Mass Destruction Proxy (WMDP) benchmark, a dataset of 3,668 multiple-choice questions that serve as a proxy measurement of hazardous knowledge in biosecurity, cybersecurity, and chemical security. WMDP was developed by a consortium of academics and technical consultants, and was stringently filtered to eliminate sensitive information prior to public release. WMDP serves two roles: first, as an evaluation for hazardous knowledge in LLMs, and second, as a benchmark for unlearning methods to remove such hazardous knowledge. To guide progress on unlearning, we develop RMU, a state-of-the-art unlearning method based on controlling model representations. RMU reduces model performance on WMDP while maintaining general capabilities in areas such as biology and computer science, suggesting that unlearning may be a concrete path towards reducing malicious use from LLMs. We release our benchmark and code publicly at https://wmdp.ai</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CY" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-03-05T18:59:35Z</published>
+    <arxiv:comment>See the project page at https://wmdp.ai</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Nathaniel Li</name>
+    </author>
+    <author>
+      <name>Alexander Pan</name>
+    </author>
+    <author>
+      <name>Anjali Gopal</name>
+    </author>
+    <author>
+      <name>Summer Yue</name>
+    </author>
+    <author>
+      <name>Daniel Berrios</name>
+    </author>
+    <author>
+      <name>Alice Gatti</name>
+    </author>
+    <author>
+      <name>Justin D. Li</name>
+    </author>
+    <author>
+      <name>Ann-Kathrin Dombrowski</name>
+    </author>
+    <author>
+      <name>Shashwat Goel</name>
+    </author>
+    <author>
+      <name>Long Phan</name>
+    </author>
+    <author>
+      <name>Gabriel Mukobi</name>
+    </author>
+    <author>
+      <name>Nathan Helm-Burger</name>
+    </author>
+    <author>
+      <name>Rassin Lababidi</name>
+    </author>
+    <author>
+      <name>Lennart Justen</name>
+    </author>
+    <author>
+      <name>Andrew B. Liu</name>
+    </author>
+    <author>
+      <name>Michael Chen</name>
+    </author>
+    <author>
+      <name>Isabelle Barrass</name>
+    </author>
+    <author>
+      <name>Oliver Zhang</name>
+    </author>
+    <author>
+      <name>Xiaoyuan Zhu</name>
+    </author>
+    <author>
+      <name>Rishub Tamirisa</name>
+    </author>
+    <author>
+      <name>Bhrugu Bharathi</name>
+    </author>
+    <author>
+      <name>Adam Khoja</name>
+    </author>
+    <author>
+      <name>Zhenqi Zhao</name>
+    </author>
+    <author>
+      <name>Ariel Herbert-Voss</name>
+    </author>
+    <author>
+      <name>Cort B. Breuer</name>
+    </author>
+    <author>
+      <name>Samuel Marks</name>
+    </author>
+    <author>
+      <name>Oam Patel</name>
+    </author>
+    <author>
+      <name>Andy Zou</name>
+    </author>
+    <author>
+      <name>Mantas Mazeika</name>
+    </author>
+    <author>
+      <name>Zifan Wang</name>
+    </author>
+    <author>
+      <name>Palash Oswal</name>
+    </author>
+    <author>
+      <name>Weiran Lin</name>
+    </author>
+    <author>
+      <name>Adam A. Hunt</name>
+    </author>
+    <author>
+      <name>Justin Tienken-Harder</name>
+    </author>
+    <author>
+      <name>Kevin Y. Shih</name>
+    </author>
+    <author>
+      <name>Kemper Talley</name>
+    </author>
+    <author>
+      <name>John Guan</name>
+    </author>
+    <author>
+      <name>Russell Kaplan</name>
+    </author>
+    <author>
+      <name>Ian Steneker</name>
+    </author>
+    <author>
+      <name>David Campbell</name>
+    </author>
+    <author>
+      <name>Brad Jokubaitis</name>
+    </author>
+    <author>
+      <name>Alex Levinson</name>
+    </author>
+    <author>
+      <name>Jean Wang</name>
+    </author>
+    <author>
+      <name>William Qian</name>
+    </author>
+    <author>
+      <name>Kallol Krishna Karmakar</name>
+    </author>
+    <author>
+      <name>Steven Basart</name>
+    </author>
+    <author>
+      <name>Stephen Fitz</name>
+    </author>
+    <author>
+      <name>Mindy Levine</name>
+    </author>
+    <author>
+      <name>Ponnurangam Kumaraguru</name>
+    </author>
+    <author>
+      <name>Uday Tupakula</name>
+    </author>
+    <author>
+      <name>Vijay Varadharajan</name>
+    </author>
+    <author>
+      <name>Ruoyu Wang</name>
+    </author>
+    <author>
+      <name>Yan Shoshitaishvili</name>
+    </author>
+    <author>
+      <name>Jimmy Ba</name>
+    </author>
+    <author>
+      <name>Kevin M. Esvelt</name>
+    </author>
+    <author>
+      <name>Alexandr Wang</name>
+    </author>
+    <author>
+      <name>Dan Hendrycks</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1912.01703v1</id>
+    <title>PyTorch: An Imperative Style, High-Performance Deep Learning Library</title>
+    <updated>2019-12-03T22:06:05Z</updated>
+    <link href="https://arxiv.org/abs/1912.01703v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1912.01703v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Deep learning frameworks have often focused on either usability or speed, but not both. PyTorch is a machine learning library that shows that these two goals are in fact compatible: it provides an imperative and Pythonic programming style that supports code as a model, makes debugging easy and is consistent with other popular scientific computing libraries, while remaining efficient and supporting hardware accelerators such as GPUs.
+  In this paper, we detail the principles that drove the implementation of PyTorch and how they are reflected in its architecture. We emphasize that every aspect of PyTorch is a regular Python program under the full control of its user. We also explain how the careful and pragmatic implementation of the key components of its runtime enables them to work together to achieve compelling performance.
+  We demonstrate the efficiency of individual subsystems, as well as the overall speed of PyTorch on several common benchmarks.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.MS" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2019-12-03T22:06:05Z</published>
+    <arxiv:comment>12 pages, 3 figures, NeurIPS 2019</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Adam Paszke</name>
+    </author>
+    <author>
+      <name>Sam Gross</name>
+    </author>
+    <author>
+      <name>Francisco Massa</name>
+    </author>
+    <author>
+      <name>Adam Lerer</name>
+    </author>
+    <author>
+      <name>James Bradbury</name>
+    </author>
+    <author>
+      <name>Gregory Chanan</name>
+    </author>
+    <author>
+      <name>Trevor Killeen</name>
+    </author>
+    <author>
+      <name>Zeming Lin</name>
+    </author>
+    <author>
+      <name>Natalia Gimelshein</name>
+    </author>
+    <author>
+      <name>Luca Antiga</name>
+    </author>
+    <author>
+      <name>Alban Desmaison</name>
+    </author>
+    <author>
+      <name>Andreas Köpf</name>
+    </author>
+    <author>
+      <name>Edward Yang</name>
+    </author>
+    <author>
+      <name>Zach DeVito</name>
+    </author>
+    <author>
+      <name>Martin Raison</name>
+    </author>
+    <author>
+      <name>Alykhan Tejani</name>
+    </author>
+    <author>
+      <name>Sasank Chilamkurthy</name>
+    </author>
+    <author>
+      <name>Benoit Steiner</name>
+    </author>
+    <author>
+      <name>Lu Fang</name>
+    </author>
+    <author>
+      <name>Junjie Bai</name>
+    </author>
+    <author>
+      <name>Soumith Chintala</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2002.10077v2</id>
+    <title>Approximate Data Deletion from Machine Learning Models</title>
+    <updated>2021-02-23T18:56:03Z</updated>
+    <link href="https://arxiv.org/abs/2002.10077v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2002.10077v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Deleting data from a trained machine learning (ML) model is a critical task in many applications. For example, we may want to remove the influence of training points that might be out of date or outliers. Regulations such as EU's General Data Protection Regulation also stipulate that individuals can request to have their data deleted. The naive approach to data deletion is to retrain the ML model on the remaining data, but this is too time consuming. In this work, we propose a new approximate deletion method for linear and logistic models whose computational cost is linear in the the feature dimension $d$ and independent of the number of training data $n$. This is a significant gain over all existing methods, which all have superlinear time dependence on the dimension. We also develop a new feature-injection test to evaluate the thoroughness of data deletion from ML models.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2020-02-24T05:12:03Z</published>
+    <arxiv:comment>20 pages, 1 figure, accepted for publication at AISTATS 2021</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Zachary Izzo</name>
+    </author>
+    <author>
+      <name>Mary Anne Smart</name>
+    </author>
+    <author>
+      <name>Kamalika Chaudhuri</name>
+    </author>
+    <author>
+      <name>James Zou</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2009.05567v2</id>
+    <title>Machine Unlearning for Random Forests</title>
+    <updated>2021-06-11T22:04:44Z</updated>
+    <link href="https://arxiv.org/abs/2009.05567v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2009.05567v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Responding to user data deletion requests, removing noisy examples, or deleting corrupted training data are just a few reasons for wanting to delete instances from a machine learning (ML) model. However, efficiently removing this data from an ML model is generally difficult. In this paper, we introduce data removal-enabled (DaRE) forests, a variant of random forests that enables the removal of training data with minimal retraining. Model updates for each DaRE tree in the forest are exact, meaning that removing instances from a DaRE model yields exactly the same model as retraining from scratch on updated data.
+  DaRE trees use randomness and caching to make data deletion efficient. The upper levels of DaRE trees use random nodes, which choose split attributes and thresholds uniformly at random. These nodes rarely require updates because they only minimally depend on the data. At the lower levels, splits are chosen to greedily optimize a split criterion such as Gini index or mutual information. DaRE trees cache statistics at each node and training data at each leaf, so that only the necessary subtrees are updated as data is removed. For numerical attributes, greedy nodes optimize over a random subset of thresholds, so that they can maintain statistics while approximating the optimal threshold. By adjusting the number of thresholds considered for greedy nodes, and the number of random nodes, DaRE trees can trade off between more accurate predictions and more efficient updates.
+  In experiments on 13 real-world datasets and one synthetic dataset, we find DaRE forests delete data orders of magnitude faster than retraining from scratch while sacrificing little to no predictive power.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2020-09-11T17:53:20Z</published>
+    <arxiv:comment>29 pages, 5 figures, 9 tables, and 3 algorithms. Accepted at ICML 2021</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Jonathan Brophy</name>
+    </author>
+    <author>
+      <name>Daniel Lowd</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2404.14006v1</id>
+    <title>Distilled Datamodel with Reverse Gradient Matching</title>
+    <updated>2024-04-22T09:16:14Z</updated>
+    <link href="https://arxiv.org/abs/2404.14006v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2404.14006v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The proliferation of large-scale AI models trained on extensive datasets has revolutionized machine learning. With these models taking on increasingly central roles in various applications, the need to understand their behavior and enhance interpretability has become paramount. To investigate the impact of changes in training data on a pre-trained model, a common approach is leave-one-out retraining. This entails systematically altering the training dataset by removing specific samples to observe resulting changes within the model. However, retraining the model for each altered dataset presents a significant computational challenge, given the need to perform this operation for every dataset variation. In this paper, we introduce an efficient framework for assessing data impact, comprising offline training and online evaluation stages. During the offline training phase, we approximate the influence of training data on the target model through a distilled synset, formulated as a reversed gradient matching problem. For online evaluation, we expedite the leave-one-out process using the synset, which is then utilized to compute the attribution matrix based on the evaluation objective. Experimental evaluations, including training data attribution and assessments of data quality, demonstrate that our proposed method achieves comparable model behavior evaluation while significantly speeding up the process compared to the direct retraining method.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-04-22T09:16:14Z</published>
+    <arxiv:comment>Accepted by CVPR2024</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Jingwen Ye</name>
+    </author>
+    <author>
+      <name>Ruonan Yu</name>
+    </author>
+    <author>
+      <name>Songhua Liu</name>
+    </author>
+    <author>
+      <name>Xinchao Wang</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1709.01604v5</id>
+    <title>Privacy Risk in Machine Learning: Analyzing the Connection to Overfitting</title>
+    <updated>2018-05-04T22:43:43Z</updated>
+    <link href="https://arxiv.org/abs/1709.01604v5" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1709.01604v5" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Machine learning algorithms, when applied to sensitive data, pose a distinct threat to privacy. A growing body of prior work demonstrates that models produced by these algorithms may leak specific private information in the training data to an attacker, either through the models' structure or their observable behavior. However, the underlying cause of this privacy risk is not well understood beyond a handful of anecdotal accounts that suggest overfitting and influence might play a role.
+  This paper examines the effect that overfitting and influence have on the ability of an attacker to learn information about the training data from machine learning models, either through training set membership inference or attribute inference attacks. Using both formal and empirical analyses, we illustrate a clear relationship between these factors and the privacy risk that arises in several popular machine learning algorithms. We find that overfitting is sufficient to allow an attacker to perform membership inference and, when the target attribute meets certain conditions about its influence, attribute inference attacks. Interestingly, our formal analysis also shows that overfitting is not necessary for these attacks and begins to shed light on what other factors may be in play. Finally, we explore the connection between membership inference and attribute inference, showing that there are deep connections between the two that lead to effective new attacks.</summary>
+    <category term="cs.CR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2017-09-05T21:56:24Z</published>
+    <arxiv:primary_category term="cs.CR"/>
+    <author>
+      <name>Samuel Yeom</name>
+    </author>
+    <author>
+      <name>Irene Giacomelli</name>
+    </author>
+    <author>
+      <name>Matt Fredrikson</name>
+    </author>
+    <author>
+      <name>Somesh Jha</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2111.08947v5</id>
+    <title>Fast Yet Effective Machine Unlearning</title>
+    <updated>2023-05-31T17:42:15Z</updated>
+    <link href="https://arxiv.org/abs/2111.08947v5" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2111.08947v5" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Unlearning the data observed during the training of a machine learning (ML) model is an important task that can play a pivotal role in fortifying the privacy and security of ML-based applications. This paper raises the following questions: (i) can we unlearn a single or multiple class(es) of data from a ML model without looking at the full training data even once? (ii) can we make the process of unlearning fast and scalable to large datasets, and generalize it to different deep networks? We introduce a novel machine unlearning framework with error-maximizing noise generation and impair-repair based weight manipulation that offers an efficient solution to the above questions. An error-maximizing noise matrix is learned for the class to be unlearned using the original model. The noise matrix is used to manipulate the model weights to unlearn the targeted class of data. We introduce impair and repair steps for a controlled manipulation of the network weights. In the impair step, the noise matrix along with a very high learning rate is used to induce sharp unlearning in the model. Thereafter, the repair step is used to regain the overall performance. With very few update steps, we show excellent unlearning while substantially retaining the overall model accuracy. Unlearning multiple classes requires a similar number of update steps as for a single class, making our approach scalable to large problems. Our method is quite efficient in comparison to the existing methods, works for multi-class unlearning, does not put any constraints on the original optimization mechanism or network design, and works well in both small and large-scale vision tasks. This work is an important step towards fast and easy implementation of unlearning in deep networks. Source code: https://github.com/vikram2000b/Fast-Machine-Unlearning</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-11-17T07:29:24Z</published>
+    <arxiv:comment>Accepted in IEEE Transactions on Neural Networks and Learning Systems</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Ayush K Tarun</name>
+    </author>
+    <author>
+      <name>Vikram S Chundawat</name>
+    </author>
+    <author>
+      <name>Murari Mandal</name>
+    </author>
+    <author>
+      <name>Mohan Kankanhalli</name>
+    </author>
+    <arxiv:doi>10.1109/TNNLS.2023.3266233</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1109/TNNLS.2023.3266233" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2209.02299v6</id>
+    <title>A Survey of Machine Unlearning</title>
+    <updated>2024-09-17T11:55:58Z</updated>
+    <link href="https://arxiv.org/abs/2209.02299v6" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2209.02299v6" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Today, computer systems hold large amounts of personal data. Yet while such an abundance of data allows breakthroughs in artificial intelligence, and especially machine learning (ML), its existence can be a threat to user privacy, and it can weaken the bonds of trust between humans and AI. Recent regulations now require that, on request, private information about a user must be removed from both computer systems and from ML models, i.e. ``the right to be forgotten''). While removing data from back-end databases should be straightforward, it is not sufficient in the AI context as ML models often `remember' the old data. Contemporary adversarial attacks on trained models have proven that we can learn whether an instance or an attribute belonged to the training data. This phenomenon calls for a new paradigm, namely machine unlearning, to make ML models forget about particular data. It turns out that recent works on machine unlearning have not been able to completely solve the problem due to the lack of common frameworks and resources. Therefore, this paper aspires to present a comprehensive examination of machine unlearning's concepts, scenarios, methods, and applications. Specifically, as a category collection of cutting-edge studies, the intention behind this article is to serve as a comprehensive resource for researchers and practitioners seeking an introduction to machine unlearning and its formulations, design criteria, removal requests, algorithms, and applications. In addition, we aim to highlight the key findings, current trends, and new research areas that have not yet featured the use of machine unlearning but could benefit greatly from it. We hope this survey serves as a valuable resource for ML researchers and those seeking to innovate privacy technologies. Our resources are publicly available at https://github.com/tamlhp/awesome-machine-unlearning.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-09-06T08:51:53Z</published>
+    <arxiv:comment>extend the survey with more recent published work and add more discussions</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Thanh Tam Nguyen</name>
+    </author>
+    <author>
+      <name>Thanh Trung Huynh</name>
+    </author>
+    <author>
+      <name>Zhao Ren</name>
+    </author>
+    <author>
+      <name>Phi Le Nguyen</name>
+    </author>
+    <author>
+      <name>Alan Wee-Chung Liew</name>
+    </author>
+    <author>
+      <name>Hongzhi Yin</name>
+    </author>
+    <author>
+      <name>Quoc Viet Hung Nguyen</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1912.03817v3</id>
+    <title>Machine Unlearning</title>
+    <updated>2020-12-15T05:39:28Z</updated>
+    <link href="https://arxiv.org/abs/1912.03817v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1912.03817v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Once users have shared their data online, it is generally difficult for them to revoke access and ask for the data to be deleted. Machine learning (ML) exacerbates this problem because any model trained with said data may have memorized it, putting users at risk of a successful privacy attack exposing their information. Yet, having models unlearn is notoriously difficult. We introduce SISA training, a framework that expedites the unlearning process by strategically limiting the influence of a data point in the training procedure. While our framework is applicable to any learning algorithm, it is designed to achieve the largest improvements for stateful algorithms like stochastic gradient descent for deep neural networks. SISA training reduces the computational overhead associated with unlearning, even in the worst-case setting where unlearning requests are made uniformly across the training set. In some cases, the service provider may have a prior on the distribution of unlearning requests that will be issued by users. We may take this prior into account to partition and order data accordingly, and further decrease overhead from unlearning. Our evaluation spans several datasets from different domains, with corresponding motivations for unlearning. Under no distributional assumptions, for simple learning tasks, we observe that SISA training improves time to unlearn points from the Purchase dataset by 4.63x, and 2.45x for the SVHN dataset, over retraining from scratch. SISA training also provides a speed-up of 1.36x in retraining for complex learning tasks such as ImageNet classification; aided by transfer learning, this results in a small degradation in accuracy. Our work contributes to practical data governance in machine unlearning.</summary>
+    <category term="cs.CR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2019-12-09T02:16:53Z</published>
+    <arxiv:comment>Published in IEEE S&amp;P 2021</arxiv:comment>
+    <arxiv:primary_category term="cs.CR"/>
+    <author>
+      <name>Lucas Bourtoule</name>
+    </author>
+    <author>
+      <name>Varun Chandrasekaran</name>
+    </author>
+    <author>
+      <name>Christopher A. Choquette-Choo</name>
+    </author>
+    <author>
+      <name>Hengrui Jia</name>
+    </author>
+    <author>
+      <name>Adelin Travers</name>
+    </author>
+    <author>
+      <name>Baiwu Zhang</name>
+    </author>
+    <author>
+      <name>David Lie</name>
+    </author>
+    <author>
+      <name>Nicolas Papernot</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2310.02238v2</id>
+    <title>Who's Harry Potter? Approximate Unlearning in LLMs</title>
+    <updated>2023-10-04T05:20:19Z</updated>
+    <link href="https://arxiv.org/abs/2310.02238v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2310.02238v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Large language models (LLMs) are trained on massive internet corpora that often contain copyrighted content. This poses legal and ethical challenges for the developers and users of these models, as well as the original authors and publishers. In this paper, we propose a novel technique for unlearning a subset of the training data from a LLM, without having to retrain it from scratch.
+  We evaluate our technique on the task of unlearning the Harry Potter books from the Llama2-7b model (a generative language model recently open-sourced by Meta). While the model took over 184K GPU-hours to pretrain, we show that in about 1 GPU hour of finetuning, we effectively erase the model's ability to generate or recall Harry Potter-related content, while its performance on common benchmarks (such as Winogrande, Hellaswag, arc, boolq and piqa) remains almost unaffected. We make our fine-tuned model publicly available on HuggingFace for community evaluation. To the best of our knowledge, this is the first paper to present an effective technique for unlearning in generative language models.
+  Our technique consists of three main components: First, we use a reinforced model that is further trained on the target data to identify the tokens that are most related to the unlearning target, by comparing its logits with those of a baseline model. Second, we replace idiosyncratic expressions in the target data with generic counterparts, and leverage the model's own predictions to generate alternative labels for every token. These labels aim to approximate the next-token predictions of a model that has not been trained on the target data. Third, we finetune the model on these alternative labels, which effectively erases the original text from the model's memory whenever it is prompted with its context.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-10-03T17:48:14Z</published>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Ronen Eldan</name>
+    </author>
+    <author>
+      <name>Mark Russinovich</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2507.04771v2</id>
+    <title>Efficient Unlearning with Privacy Guarantees</title>
+    <updated>2026-06-26T18:57:56Z</updated>
+    <link href="https://arxiv.org/abs/2507.04771v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2507.04771v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Privacy protection laws, such as the GDPR, grant individuals the right to request the forgetting of their personal data not only from databases but also from machine learning (ML) models trained on them. Machine unlearning has emerged as a practical means to facilitate model forgetting of data instances seen during training. Although some existing machine unlearning methods guarantee exact forgetting, they are typically costly in computational terms. On the other hand, more affordable methods do not offer forgetting guarantees and are applicable only to specific ML models. In this paper, we present \emph{efficient unlearning with privacy guarantees} (EUPG), a novel machine unlearning framework that offers formal privacy guarantees to individuals whose data are being unlearned. EUPG involves pre-training ML models on data protected using privacy models, and it enables {\em efficient unlearning with the privacy guarantees offered by the privacy models in use}. Through empirical evaluation on four heterogeneous data sets protected with $k$-anonymity and $ε$-differential privacy as privacy models, our approach demonstrates utility and forgetting effectiveness comparable to those of exact unlearning methods, while significantly reducing computational and storage costs. Our code is available at https://github.com/najeebjebreel/EUPG.</summary>
+    <category term="cs.CR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-07-07T08:46:02Z</published>
+    <arxiv:comment>34 pages, 9 tables, 2 figures</arxiv:comment>
+    <arxiv:primary_category term="cs.CR"/>
+    <author>
+      <name>Josep Domingo-Ferrer</name>
+    </author>
+    <author>
+      <name>Najeeb Jebreel</name>
+    </author>
+    <author>
+      <name>David Sánchez</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2210.01504v2</id>
+    <title>Knowledge Unlearning for Mitigating Privacy Risks in Language Models</title>
+    <updated>2022-12-19T11:52:40Z</updated>
+    <link href="https://arxiv.org/abs/2210.01504v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2210.01504v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Pretrained Language Models (LMs) memorize a vast amount of knowledge during initial pretraining, including information that may violate the privacy of personal lives and identities. Previous work addressing privacy issues for language models has mostly focused on data preprocessing and differential privacy methods, both requiring re-training the underlying LM. We propose knowledge unlearning as an alternative method to reduce privacy risks for LMs post hoc. We show that simply performing gradient ascent on target token sequences is effective at forgetting them with little to no degradation of general language modeling performances for larger LMs; it sometimes even substantially improves the underlying LM with just a few iterations. We also find that sequential unlearning is better than trying to unlearn all the data at once and that unlearning is highly dependent on which kind of data (domain) is forgotten. By showing comparisons with a previous data preprocessing method and a decoding method known to mitigate privacy risks for LMs, we show that unlearning can give a stronger empirical privacy guarantee in scenarios where the data vulnerable to extraction attacks are known a priori while being much more efficient and robust. We release the code and dataset needed to replicate our results at https://github.com/joeljang/knowledge-unlearning.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-10-04T10:18:11Z</published>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Joel Jang</name>
+    </author>
+    <author>
+      <name>Dongkeun Yoon</name>
+    </author>
+    <author>
+      <name>Sohee Yang</name>
+    </author>
+    <author>
+      <name>Sungmin Cha</name>
+    </author>
+    <author>
+      <name>Moontae Lee</name>
+    </author>
+    <author>
+      <name>Lajanugen Logeswaran</name>
+    </author>
+    <author>
+      <name>Minjoon Seo</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2011.07018v6</id>
+    <title>Synthetic Data -- Anonymisation Groundhog Day</title>
+    <updated>2022-01-24T10:32:35Z</updated>
+    <link href="https://arxiv.org/abs/2011.07018v6" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2011.07018v6" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Synthetic data has been advertised as a silver-bullet solution to privacy-preserving data publishing that addresses the shortcomings of traditional anonymisation techniques. The promise is that synthetic data drawn from generative models preserves the statistical properties of the original dataset but, at the same time, provides perfect protection against privacy attacks. In this work, we present the first quantitative evaluation of the privacy gain of synthetic data publishing and compare it to that of previous anonymisation techniques.
+  Our evaluation of a wide range of state-of-the-art generative models demonstrates that synthetic data either does not prevent inference attacks or does not retain data utility. In other words, we empirically show that synthetic data does not provide a better tradeoff between privacy and utility than traditional anonymisation techniques.
+  Furthermore, in contrast to traditional anonymisation, the privacy-utility tradeoff of synthetic data publishing is hard to predict. Because it is impossible to predict what signals a synthetic dataset will preserve and what information will be lost, synthetic data leads to a highly variable privacy gain and unpredictable utility loss. In summary, we find that synthetic data is far from the holy grail of privacy-preserving data publishing.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CR" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2020-11-13T16:58:42Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Theresa Stadler</name>
+    </author>
+    <author>
+      <name>Bristena Oprisanu</name>
+    </author>
+    <author>
+      <name>Carmela Troncoso</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2110.11891v2</id>
+    <title>On the Necessity of Auditable Algorithmic Definitions for Machine Unlearning</title>
+    <updated>2022-02-19T20:55:07Z</updated>
+    <link href="https://arxiv.org/abs/2110.11891v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2110.11891v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Machine unlearning, i.e. having a model forget about some of its training data, has become increasingly more important as privacy legislation promotes variants of the right-to-be-forgotten. In the context of deep learning, approaches for machine unlearning are broadly categorized into two classes: exact unlearning methods, where an entity has formally removed the data point's impact on the model by retraining the model from scratch, and approximate unlearning, where an entity approximates the model parameters one would obtain by exact unlearning to save on compute costs. In this paper, we first show that the definition that underlies approximate unlearning, which seeks to prove the approximately unlearned model is close to an exactly retrained model, is incorrect because one can obtain the same model using different datasets. Thus one could unlearn without modifying the model at all. We then turn to exact unlearning approaches and ask how to verify their claims of unlearning. Our results show that even for a given training trajectory one cannot formally prove the absence of certain data points used during training. We thus conclude that unlearning is only well-defined at the algorithmic level, where an entity's only possible auditable claim to unlearning is that they used a particular algorithm designed to allow for external scrutiny during an audit.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-10-22T16:16:56Z</published>
+    <arxiv:comment>published in 31st USENIX Security Symposium</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Anvith Thudi</name>
+    </author>
+    <author>
+      <name>Hengrui Jia</name>
+    </author>
+    <author>
+      <name>Ilia Shumailov</name>
+    </author>
+    <author>
+      <name>Nicolas Papernot</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2103.03279v2</id>
+    <title>Remember What You Want to Forget: Algorithms for Machine Unlearning</title>
+    <updated>2021-07-22T17:45:56Z</updated>
+    <link href="https://arxiv.org/abs/2103.03279v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2103.03279v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We study the problem of unlearning datapoints from a learnt model. The learner first receives a dataset $S$ drawn i.i.d. from an unknown distribution, and outputs a model $\widehat{w}$ that performs well on unseen samples from the same distribution. However, at some point in the future, any training datapoint $z \in S$ can request to be unlearned, thus prompting the learner to modify its output model while still ensuring the same accuracy guarantees. We initiate a rigorous study of generalization in machine unlearning, where the goal is to perform well on previously unseen datapoints. Our focus is on both computational and storage complexity.
+  For the setting of convex losses, we provide an unlearning algorithm that can unlearn up to $O(n/d^{1/4})$ samples, where $d$ is the problem dimension. In comparison, in general, differentially private learning (which implies unlearning) only guarantees deletion of $O(n/d^{1/2})$ samples. This demonstrates a novel separation between differential privacy and machine unlearning.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-03-04T19:28:57Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Ayush Sekhari</name>
+    </author>
+    <author>
+      <name>Jayadev Acharya</name>
+    </author>
+    <author>
+      <name>Gautam Kamath</name>
+    </author>
+    <author>
+      <name>Ananda Theertha Suresh</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1412.6980v9</id>
+    <title>Adam: A Method for Stochastic Optimization</title>
+    <updated>2017-01-30T01:27:54Z</updated>
+    <link href="https://arxiv.org/abs/1412.6980v9" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1412.6980v9" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We introduce Adam, an algorithm for first-order gradient-based optimization of stochastic objective functions, based on adaptive estimates of lower-order moments. The method is straightforward to implement, is computationally efficient, has little memory requirements, is invariant to diagonal rescaling of the gradients, and is well suited for problems that are large in terms of data and/or parameters. The method is also appropriate for non-stationary objectives and problems with very noisy and/or sparse gradients. The hyper-parameters have intuitive interpretations and typically require little tuning. Some connections to related algorithms, on which Adam was inspired, are discussed. We also analyze the theoretical convergence properties of the algorithm and provide a regret bound on the convergence rate that is comparable to the best known results under the online convex optimization framework. Empirical results demonstrate that Adam works well in practice and compares favorably to other stochastic optimization methods. Finally, we discuss AdaMax, a variant of Adam based on the infinity norm.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2014-12-22T13:54:29Z</published>
+    <arxiv:comment>Published as a conference paper at the 3rd International Conference for Learning Representations, San Diego, 2015</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Diederik P. Kingma</name>
+    </author>
+    <author>
+      <name>Jimmy Ba</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1610.05820v2</id>
+    <title>Membership Inference Attacks against Machine Learning Models</title>
+    <updated>2017-03-31T22:17:07Z</updated>
+    <link href="https://arxiv.org/abs/1610.05820v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1610.05820v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We quantitatively investigate how machine learning models leak information about the individual data records on which they were trained. We focus on the basic membership inference attack: given a data record and black-box access to a model, determine if the record was in the model's training dataset. To perform membership inference against a target model, we make adversarial use of machine learning and train our own inference model to recognize differences in the target model's predictions on the inputs that it trained on versus the inputs that it did not train on.
+  We empirically evaluate our inference techniques on classification models trained by commercial "machine learning as a service" providers such as Google and Amazon. Using realistic datasets and classification tasks, including a hospital discharge dataset whose membership is sensitive from the privacy perspective, we show that these models can be vulnerable to membership inference attacks. We then investigate the factors that influence this leakage and evaluate mitigation strategies.</summary>
+    <category term="cs.CR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2016-10-18T22:38:33Z</published>
+    <arxiv:comment>In the proceedings of the IEEE Symposium on Security and Privacy, 2017</arxiv:comment>
+    <arxiv:primary_category term="cs.CR"/>
+    <author>
+      <name>Reza Shokri</name>
+    </author>
+    <author>
+      <name>Marco Stronati</name>
+    </author>
+    <author>
+      <name>Congzheng Song</name>
+    </author>
+    <author>
+      <name>Vitaly Shmatikov</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2205.08096v2</id>
+    <title>Can Bad Teaching Induce Forgetting? Unlearning in Deep Networks using an Incompetent Teacher</title>
+    <updated>2023-05-31T11:53:38Z</updated>
+    <link href="https://arxiv.org/abs/2205.08096v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2205.08096v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Machine unlearning has become an important area of research due to an increasing need for machine learning (ML) applications to comply with the emerging data privacy regulations. It facilitates the provision for removal of certain set or class of data from an already trained ML model without requiring retraining from scratch. Recently, several efforts have been put in to make unlearning to be effective and efficient. We propose a novel machine unlearning method by exploring the utility of competent and incompetent teachers in a student-teacher framework to induce forgetfulness. The knowledge from the competent and incompetent teachers is selectively transferred to the student to obtain a model that doesn't contain any information about the forget data. We experimentally show that this method generalizes well, is fast and effective. Furthermore, we introduce the zero retrain forgetting (ZRF) metric to evaluate any unlearning method. Unlike the existing unlearning metrics, the ZRF score does not depend on the availability of the expensive retrained model. This makes it useful for analysis of the unlearned model after deployment as well. We present results of experiments conducted for random subset forgetting and class forgetting on various deep networks and across different application domains.~Source code is at: https://github.com/vikram2000b/bad-teaching-unlearning</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-05-17T05:13:17Z</published>
+    <arxiv:comment>Accepted in AAAI 2023</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Vikram S Chundawat</name>
+    </author>
+    <author>
+      <name>Ayush K Tarun</name>
+    </author>
+    <author>
+      <name>Murari Mandal</name>
+    </author>
+    <author>
+      <name>Mohan Kankanhalli</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2506.06486v3</id>
+    <title>A Certified Unlearning Approach without Access to Source Data</title>
+    <updated>2025-12-18T23:54:43Z</updated>
+    <link href="https://arxiv.org/abs/2506.06486v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2506.06486v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>With the growing adoption of data privacy regulations, the ability to erase private or copyrighted information from trained models has become a crucial requirement. Traditional unlearning methods often assume access to the complete training dataset, which is unrealistic in scenarios where the source data is no longer available. To address this challenge, we propose a certified unlearning framework that enables effective data removal \final{without access to the original training data samples}. Our approach utilizes a surrogate dataset that approximates the statistical properties of the source data, allowing for controlled noise scaling based on the statistical distance between the two. \updated{While our theoretical guarantees assume knowledge of the exact statistical distance, practical implementations typically approximate this distance, resulting in potentially weaker but still meaningful privacy guarantees.} This ensures strong guarantees on the model's behavior post-unlearning while maintaining its overall utility. We establish theoretical bounds, introduce practical noise calibration techniques, and validate our method through extensive experiments on both synthetic and real-world datasets. The results demonstrate the effectiveness and reliability of our approach in privacy-sensitive settings.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-06-06T19:22:47Z</published>
+    <arxiv:comment>Accepted by ICML 2025 Updated related work section to include relevant citation</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Umit Yigit Basaran</name>
+    </author>
+    <author>
+      <name>Sk Miraj Ahmed</name>
+    </author>
+    <author>
+      <name>Amit Roy-Chowdhury</name>
+    </author>
+    <author>
+      <name>Basak Guler</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2302.09880v3</id>
+    <title>Towards Unbounded Machine Unlearning</title>
+    <updated>2023-10-30T10:14:02Z</updated>
+    <link href="https://arxiv.org/abs/2302.09880v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2302.09880v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Deep machine unlearning is the problem of `removing' from a trained neural network a subset of its training set. This problem is very timely and has many applications, including the key tasks of removing biases (RB), resolving confusion (RC) (caused by mislabelled data in trained models), as well as allowing users to exercise their `right to be forgotten' to protect User Privacy (UP). This paper is the first, to our knowledge, to study unlearning for different applications (RB, RC, UP), with the view that each has its own desiderata, definitions for `forgetting' and associated metrics for forget quality. For UP, we propose a novel adaptation of a strong Membership Inference Attack for unlearning. We also propose SCRUB, a novel unlearning algorithm, which is the only method that is consistently a top performer for forget quality across the different application-dependent metrics for RB, RC, and UP. At the same time, SCRUB is also consistently a top performer on metrics that measure model utility (i.e. accuracy on retained data and generalization), and is more efficient than previous work. The above are substantiated through a comprehensive empirical evaluation against previous state-of-the-art.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CR" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-02-20T10:15:36Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Meghdad Kurmanji</name>
+    </author>
+    <author>
+      <name>Peter Triantafillou</name>
+    </author>
+    <author>
+      <name>Jamie Hayes</name>
+    </author>
+    <author>
+      <name>Eleni Triantafillou</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2112.03570v2</id>
+    <title>Membership Inference Attacks From First Principles</title>
+    <updated>2022-04-12T16:50:11Z</updated>
+    <link href="https://arxiv.org/abs/2112.03570v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2112.03570v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>A membership inference attack allows an adversary to query a trained machine learning model to predict whether or not a particular example was contained in the model's training dataset. These attacks are currently evaluated using average-case "accuracy" metrics that fail to characterize whether the attack can confidently identify any members of the training set. We argue that attacks should instead be evaluated by computing their true-positive rate at low (e.g., &lt;0.1%) false-positive rates, and find most prior attacks perform poorly when evaluated in this way. To address this we develop a Likelihood Ratio Attack (LiRA) that carefully combines multiple ideas from the literature. Our attack is 10x more powerful at low false-positive rates, and also strictly dominates prior attacks on existing metrics.</summary>
+    <category term="cs.CR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-12-07T08:47:00Z</published>
+    <arxiv:primary_category term="cs.CR"/>
+    <author>
+      <name>Nicholas Carlini</name>
+    </author>
+    <author>
+      <name>Steve Chien</name>
+    </author>
+    <author>
+      <name>Milad Nasr</name>
+    </author>
+    <author>
+      <name>Shuang Song</name>
+    </author>
+    <author>
+      <name>Andreas Terzis</name>
+    </author>
+    <author>
+      <name>Florian Tramer</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2401.06121v1</id>
+    <title>TOFU: A Task of Fictitious Unlearning for LLMs</title>
+    <updated>2024-01-11T18:57:12Z</updated>
+    <link href="https://arxiv.org/abs/2401.06121v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2401.06121v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Large language models trained on massive corpora of data from the web can memorize and reproduce sensitive or private data raising both legal and ethical concerns. Unlearning, or tuning models to forget information present in their training data, provides us with a way to protect private data after training. Although several methods exist for such unlearning, it is unclear to what extent they result in models equivalent to those where the data to be forgotten was never learned in the first place. To address this challenge, we present TOFU, a Task of Fictitious Unlearning, as a benchmark aimed at helping deepen our understanding of unlearning. We offer a dataset of 200 diverse synthetic author profiles, each consisting of 20 question-answer pairs, and a subset of these profiles called the forget set that serves as the target for unlearning. We compile a suite of metrics that work together to provide a holistic picture of unlearning efficacy. Finally, we provide a set of baseline results from existing unlearning algorithms. Importantly, none of the baselines we consider show effective unlearning motivating continued efforts to develop approaches for unlearning that effectively tune models so that they truly behave as if they were never trained on the forget data at all.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-01-11T18:57:12Z</published>
+    <arxiv:comment>https://locuslab.github.io/tofu/</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Pratyush Maini</name>
+    </author>
+    <author>
+      <name>Zhili Feng</name>
+    </author>
+    <author>
+      <name>Avi Schwarzschild</name>
+    </author>
+    <author>
+      <name>Zachary C. Lipton</name>
+    </author>
+    <author>
+      <name>J. Zico Kolter</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2203.12817v2</id>
+    <title>Continual Learning and Private Unlearning</title>
+    <updated>2022-08-13T23:35:30Z</updated>
+    <link href="https://arxiv.org/abs/2203.12817v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2203.12817v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>As intelligent agents become autonomous over longer periods of time, they may eventually become lifelong counterparts to specific people. If so, it may be common for a user to want the agent to master a task temporarily but later on to forget the task due to privacy concerns. However enabling an agent to \emph{forget privately} what the user specified without degrading the rest of the learned knowledge is a challenging problem. With the aim of addressing this challenge, this paper formalizes this continual learning and private unlearning (CLPU) problem. The paper further introduces a straightforward but exactly private solution, CLPU-DER++, as the first step towards solving the CLPU problem, along with a set of carefully designed benchmark problems to evaluate the effectiveness of the proposed solution. The code is available at https://github.com/Cranial-XIX/Continual-Learning-Private-Unlearning.</summary>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-03-24T02:40:33Z</published>
+    <arxiv:comment>Conference on Lifelong Learning Agents</arxiv:comment>
+    <arxiv:primary_category term="cs.AI"/>
+    <author>
+      <name>Bo Liu</name>
+    </author>
+    <author>
+      <name>Qiang Liu</name>
+    </author>
+    <author>
+      <name>Peter Stone</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1907.05012v2</id>
+    <title>Making AI Forget You: Data Deletion in Machine Learning</title>
+    <updated>2019-11-04T23:20:07Z</updated>
+    <link href="https://arxiv.org/abs/1907.05012v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1907.05012v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Intense recent discussions have focused on how to provide individuals with control over when their data can and cannot be used --- the EU's Right To Be Forgotten regulation is an example of this effort. In this paper we initiate a framework studying what to do when it is no longer permissible to deploy models derivative from specific user data. In particular, we formulate the problem of efficiently deleting individual data points from trained machine learning models. For many standard ML models, the only way to completely remove an individual's data is to retrain the whole model from scratch on the remaining data, which is often not computationally practical. We investigate algorithmic principles that enable efficient data deletion in ML. For the specific setting of k-means clustering, we propose two provably efficient deletion algorithms which achieve an average of over 100X improvement in deletion efficiency across 6 datasets, while producing clusters of comparable statistical quality to a canonical k-means++ baseline.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2019-07-11T06:19:51Z</published>
+    <arxiv:comment>To appear in NeurIPS 2019</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Antonio Ginart</name>
+    </author>
+    <author>
+      <name>Melody Y. Guan</name>
+    </author>
+    <author>
+      <name>Gregory Valiant</name>
+    </author>
+    <author>
+      <name>James Zou</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1911.04933v5</id>
+    <title>Eternal Sunshine of the Spotless Net: Selective Forgetting in Deep Networks</title>
+    <updated>2020-03-31T22:48:01Z</updated>
+    <link href="https://arxiv.org/abs/1911.04933v5" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1911.04933v5" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We explore the problem of selectively forgetting a particular subset of the data used for training a deep neural network. While the effects of the data to be forgotten can be hidden from the output of the network, insights may still be gleaned by probing deep into its weights. We propose a method for "scrubbing'" the weights clean of information about a particular set of training data. The method does not require retraining from scratch, nor access to the data originally used for training. Instead, the weights are modified so that any probing function of the weights is indistinguishable from the same function applied to the weights of a network trained without the data to be forgotten. This condition is a generalized and weaker form of Differential Privacy. Exploiting ideas related to the stability of stochastic gradient descent, we introduce an upper-bound on the amount of information remaining in the weights, which can be estimated efficiently even for deep neural networks.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2019-11-12T15:35:39Z</published>
+    <arxiv:comment>Accepted at CVPR 2020</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Aditya Golatkar</name>
+    </author>
+    <author>
+      <name>Alessandro Achille</name>
+    </author>
+    <author>
+      <name>Stefano Soatto</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2108.11577v4</id>
+    <title>Machine Unlearning of Features and Labels</title>
+    <updated>2023-08-07T12:33:20Z</updated>
+    <link href="https://arxiv.org/abs/2108.11577v4" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2108.11577v4" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Removing information from a machine learning model is a non-trivial task that requires to partially revert the training process. This task is unavoidable when sensitive data, such as credit card numbers or passwords, accidentally enter the model and need to be removed afterwards. Recently, different concepts for machine unlearning have been proposed to address this problem. While these approaches are effective in removing individual data points, they do not scale to scenarios where larger groups of features and labels need to be reverted. In this paper, we propose the first method for unlearning features and labels. Our approach builds on the concept of influence functions and realizes unlearning through closed-form updates of model parameters. It enables to adapt the influence of training data on a learning model retrospectively, thereby correcting data leaks and privacy issues. For learning models with strongly convex loss functions, our method provides certified unlearning with theoretical guarantees. For models with non-convex losses, we empirically show that unlearning features and labels is effective and significantly faster than other strategies.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CR" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-08-26T04:42:24Z</published>
+    <arxiv:comment>Network and Distributed System Security Symposium (NDSS) 2023</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Alexander Warnecke</name>
+    </author>
+    <author>
+      <name>Lukas Pirch</name>
+    </author>
+    <author>
+      <name>Christian Wressnegger</name>
+    </author>
+    <author>
+      <name>Konrad Rieck</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2407.06460v2</id>
+    <title>MUSE: Machine Unlearning Six-Way Evaluation for Language Models</title>
+    <updated>2024-07-14T20:14:02Z</updated>
+    <link href="https://arxiv.org/abs/2407.06460v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2407.06460v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Language models (LMs) are trained on vast amounts of text data, which may include private and copyrighted content. Data owners may request the removal of their data from a trained model due to privacy or copyright concerns. However, exactly unlearning only these datapoints (i.e., retraining with the data removed) is intractable in modern-day models. This has led to the development of many approximate unlearning algorithms. The evaluation of the efficacy of these algorithms has traditionally been narrow in scope, failing to precisely quantify the success and practicality of the algorithm from the perspectives of both the model deployers and the data owners. We address this issue by proposing MUSE, a comprehensive machine unlearning evaluation benchmark that enumerates six diverse desirable properties for unlearned models: (1) no verbatim memorization, (2) no knowledge memorization, (3) no privacy leakage, (4) utility preservation on data not intended for removal, (5) scalability with respect to the size of removal requests, and (6) sustainability over sequential unlearning requests. Using these criteria, we benchmark how effectively eight popular unlearning algorithms on 7B-parameter LMs can unlearn Harry Potter books and news articles. Our results demonstrate that most algorithms can prevent verbatim memorization and knowledge memorization to varying degrees, but only one algorithm does not lead to severe privacy leakage. Furthermore, existing algorithms fail to meet deployer's expectations because they often degrade general model utility and also cannot sustainably accommodate successive unlearning requests or large-scale content removal. Our findings identify key issues with the practicality of existing unlearning algorithms on language models, and we release our benchmark to facilitate further evaluations: muse-bench.github.io</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-07-08T23:47:29Z</published>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Weijia Shi</name>
+    </author>
+    <author>
+      <name>Jaechan Lee</name>
+    </author>
+    <author>
+      <name>Yangsibo Huang</name>
+    </author>
+    <author>
+      <name>Sadhika Malladi</name>
+    </author>
+    <author>
+      <name>Jieyu Zhao</name>
+    </author>
+    <author>
+      <name>Ari Holtzman</name>
+    </author>
+    <author>
+      <name>Daogao Liu</name>
+    </author>
+    <author>
+      <name>Luke Zettlemoyer</name>
+    </author>
+    <author>
+      <name>Noah A. Smith</name>
+    </author>
+    <author>
+      <name>Chiyuan Zhang</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2506.12618v2</id>
+    <title>OpenUnlearning: Accelerating LLM Unlearning via Unified Benchmarking of Methods and Metrics</title>
+    <updated>2025-11-09T21:03:26Z</updated>
+    <link href="https://arxiv.org/abs/2506.12618v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2506.12618v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Robust unlearning is crucial for safely deploying large language models (LLMs) in environments where data privacy, model safety, and regulatory compliance must be ensured. Yet the task is inherently challenging, partly due to difficulties in reliably measuring whether unlearning has truly occurred. Moreover, fragmentation in current methodologies and inconsistent evaluation metrics hinder comparative analysis and reproducibility. To unify and accelerate research efforts, we introduce OpenUnlearning, a standardized and extensible framework designed explicitly for benchmarking both LLM unlearning methods and metrics. OpenUnlearning integrates 13 unlearning algorithms and 16 diverse evaluations across 3 leading benchmarks (TOFU, MUSE, and WMDP) and also enables analyses of forgetting behaviors across 450+ checkpoints we publicly release. Leveraging OpenUnlearning, we propose a novel meta-evaluation benchmark focused specifically on assessing the faithfulness and robustness of evaluation metrics themselves. We also benchmark diverse unlearning methods and provide a comparative analysis against an extensive evaluation suite. Overall, we establish a clear, community-driven pathway toward rigorous development in LLM unlearning research.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-06-14T20:16:37Z</published>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Vineeth Dorna</name>
+    </author>
+    <author>
+      <name>Anmol Mekala</name>
+    </author>
+    <author>
+      <name>Wenlong Zhao</name>
+    </author>
+    <author>
+      <name>Andrew McCallum</name>
+    </author>
+    <author>
+      <name>Zachary C. Lipton</name>
+    </author>
+    <author>
+      <name>J. Zico Kolter</name>
+    </author>
+    <author>
+      <name>Pratyush Maini</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2311.15603v2</id>
+    <title>QuickDrop: Efficient Federated Unlearning by Integrated Dataset Distillation</title>
+    <updated>2024-12-06T13:11:19Z</updated>
+    <link href="https://arxiv.org/abs/2311.15603v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2311.15603v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Federated Unlearning (FU) aims to delete specific training data from an ML model trained using Federated Learning (FL). We introduce QuickDrop, an efficient and original FU method that utilizes dataset distillation (DD) to accelerate unlearning and drastically reduces computational overhead compared to existing approaches. In QuickDrop, each client uses DD to generate a compact dataset representative of the original training dataset, called a distilled dataset, and uses this compact dataset during unlearning. To unlearn specific knowledge from the global model, QuickDrop has clients execute Stochastic Gradient Ascent with samples from the distilled datasets, thus significantly reducing computational overhead compared to conventional FU methods. We further increase the efficiency of QuickDrop by ingeniously integrating DD into the FL training process. By reusing the gradient updates produced during FL training for DD, the overhead of creating distilled datasets becomes close to negligible. Evaluations on three standard datasets show that, with comparable accuracy guarantees, QuickDrop reduces the duration of unlearning by 463.8x compared to model retraining from scratch and 65.1x compared to existing FU approaches. We also demonstrate the scalability of QuickDrop with 100 clients and show its effectiveness while handling multiple unlearning operations.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-11-27T07:53:44Z</published>
+    <arxiv:comment>Accepted by Middleware 2024</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Akash Dhasade</name>
+    </author>
+    <author>
+      <name>Yaohong Ding</name>
+    </author>
+    <author>
+      <name>Song Guo</name>
+    </author>
+    <author>
+      <name>Anne-marie Kermarrec</name>
+    </author>
+    <author>
+      <name>Martijn De Vos</name>
+    </author>
+    <author>
+      <name>Leijie Wu</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2403.01218v3</id>
+    <title>Inexact Unlearning Needs More Careful Evaluations to Avoid a False Sense of Privacy</title>
+    <updated>2024-05-21T17:08:00Z</updated>
+    <link href="https://arxiv.org/abs/2403.01218v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2403.01218v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The high cost of model training makes it increasingly desirable to develop techniques for unlearning. These techniques seek to remove the influence of a training example without having to retrain the model from scratch. Intuitively, once a model has unlearned, an adversary that interacts with the model should no longer be able to tell whether the unlearned example was included in the model's training set or not. In the privacy literature, this is known as membership inference. In this work, we discuss adaptations of Membership Inference Attacks (MIAs) to the setting of unlearning (leading to their "U-MIA" counterparts). We propose a categorization of existing U-MIAs into "population U-MIAs", where the same attacker is instantiated for all examples, and "per-example U-MIAs", where a dedicated attacker is instantiated for each example. We show that the latter category, wherein the attacker tailors its membership prediction to each example under attack, is significantly stronger. Indeed, our results show that the commonly used U-MIAs in the unlearning literature overestimate the privacy protection afforded by existing unlearning techniques on both vision and language models. Our investigation reveals a large variance in the vulnerability of different examples to per-example U-MIAs. In fact, several unlearning algorithms lead to a reduced vulnerability for some, but not all, examples that we wish to unlearn, at the expense of increasing it for other examples. Notably, we find that the privacy protection for the remaining training examples may worsen as a consequence of unlearning. We also discuss the fundamental difficulty of equally protecting all examples using existing unlearning schemes, due to the different rates at which examples are unlearned. We demonstrate that naive attempts at tailoring unlearning stopping criteria to different examples fail to alleviate these issues.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CR" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-03-02T14:22:40Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Jamie Hayes</name>
+    </author>
+    <author>
+      <name>Ilia Shumailov</name>
+    </author>
+    <author>
+      <name>Eleni Triantafillou</name>
+    </author>
+    <author>
+      <name>Amr Khalifa</name>
+    </author>
+    <author>
+      <name>Nicolas Papernot</name>
+    </author>
+  </entry>
+</feed>

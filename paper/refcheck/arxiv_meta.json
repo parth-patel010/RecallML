@@ -1,0 +1,588 @@
+[
+ {
+  "id": "2007.02923v1",
+  "title": "Descent-to-Delete: Gradient-Based Methods for Machine Unlearning",
+  "authors": [
+   "Seth Neel",
+   "Aaron Roth",
+   "Saeed Sharifi-Malvajerdi"
+  ],
+  "published": "2020-07-06",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2010.10981v1",
+  "title": "Amnesiac Machine Learning",
+  "authors": [
+   "Laura Graves",
+   "Vineel Nagisetty",
+   "Vijay Ganesh"
+  ],
+  "published": "2020-10-21",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2404.13194v1",
+  "title": "Privacy-Preserving Debiasing using Data Augmentation and Machine Unlearning",
+  "authors": [
+   "Zhixin Pan",
+   "Emma Andrews",
+   "Laura Chang",
+   "Prabhat Mishra"
+  ],
+  "published": "2024-04-19",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2210.08911v2",
+  "title": "Forget Unlearning: Towards True Data-Deletion in Machine Learning",
+  "authors": [
+   "Rishav Chourasia",
+   "Neil Shah"
+  ],
+  "published": "2022-10-17",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "1706.04599v2",
+  "title": "On Calibration of Modern Neural Networks",
+  "authors": [
+   "Chuan Guo",
+   "Geoff Pleiss",
+   "Yu Sun",
+   "Kilian Q. Weinberger"
+  ],
+  "published": "2017-06-14",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "1911.03030v6",
+  "title": "Certified Data Removal from Machine Learning Models",
+  "authors": [
+   "Chuan Guo",
+   "Tom Goldstein",
+   "Awni Hannun",
+   "Laurens van der Maaten"
+  ],
+  "published": "2019-11-08",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2406.09073v1",
+  "title": "Are we making progress in unlearning? Findings from the first NeurIPS unlearning competition",
+  "authors": [
+   "Eleni Triantafillou",
+   "Peter Kairouz",
+   "Fabian Pedregosa",
+   "Jamie Hayes",
+   "Meghdad Kurmanji",
+   "Kairan Zhao",
+   "Vincent Dumoulin",
+   "Julio Jacques Junior",
+   "Ioannis Mitliagkas",
+   "Jun Wan",
+   "Lisheng Sun Hosoya",
+   "Sergio Escalera",
+   "Gintare Karolina Dziugaite",
+   "Peter Triantafillou",
+   "Isabelle Guyon"
+  ],
+  "published": "2024-06-13",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2404.05868v2",
+  "title": "Negative Preference Optimization: From Catastrophic Collapse to Effective Unlearning",
+  "authors": [
+   "Ruiqi Zhang",
+   "Licong Lin",
+   "Yu Bai",
+   "Song Mei"
+  ],
+  "published": "2024-04-08",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2403.03218v8",
+  "title": "The WMDP Benchmark: Measuring and Reducing Malicious Use With Unlearning",
+  "authors": [
+   "Nathaniel Li",
+   "Alexander Pan",
+   "Anjali Gopal",
+   "Summer Yue",
+   "Daniel Berrios",
+   "Alice Gatti",
+   "Justin D. Li",
+   "Ann-Kathrin Dombrowski",
+   "Shashwat Goel",
+   "Long Phan",
+   "Gabriel Mukobi",
+   "Nathan Helm-Burger",
+   "Rassin Lababidi",
+   "Lennart Justen",
+   "Andrew B. Liu",
+   "Michael Chen",
+   "Isabelle Barrass",
+   "Oliver Zhang",
+   "Xiaoyuan Zhu",
+   "Rishub Tamirisa",
+   "Bhrugu Bharathi",
+   "Adam Khoja",
+   "Zhenqi Zhao",
+   "Ariel Herbert-Voss",
+   "Cort B. Breuer",
+   "Samuel Marks",
+   "Oam Patel",
+   "Andy Zou",
+   "Mantas Mazeika",
+   "Zifan Wang",
+   "Palash Oswal",
+   "Weiran Lin",
+   "Adam A. Hunt",
+   "Justin Tienken-Harder",
+   "Kevin Y. Shih",
+   "Kemper Talley",
+   "John Guan",
+   "Russell Kaplan",
+   "Ian Steneker",
+   "David Campbell",
+   "Brad Jokubaitis",
+   "Alex Levinson",
+   "Jean Wang",
+   "William Qian",
+   "Kallol Krishna Karmakar",
+   "Steven Basart",
+   "Stephen Fitz",
+   "Mindy Levine",
+   "Ponnurangam Kumaraguru",
+   "Uday Tupakula",
+   "Vijay Varadharajan",
+   "Ruoyu Wang",
+   "Yan Shoshitaishvili",
+   "Jimmy Ba",
+   "Kevin M. Esvelt",
+   "Alexandr Wang",
+   "Dan Hendrycks"
+  ],
+  "published": "2024-03-05",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "1912.01703v1",
+  "title": "PyTorch: An Imperative Style, High-Performance Deep Learning Library",
+  "authors": [
+   "Adam Paszke",
+   "Sam Gross",
+   "Francisco Massa",
+   "Adam Lerer",
+   "James Bradbury",
+   "Gregory Chanan",
+   "Trevor Killeen",
+   "Zeming Lin",
+   "Natalia Gimelshein",
+   "Luca Antiga",
+   "Alban Desmaison",
+   "Andreas K\u00f6pf",
+   "Edward Yang",
+   "Zach DeVito",
+   "Martin Raison",
+   "Alykhan Tejani",
+   "Sasank Chilamkurthy",
+   "Benoit Steiner",
+   "Lu Fang",
+   "Junjie Bai",
+   "Soumith Chintala"
+  ],
+  "published": "2019-12-03",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2002.10077v2",
+  "title": "Approximate Data Deletion from Machine Learning Models",
+  "authors": [
+   "Zachary Izzo",
+   "Mary Anne Smart",
+   "Kamalika Chaudhuri",
+   "James Zou"
+  ],
+  "published": "2020-02-24",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2009.05567v2",
+  "title": "Machine Unlearning for Random Forests",
+  "authors": [
+   "Jonathan Brophy",
+   "Daniel Lowd"
+  ],
+  "published": "2020-09-11",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2404.14006v1",
+  "title": "Distilled Datamodel with Reverse Gradient Matching",
+  "authors": [
+   "Jingwen Ye",
+   "Ruonan Yu",
+   "Songhua Liu",
+   "Xinchao Wang"
+  ],
+  "published": "2024-04-22",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "1709.01604v5",
+  "title": "Privacy Risk in Machine Learning: Analyzing the Connection to Overfitting",
+  "authors": [
+   "Samuel Yeom",
+   "Irene Giacomelli",
+   "Matt Fredrikson",
+   "Somesh Jha"
+  ],
+  "published": "2017-09-05",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2111.08947v5",
+  "title": "Fast Yet Effective Machine Unlearning",
+  "authors": [
+   "Ayush K Tarun",
+   "Vikram S Chundawat",
+   "Murari Mandal",
+   "Mohan Kankanhalli"
+  ],
+  "published": "2021-11-17",
+  "journal_ref": null,
+  "doi": "10.1109/TNNLS.2023.3266233"
+ },
+ {
+  "id": "2209.02299v6",
+  "title": "A Survey of Machine Unlearning",
+  "authors": [
+   "Thanh Tam Nguyen",
+   "Thanh Trung Huynh",
+   "Zhao Ren",
+   "Phi Le Nguyen",
+   "Alan Wee-Chung Liew",
+   "Hongzhi Yin",
+   "Quoc Viet Hung Nguyen"
+  ],
+  "published": "2022-09-06",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "1912.03817v3",
+  "title": "Machine Unlearning",
+  "authors": [
+   "Lucas Bourtoule",
+   "Varun Chandrasekaran",
+   "Christopher A. Choquette-Choo",
+   "Hengrui Jia",
+   "Adelin Travers",
+   "Baiwu Zhang",
+   "David Lie",
+   "Nicolas Papernot"
+  ],
+  "published": "2019-12-09",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2310.02238v2",
+  "title": "Who's Harry Potter? Approximate Unlearning in LLMs",
+  "authors": [
+   "Ronen Eldan",
+   "Mark Russinovich"
+  ],
+  "published": "2023-10-03",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2507.04771v2",
+  "title": "Efficient Unlearning with Privacy Guarantees",
+  "authors": [
+   "Josep Domingo-Ferrer",
+   "Najeeb Jebreel",
+   "David S\u00e1nchez"
+  ],
+  "published": "2025-07-07",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2210.01504v2",
+  "title": "Knowledge Unlearning for Mitigating Privacy Risks in Language Models",
+  "authors": [
+   "Joel Jang",
+   "Dongkeun Yoon",
+   "Sohee Yang",
+   "Sungmin Cha",
+   "Moontae Lee",
+   "Lajanugen Logeswaran",
+   "Minjoon Seo"
+  ],
+  "published": "2022-10-04",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2011.07018v6",
+  "title": "Synthetic Data -- Anonymisation Groundhog Day",
+  "authors": [
+   "Theresa Stadler",
+   "Bristena Oprisanu",
+   "Carmela Troncoso"
+  ],
+  "published": "2020-11-13",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2110.11891v2",
+  "title": "On the Necessity of Auditable Algorithmic Definitions for Machine Unlearning",
+  "authors": [
+   "Anvith Thudi",
+   "Hengrui Jia",
+   "Ilia Shumailov",
+   "Nicolas Papernot"
+  ],
+  "published": "2021-10-22",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2103.03279v2",
+  "title": "Remember What You Want to Forget: Algorithms for Machine Unlearning",
+  "authors": [
+   "Ayush Sekhari",
+   "Jayadev Acharya",
+   "Gautam Kamath",
+   "Ananda Theertha Suresh"
+  ],
+  "published": "2021-03-04",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "1412.6980v9",
+  "title": "Adam: A Method for Stochastic Optimization",
+  "authors": [
+   "Diederik P. Kingma",
+   "Jimmy Ba"
+  ],
+  "published": "2014-12-22",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "1610.05820v2",
+  "title": "Membership Inference Attacks against Machine Learning Models",
+  "authors": [
+   "Reza Shokri",
+   "Marco Stronati",
+   "Congzheng Song",
+   "Vitaly Shmatikov"
+  ],
+  "published": "2016-10-18",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2205.08096v2",
+  "title": "Can Bad Teaching Induce Forgetting? Unlearning in Deep Networks using an Incompetent Teacher",
+  "authors": [
+   "Vikram S Chundawat",
+   "Ayush K Tarun",
+   "Murari Mandal",
+   "Mohan Kankanhalli"
+  ],
+  "published": "2022-05-17",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2506.06486v3",
+  "title": "A Certified Unlearning Approach without Access to Source Data",
+  "authors": [
+   "Umit Yigit Basaran",
+   "Sk Miraj Ahmed",
+   "Amit Roy-Chowdhury",
+   "Basak Guler"
+  ],
+  "published": "2025-06-06",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2302.09880v3",
+  "title": "Towards Unbounded Machine Unlearning",
+  "authors": [
+   "Meghdad Kurmanji",
+   "Peter Triantafillou",
+   "Jamie Hayes",
+   "Eleni Triantafillou"
+  ],
+  "published": "2023-02-20",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2112.03570v2",
+  "title": "Membership Inference Attacks From First Principles",
+  "authors": [
+   "Nicholas Carlini",
+   "Steve Chien",
+   "Milad Nasr",
+   "Shuang Song",
+   "Andreas Terzis",
+   "Florian Tramer"
+  ],
+  "published": "2021-12-07",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2401.06121v1",
+  "title": "TOFU: A Task of Fictitious Unlearning for LLMs",
+  "authors": [
+   "Pratyush Maini",
+   "Zhili Feng",
+   "Avi Schwarzschild",
+   "Zachary C. Lipton",
+   "J. Zico Kolter"
+  ],
+  "published": "2024-01-11",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2203.12817v2",
+  "title": "Continual Learning and Private Unlearning",
+  "authors": [
+   "Bo Liu",
+   "Qiang Liu",
+   "Peter Stone"
+  ],
+  "published": "2022-03-24",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "1907.05012v2",
+  "title": "Making AI Forget You: Data Deletion in Machine Learning",
+  "authors": [
+   "Antonio Ginart",
+   "Melody Y. Guan",
+   "Gregory Valiant",
+   "James Zou"
+  ],
+  "published": "2019-07-11",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "1911.04933v5",
+  "title": "Eternal Sunshine of the Spotless Net: Selective Forgetting in Deep Networks",
+  "authors": [
+   "Aditya Golatkar",
+   "Alessandro Achille",
+   "Stefano Soatto"
+  ],
+  "published": "2019-11-12",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2108.11577v4",
+  "title": "Machine Unlearning of Features and Labels",
+  "authors": [
+   "Alexander Warnecke",
+   "Lukas Pirch",
+   "Christian Wressnegger",
+   "Konrad Rieck"
+  ],
+  "published": "2021-08-26",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2407.06460v2",
+  "title": "MUSE: Machine Unlearning Six-Way Evaluation for Language Models",
+  "authors": [
+   "Weijia Shi",
+   "Jaechan Lee",
+   "Yangsibo Huang",
+   "Sadhika Malladi",
+   "Jieyu Zhao",
+   "Ari Holtzman",
+   "Daogao Liu",
+   "Luke Zettlemoyer",
+   "Noah A. Smith",
+   "Chiyuan Zhang"
+  ],
+  "published": "2024-07-08",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2506.12618v2",
+  "title": "OpenUnlearning: Accelerating LLM Unlearning via Unified Benchmarking of Methods and Metrics",
+  "authors": [
+   "Vineeth Dorna",
+   "Anmol Mekala",
+   "Wenlong Zhao",
+   "Andrew McCallum",
+   "Zachary C. Lipton",
+   "J. Zico Kolter",
+   "Pratyush Maini"
+  ],
+  "published": "2025-06-14",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2311.15603v2",
+  "title": "QuickDrop: Efficient Federated Unlearning by Integrated Dataset Distillation",
+  "authors": [
+   "Akash Dhasade",
+   "Yaohong Ding",
+   "Song Guo",
+   "Anne-marie Kermarrec",
+   "Martijn De Vos",
+   "Leijie Wu"
+  ],
+  "published": "2023-11-27",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2403.01218v3",
+  "title": "Inexact Unlearning Needs More Careful Evaluations to Avoid a False Sense of Privacy",
+  "authors": [
+   "Jamie Hayes",
+   "Ilia Shumailov",
+   "Eleni Triantafillou",
+   "Amr Khalifa",
+   "Nicolas Papernot"
+  ],
+  "published": "2024-03-02",
+  "journal_ref": null,
+  "doi": null
+ }
+]

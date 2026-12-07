@@ -1,0 +1,61 @@
+\begin{verbatim}
+{
+ "job": {
+  "dataset": "creditcard",
+  "dataset_sha256_file": "configs/data.sha256",
+  "model_family": "forest",
+  "forget_set": "cluster",
+  "n_forget": 375,
+  "seed": 0,
+  "method": "rs_cmr_retrain",
+  "software": {
+   "python": "3.13.5",
+   "numpy": "2.5.5",
+   "torch": "2.14.1+cpu",
+   "sklearn": "1.9.1"
+  }
+ },
+ "assurance_level": "formal: (2eps, 2delta)-DP per forgotten record, eps=1 per release, delta=1e-5 (Prop. 1); aggregates of F retained by design",
+ "forgetting_effectiveness": {
+  "forget_acc": 0.9787,
+  "forget_acc_reference": 0.744,
+  "lira_auc": 0.5248,
+  "lira_auc_reference": 0.5046,
+  "lira_auc_noise_floor": 0.4622,
+  "loss_mia_auc": 0.5643,
+  "loss_mia_auc_reference": 0.4941
+ },
+ "retained_utility": {
+  "test_acc": 0.9958,
+  "test_acc_reference": 0.9918,
+  "test_f1": 0.875,
+  "test_ece": 0.0039,
+  "cohort_acc": 0.9636,
+  "cohort_acc_reference": 0.7364
+ },
+ "reference_comparison": {
+  "test_agreement": 0.9954,
+  "noise_floor_test_agreement": 0.9994,
+  "forget_mean_abs_score_diff": 0.294
+ },
+ "replacement_privacy": {
+  "synth_closer_to_forget": 0.6533,
+  "synth_median_dcr_forget": 7.7986,
+  "synth_exact_forget_copies": 0,
+  "heldout_closer_to_forget": 0.9455,
+  "heldout_median_dcr_forget": 2.9038,
+  "heldout_exact_forget_copies": 3
+ },
+ "compute": {
+  "seconds": 3.222,
+  "retrain_seconds": 2.076,
+  "speedup": 0.645
+ },
+ "known_limitations": [
+  "evidence is behavioural for the listed attacks only (loss-threshold, offline LiRA with 8 shadows)",
+  "encoder statistics were fit on the pool including F",
+  "aggregate (population-level) information about F is retained by design",
+  "single seed shown; see paper for 5-seed CIs"
+ ]
+}
+\end{verbatim}

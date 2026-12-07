@@ -1,0 +1,10 @@
+\section{LLM engine: proposed protocol (not evaluated here)}
+\label{sec:llm}
+The LLM engine is \emph{proposed methodology}; this paper reports no LLM numbers. It reuses the same contracts as the tabular engine (stable example IDs, deterministic forget/retain splits, and a retrain reference) with an independent algorithm and verification implementation.
+\begin{enumerate}
+\item \textbf{Models.} Small open-weight models ($\le$1.5B parameters, 4-bit quantised with LoRA/PEFT adapters) that fit a 6\,GB consumer GPU (RTX 4050 laptop). Larger models are out of scope until this works.
+\item \textbf{Benchmarks.} TOFU~\citep{maini2024tofu} forget01/05/10, using the TOFU retain-model as the reference, with forget quality and model utility as defined there. MUSE~\citep{shi2025muse}: verbatim memorisation, knowledge memorisation, privacy leakage (PrivLeak), utility preservation, scalability and sustainability. WMDP~\citep{li2024wmdp} for hazardous-knowledge removal, with MMLU as the utility check. We plan to run these inside OpenUnlearning~\citep{dorna2025openunlearning}, so that numbers are comparable with published baselines.
+\item \textbf{Methods.} Gradient ascent~\citep{jang2023knowledge}, gradient difference~\citep{liu2022continual}, NPO~\citep{zhang2024npo}, KL-regularised retain fine-tuning, and LoRA-only variants. Full retraining (re-fine-tuning without the forget set) is the reference.
+\item \textbf{Verification.} Extraction and paraphrase probes, MIA (MUSE PrivLeak / min-$k$\%-style scores), relearning attacks (a few steps of fine-tuning on related data), and GPU-hours compared with retraining. Reported with the same three assurance levels. Text replacement is \emph{not} enabled until it passes leakage tests, because a synthetic passage can re-teach the content it was meant to replace.
+\item \textbf{Acceptance.} The Gate-2 criteria in \S\ref{sec:gates} ($\le$2\,pp retained-task gap to the reference with CIs, with related and unrelated capabilities evaluated separately, on TOFU and MUSE; WMDP accuracy reduction with MMLU preserved).
+\end{enumerate}

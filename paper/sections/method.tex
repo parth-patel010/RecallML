@@ -1,0 +1,37 @@
+\section{RecallSynth-CMR: contribution-matched replacement}
+\label{sec:method}
+\paragraph{Motivation.}
+When an entire \emph{cohort} is deleted (a dense, possibly label-skewed region of feature space), the retrain reference can lose utility on that region, even though most of what it encoded is population-level knowledge rather than any one person's data. RecallSynth asks whether replacement data can preserve population-level information while removing individual records. Two design rules follow from the RecallML specification: (i) never fit a generator on $\F$; (ii) let $\F$ influence the replacement only through low-dimensional aggregates protected by differential privacy~\citep{dwork2014algorithmic}.
+
+\paragraph{Algorithm.}
+Let $\phi(x)\in\mathbb{R}^d$ be the encoded, standardised features (for regression, augmented with the standardised target). Strata $s$ are the classes for classification and target-quartile bins (edges from $\R$) for regression. $B$ is the 95th percentile of $\|\phi\|_2$ on $\R$.
+\begin{algorithm}[h]
+\caption{RecallSynth-CMR (one deletion request)}
+\label{alg:cmr}
+\begin{algorithmic}[1]
+\small
+\State Fit a generator $G_s$ on $\R$ only (one Gaussian copula~\citep{patki2016sdv} per stratum, with empirical marginals).
+\State Release $\tilde n_s = n_s(\F)+\mathcal N(0,\sigma_c^2)$ and $\tilde\Sigma_s=\sum_{x\in \F_s}\mathrm{clip}_B(\phi(x))+\mathcal N(0,\sigma_\Sigma^2 I)$, with $\sigma_c=\sqrt2\,c_{\varepsilon,\delta}$, $\sigma_\Sigma=2B\,c_{\varepsilon,\delta}$ and $c_{\varepsilon,\delta}=\sqrt{2\ln(1.25/\delta)}/\varepsilon$.
+\State Allocate $k_s\ge 0$ with $\sum_s k_s=|\F|$ (largest remainder on $\max(\tilde n_s,0)$).
+\For{each stratum $s$ with $k_s>0$}
+  \State Draw a candidate pool $P_s\sim G_s$ with $|P_s|=\max(500,20k_s)$.
+  \State Shrunk target $\mu_s=(\tilde\Sigma_s+\kappa\bar\phi_{P_s})/(\max(\tilde n_s,0)+\kappa)$, with $\kappa=\sigma_\Sigma/B$ (post-processing).
+  \State Maximum-entropy tilt: $w\propto\exp(\lambda^\top\mathrm{clip}_B\phi(p))$, with $\lambda=\arg\min_\lambda \log\frac1{|P_s|}\sum_{p}e^{\lambda^\top\phi(p)}-\lambda^\top\mu_s+\frac{\gamma}{2}\|\lambda\|^2$.
+  \State Sample $S_s$: $k_s$ records from $P_s$ without replacement, with probabilities $w$.
+\EndFor
+\State \textbf{CMR+retrain:} $\theta=A(\R\cup S)$. \quad\textbf{CMR fast:} fine-tune (MLP) or warm-start (linear) the original model on $\R\cup S$.
+\end{algorithmic}
+\end{algorithm}
+The tilt is the KL I-projection of the pool's empirical distribution onto the set of distributions whose (clipped) mean equals the DP target~\citep{csiszar1975idivergence}. Among all reweightings consistent with the released aggregate, it is the one closest to the retain generator. The ridge term $\gamma=0.1$ keeps the dual bounded when noise makes the target infeasible.
+
+\begin{proposition}[Per-individual guarantee of CMR+retrain]
+\label{prop:dp}
+Fix $\R$, the encoder, $B$ and $|\F|$; all of these are independent of the contents of $\F$. Let $\F,\F'$ differ in one record (replace-one adjacency). Then the output $\theta$ of CMR+retrain satisfies, for every measurable set $E$, $\Pr[\theta\in E\mid \F]\le e^{2\varepsilon}\Pr[\theta\in E\mid \F']+2\delta$.
+\end{proposition}
+\begin{proof}[Proof sketch]
+Replacing one record changes the count vector by at most $\sqrt2$ in $\ell_2$, and the clipped per-stratum sum matrix by at most $2B$ in Frobenius norm. The two Gaussian releases are therefore each $(\varepsilon,\delta)$-DP~\citep{dwork2014algorithmic}, and together $(2\varepsilon,2\delta)$-DP by basic composition. Everything afterwards (allocation, shrinkage, the tilt, sampling from $G_s$, and training $A$ on $\R\cup S$) depends on $\F$ only through these releases, so the bound follows by post-processing.
+\end{proof}
+\noindent\textit{What Proposition~\ref{prop:dp} does and does not say.} It bounds how much the released model can reveal about any \emph{single} forgotten record. It does \emph{not} say that $\F$'s influence is removed: aggregate information is retained by design, so CMR's target is a different object from $A(\R)$. In our experiments the encoder's standardisation statistics were fit on the full training pool, which includes $\F$, and are shared by every method, including the retrain reference. A deployment that wants the guarantee unconditionally must fit the encoder on public or retain-only data. CMR \emph{fast} starts from the original model, which depends on $\F$, so it carries only behavioural evidence. For strictly convex losses its warm start converges to the CMR+retrain optimum up to the optimiser tolerance, so the guarantee then holds approximately.
+
+\paragraph{Ablations.}
+We isolate each component: no tilt (copula samples only: \emph{RS-Copula}); a random generator (\emph{RS-Random}); exact aggregates without DP noise; privacy budgets $\varepsilon\in\{0.25,1,4\}$ per release; fine-tune versus retrain; and a deliberately \emph{leaky} variant that greedily selects candidates whose loss gradients (at the original model) sum to $\F$'s gradient sum, in the style of gradient-matching distillation~\citep{dhasade2024quickdrop,ye2024ddm}.

@@ -1,0 +1,35 @@
+\begin{tabular}{llrrrrr}
+\toprule
+Dataset & Variant (MLP) & $\Delta$Util (2\% rand.) & $\Delta$LiRA (2\% rand.) & Cohort $\Delta$ vs retrain & Cohort $\Delta$LiRA & Cohort speed-up \\
+\midrule
+Adult & Retain fine-tune & -0.27{\scriptsize$\pm$0.37} & +0.033{\scriptsize$\pm$0.022} & +5.4{\scriptsize$\pm$6.6} & +0.048{\scriptsize$\pm$0.033} & 9.68$\times$ \\
+ & Random repl. fast & -0.23{\scriptsize$\pm$0.91} & +0.027{\scriptsize$\pm$0.024} & +0.7{\scriptsize$\pm$11.8} & +0.056{\scriptsize$\pm$0.029} & 8.71$\times$ \\
+ & Copula repl. (no tilt) fast & -0.23{\scriptsize$\pm$1.14} & +0.037{\scriptsize$\pm$0.016} & +2.2{\scriptsize$\pm$6.8} & +0.060{\scriptsize$\pm$0.030} & 8.81$\times$ \\
+ & \textbf{CMR} fast & -0.17{\scriptsize$\pm$1.12} & +0.035{\scriptsize$\pm$0.015} & -1.6{\scriptsize$\pm$10.1} & +0.059{\scriptsize$\pm$0.024} & 5.73$\times$ \\
+ & CMR fast, exact aggregates (no DP) & -0.13{\scriptsize$\pm$0.97} & +0.038{\scriptsize$\pm$0.018} & -2.2{\scriptsize$\pm$9.6} & +0.051{\scriptsize$\pm$0.027} & 6.33$\times$ \\
+ & CMR fast, $\varepsilon{=}0.25$ & -0.22{\scriptsize$\pm$1.19} & +0.036{\scriptsize$\pm$0.016} & +1.8{\scriptsize$\pm$7.4} & +0.050{\scriptsize$\pm$0.033} & 6.22$\times$ \\
+ & CMR fast, $\varepsilon{=}4$ & -0.24{\scriptsize$\pm$1.14} & +0.037{\scriptsize$\pm$0.018} & -2.5{\scriptsize$\pm$10.6} & +0.055{\scriptsize$\pm$0.025} & 6.70$\times$ \\
+ & Gradient-matched repl. fast (leaky) & -0.21{\scriptsize$\pm$0.99} & +0.036{\scriptsize$\pm$0.016} & -1.1{\scriptsize$\pm$7.9} & +0.055{\scriptsize$\pm$0.030} & 5.65$\times$ \\
+ & \textbf{CMR} + retrain & -0.08{\scriptsize$\pm$0.44} & -0.017{\scriptsize$\pm$0.021} & -0.9{\scriptsize$\pm$7.2} & +0.013{\scriptsize$\pm$0.045} & 0.89$\times$ \\
+\midrule
+Credit-Card Fraud & Retain fine-tune & +0.01{\scriptsize$\pm$0.10} & +0.002{\scriptsize$\pm$0.012} & +0.7{\scriptsize$\pm$2.0} & +0.004{\scriptsize$\pm$0.018} & 9.19$\times$ \\
+ & Random repl. fast & +0.04{\scriptsize$\pm$0.06} & +0.003{\scriptsize$\pm$0.028} & -0.2{\scriptsize$\pm$0.5} & +0.001{\scriptsize$\pm$0.020} & 7.95$\times$ \\
+ & Copula repl. (no tilt) fast & +0.03{\scriptsize$\pm$0.08} & +0.005{\scriptsize$\pm$0.015} & +0.7{\scriptsize$\pm$2.0} & +0.005{\scriptsize$\pm$0.013} & 6.71$\times$ \\
+ & \textbf{CMR} fast & +0.03{\scriptsize$\pm$0.07} & +0.004{\scriptsize$\pm$0.016} & +0.7{\scriptsize$\pm$2.0} & +0.003{\scriptsize$\pm$0.017} & 4.82$\times$ \\
+ & CMR fast, exact aggregates (no DP) & +0.03{\scriptsize$\pm$0.09} & +0.002{\scriptsize$\pm$0.015} & +0.7{\scriptsize$\pm$2.0} & +0.003{\scriptsize$\pm$0.022} & 4.97$\times$ \\
+ & CMR fast, $\varepsilon{=}0.25$ & +0.02{\scriptsize$\pm$0.10} & +0.001{\scriptsize$\pm$0.016} & +0.7{\scriptsize$\pm$2.0} & +0.011{\scriptsize$\pm$0.015} & 4.61$\times$ \\
+ & CMR fast, $\varepsilon{=}4$ & +0.03{\scriptsize$\pm$0.03} & +0.005{\scriptsize$\pm$0.020} & +0.7{\scriptsize$\pm$2.0} & +0.008{\scriptsize$\pm$0.023} & 4.66$\times$ \\
+ & Gradient-matched repl. fast (leaky) & -0.00{\scriptsize$\pm$0.11} & +0.003{\scriptsize$\pm$0.016} & +0.7{\scriptsize$\pm$2.0} & +0.006{\scriptsize$\pm$0.015} & 3.63$\times$ \\
+ & \textbf{CMR} + retrain & +0.04{\scriptsize$\pm$0.08} & +0.005{\scriptsize$\pm$0.012} & +0.7{\scriptsize$\pm$2.0} & +0.005{\scriptsize$\pm$0.018} & 0.63$\times$ \\
+\midrule
+California Housing & Retain fine-tune & +0.64{\scriptsize$\pm$0.93} & +0.008{\scriptsize$\pm$0.020} & -0.006{\scriptsize$\pm$0.026} & +0.008{\scriptsize$\pm$0.032} & 11.73$\times$ \\
+ & Random repl. fast & +0.20{\scriptsize$\pm$0.83} & +0.006{\scriptsize$\pm$0.021} & -0.020{\scriptsize$\pm$0.024} & -0.020{\scriptsize$\pm$0.040} & 11.27$\times$ \\
+ & Copula repl. (no tilt) fast & +0.64{\scriptsize$\pm$0.64} & +0.012{\scriptsize$\pm$0.019} & -0.021{\scriptsize$\pm$0.024} & -0.024{\scriptsize$\pm$0.031} & 10.17$\times$ \\
+ & \textbf{CMR} fast & +0.59{\scriptsize$\pm$0.74} & +0.014{\scriptsize$\pm$0.023} & -0.010{\scriptsize$\pm$0.030} & -0.017{\scriptsize$\pm$0.036} & 9.71$\times$ \\
+ & CMR fast, exact aggregates (no DP) & +0.61{\scriptsize$\pm$0.68} & +0.010{\scriptsize$\pm$0.018} & -0.011{\scriptsize$\pm$0.026} & -0.021{\scriptsize$\pm$0.041} & 10.11$\times$ \\
+ & CMR fast, $\varepsilon{=}0.25$ & +0.51{\scriptsize$\pm$0.71} & +0.013{\scriptsize$\pm$0.022} & -0.019{\scriptsize$\pm$0.024} & -0.017{\scriptsize$\pm$0.019} & 9.04$\times$ \\
+ & CMR fast, $\varepsilon{=}4$ & +0.51{\scriptsize$\pm$0.55} & +0.009{\scriptsize$\pm$0.020} & -0.016{\scriptsize$\pm$0.027} & -0.013{\scriptsize$\pm$0.038} & 9.71$\times$ \\
+ & Gradient-matched repl. fast (leaky) & +0.58{\scriptsize$\pm$0.67} & +0.014{\scriptsize$\pm$0.020} & -0.025{\scriptsize$\pm$0.028} & -0.013{\scriptsize$\pm$0.024} & 8.92$\times$ \\
+ & \textbf{CMR} + retrain & +0.55{\scriptsize$\pm$0.79} & +0.002{\scriptsize$\pm$0.022} & -0.002{\scriptsize$\pm$0.026} & -0.024{\scriptsize$\pm$0.048} & 1.10$\times$ \\
+\bottomrule
+\end{tabular}

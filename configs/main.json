@@ -1,0 +1,23 @@
+{
+  "datasets": ["adult", "creditcard", "housing"],
+  "families": ["linear", "forest", "mlp"],
+  "seeds": [0, 1, 2, 3, 4],
+  "test_frac": 0.25,
+  "forget_fracs": {"small": 0.005, "medium": 0.02, "large": 0.10},
+  "cluster_frac": 0.02,
+  "n_shards": 5,
+  "lira_shadows": 8,
+  "retain_eval_n": 3000,
+  "dp": {"eps_per_release": 1.0, "delta": 1e-5, "clip_quantile": 0.95, "ablation_eps": [0.25, 4.0]},
+  "synth_pool_factor": 20,
+  "tilt_gamma": 0.1,
+  "ablation_configs": ["medium", "cluster"],
+  "hyper": {
+    "linear": {"lambda": 1.0},
+    "forest": {"n_estimators": 100, "max_features_cls": "sqrt", "max_features_reg": 0.5},
+    "mlp": {"hidden": [128, 64], "epochs": 30, "lr": 1e-3, "batch": 128,
+            "ft_epochs": 3, "ga_epochs": 5, "ga_lr": 1e-4, "gd_epochs": 3, "gd_alpha": 0.1,
+            "scrub_epochs": 3, "scrub_max_epochs": 1}
+  },
+  "threads": 4
+}

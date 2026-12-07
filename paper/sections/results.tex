@@ -1,0 +1,57 @@
+\section{Results}
+\label{sec:results}
+All numbers below are generated from \RNruns{} runs (\RNcells{} dataset--family--forget-set cells, \RNseeds{} seeds each) by \texttt{experiments/analyze.py}. $\Delta$ denotes method minus retrain reference, paired by seed, as mean $\pm$ 95\% CI half-width.
+
+\subsection{Random deletion: the verification view}
+Table~\ref{tab:main-adult} shows the 2\% random-deletion results on Adult; Appendix~\ref{app:tables} gives the Credit-Card and Housing tables. Figure~\ref{fig:pareto} plots every method on the cost/utility and cost/forgetting planes.
+
+\begin{table}[t]\centering\scriptsize
+\caption{Adult, 2\% random forget set, 5 seeds. $\Delta$ is the paired difference to full retraining. LiRA AUC is measured on $F$ against held-out non-members; 0.5 is chance. Speed-up is the geometric mean of retrain time divided by method time.}
+\label{tab:main-adult}
+\resizebox{\linewidth}{!}{\input{generated/tab_main_adult.tex}}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{../figures/pareto_medium.pdf}
+\caption{Cost--utility (top) and cost--forgetting (bottom) planes for 2\% random deletion; lower-right is better. Dotted lines mark the gate thresholds (2$\times$ speed-up, 1\,pp utility, 0.05 LiRA AUC). Points are means over 5 seeds.}
+\label{fig:pareto}
+\end{figure}
+
+\paragraph{Random forests memorise; MLPs and linear models barely do.} With no unlearning, the forest's offline-LiRA AUC on $F$ ranges from \RForestOrigliramin{} to \RForestOrigliramax{} across datasets (Adult: \RAdultForestMediumOriginalLira{} vs.\ \RAdultForestMediumRetrainLira{} after retraining). The MLP's membership signal is much weaker (Adult $\Delta$LiRA of the original model \RAdultMlpMediumOriginalLirad{}$\pm$\RAdultMlpMediumOriginalLirac{}), and the linear models' is within noise. This matters for verification: on the linear models, \emph{no} attack we ran could distinguish even the un-unlearned model from the reference, so behavioural evidence alone cannot certify anything there (Figure~\ref{fig:size}).
+
+\paragraph{Exact and convex methods match the reference.} Newton removal and warm-start re-optimisation reproduce the reference to optimiser tolerance (Adult Newton speed-up \RAdultLinearMediumNewtonSpeed$\times$; ridge sufficient-statistic removal on Housing \RHousingLinearMediumExactsuffstatSpeed$\times$). Retraining itself takes a median of \RRetrainSecmedian\,s (max \RRetrainSecmax\,s), so these speed-ups save seconds, not hours.
+
+\paragraph{SISA is not fast for batch deletions.} With random forget sets of $\geq$0.5\%, every one of the 5 shards contained a forgotten record in every run (minimum shards retrained: \RSisaMinshards), so SISA retrained the whole ensemble and was \emph{slower} than one full model while losing accuracy from sharding. This is the known batch-deletion weakness of SISA~\citep{bourtoule2021sisa}; it is cheap only for small, sequential requests.
+
+\paragraph{Approximate MLP methods: fast, but evidence is mixed.} Retain fine-tuning is \RFinetuneSpeedmin--\RFinetuneSpeedmax$\times$ faster than retraining with utility inside 1\,pp, but leaves residual membership signal on Adult ($\Delta$LiRA \RAdultMlpMediumFinetuneLirad{}$\pm$\RAdultMlpMediumFinetuneLirac{} at 2\%, \RAdultMlpLargeFinetuneLirad{}$\pm$\RAdultMlpLargeFinetuneLirac{} at 10\%). SCRUB-style distillation behaves similarly (\RAdultMlpMediumScrubLirad{}$\pm$\RAdultMlpMediumScrubLirac). Gradient ascent with our fixed hyperparameters collapses at 10\% deletion ($\Delta$Util \RAdultMlpLargeGradascentDutil{}$\pm$\RAdultMlpLargeGradascentDutilci\,pp on Adult). Gradient difference overshoots: its Adult LiRA AUC falls \emph{below} the reference ($\Delta$LiRA \RAdultMlpMediumGraddiffLirad{}$\pm$\RAdultMlpMediumGraddiffLirac), which is itself a detectable signature~\citep{chen2021unlearning}. These results use untuned hyperparameters (\S\ref{sec:setup}).
+
+\paragraph{The noise floor matters.} Two retrains with different seeds agree on \RAdultMlpMediumRetrainaltseedAgree\% of Adult test predictions (MLP), so a method agreeing \RAdultMlpMediumRscmrretrainAgree\% with the reference (CMR+retrain) is within seed noise, and higher agreement should not be expected. For the linear models, training is deterministic and convex, so the noise floor coincides with the reference.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{../figures/lira_vs_size.pdf}
+\caption{Offline-LiRA AUC on $F$ versus forget-set size (mean $\pm$ 95\% CI over 5 seeds). The dotted line is chance.}
+\label{fig:size}
+\end{figure}
+
+\subsection{Cohort deletion and RecallSynth-CMR}
+Table~\ref{tab:cohort} (Appendix~\ref{app:tables}) and Figure~\ref{fig:cohort} report utility on the deleted region and membership inference against same-region non-members.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{../figures/cohort.pdf}
+\caption{Cohort deletion (2\%): utility on test records inside the deleted region (mean $\pm$ 95\% CI over 5 seeds; the cohort differs per seed, hence the wide intervals).}
+\label{fig:cohort}
+\end{figure}
+
+\paragraph{Main finding: CMR does not significantly beat retraining on cohort utility.} Across all \RNcohortcells{} dataset--family cohort cells, CMR+retrain's cohort utility was significantly better than the retrain reference in \RRscmrretrainCohortsigbetter{} and significantly worse in \RRscmrretrainCohortsigworse{} (95\% paired CI). The largest point estimate is the Credit-Card forest, where the cohort is mostly fraud: the reference drops to \RCreditcardForestClusterRetrainSub\% cohort accuracy, and CMR+retrain reaches \RCreditcardForestClusterRscmrretrainSub\% ($\Delta$ \RCreditcardForestClusterRscmrretrainDsub{}$\pm$\RCreditcardForestClusterRscmrretrainDsubci\,pp; versus RS-Copula \RCreditcardForestCmrvscopula{}$\pm$\RCreditcardForestCmrvscopulaci\,pp). The interval is wide because only some seeds produce a cohort the reference gets wrong. We therefore report the hypothesised benefit of contribution matching as \emph{not established} at 5 seeds.
+
+\paragraph{What CMR does deliver.} CMR+retrain stays at the reference on every other axis. Its utility passes the Gate-2 criterion in all cells for linear and forest models (Table~\ref{tab:gates}), its LiRA gap passes the $\pm$0.05 tolerance in \RLinearRscmrretrainGforget{} (linear), \RForestRscmrretrainGforget{} (forest) and \RMlpRscmrretrainGforget{} (MLP) cells, and it comes with the per-individual guarantee of Proposition~\ref{prop:dp}, which no other approximate method here has. Its cost is the price: generating and tilting the pool makes it slower than plain retraining on these small datasets.
+
+\paragraph{Ablations (Table~\ref{tab:ablation}).} (i) \emph{Tilt vs.\ no tilt}: the paired difference CMR minus RS-Copula in cohort utility has CIs covering zero in every cell (e.g.\ Adult MLP \RAdultMlpCmrvscopula{}$\pm$\RAdultMlpCmrvscopulaci\,pp). (ii) \emph{DP noise}: removing noise or changing $\varepsilon\in\{0.25,4\}$ changes no metric beyond seed noise, so the DP release costs no measurable utility at these cohort sizes. (iii) \emph{Random generator}: harms utility for linear models (Table~\ref{tab:main-adult}). (iv) \emph{Fast vs.\ retrain}: CMR fast is faster (Adult MLP cohort \RAdultMlpClusterRscmrfastSpeed$\times$) but inherits the original model's membership signal, like fine-tuning. (v) \emph{Leaky gradient matching}: selecting replacements to match $F$'s gradient sum did \emph{not} measurably raise LiRA AUC; our black-box attacks are too weak to detect this channel, which is precisely why CMR relies on a formal argument rather than on attack results.
+
+\begin{table}[t]\centering\scriptsize
+\caption{Component ablation (MLP). Columns 3--4: 2\% random deletion; columns 5--7: cohort deletion (Housing: $\Delta$RMSE, lower is better).}
+\label{tab:ablation}
+\resizebox{\linewidth}{!}{\input{generated/tab_ablation.tex}}
+\end{table}
+
+\paragraph{Replacement privacy audit (Table~\ref{tab:privacy}, Appendix~\ref{app:tables}).} None of the generators produced an exact copy of a forgotten record (\RPrivCopies{} copies in total). For cohorts, held-out real records from the same region are, as expected, mostly closer to $F$ than to the retain set; CMR's tilted samples move part-way toward $F$ (higher closer-to-forget rate than untilted copula samples) but remain much farther from $F$ than real same-region records. Distance-based checks are heuristics and are not a privacy proof~\citep{stadler2022groundhog}.

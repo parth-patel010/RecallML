@@ -1,0 +1,48 @@
+\begin{tabular}{lllrrr}
+\toprule
+Dataset & Forget set & Generator & Closer-to-forget rate & Median DCR to $F$ & Exact copies of $F$ \\
+\midrule
+Adult & 2\% & held-out real records & 0.022{\scriptsize$\pm$0.009} & 2.05{\scriptsize$\pm$0.04} & 0 \\
+ & & Random & 0.013{\scriptsize$\pm$0.011} & 8.79{\scriptsize$\pm$0.29} & 0 \\
+ & & Copula (no tilt) & 0.019{\scriptsize$\pm$0.008} & 2.38{\scriptsize$\pm$0.04} & 0 \\
+ & & CMR ($\varepsilon{=}1{+}1$) & 0.020{\scriptsize$\pm$0.008} & 2.49{\scriptsize$\pm$0.05} & 0 \\
+ & & CMR, exact aggregates & 0.024{\scriptsize$\pm$0.009} & 2.37{\scriptsize$\pm$0.08} & 0 \\
+ & & Gradient-matched (leaky) & 0.023{\scriptsize$\pm$0.013} & 2.71{\scriptsize$\pm$0.07} & 0 \\
+\addlinespace[2pt]
+Adult & cohort 2\% & held-out real records & 0.829{\scriptsize$\pm$0.109} & 0.69{\scriptsize$\pm$0.68} & 1 \\
+ & & Random & 0.000{\scriptsize$\pm$0.000} & 11.24{\scriptsize$\pm$0.64} & 0 \\
+ & & Copula (no tilt) & 0.017{\scriptsize$\pm$0.010} & 3.27{\scriptsize$\pm$0.79} & 0 \\
+ & & CMR ($\varepsilon{=}1{+}1$) & 0.128{\scriptsize$\pm$0.116} & 2.42{\scriptsize$\pm$0.50} & 0 \\
+ & & CMR, exact aggregates & 0.177{\scriptsize$\pm$0.072} & 2.17{\scriptsize$\pm$0.56} & 0 \\
+ & & Gradient-matched (leaky) & 0.160{\scriptsize$\pm$0.087} & 2.27{\scriptsize$\pm$0.57} & 0 \\
+\addlinespace[2pt]
+Credit-Card Fraud & 2\% & held-out real records & 0.016{\scriptsize$\pm$0.008} & 2.66{\scriptsize$\pm$0.12} & 0 \\
+ & & Random & 0.008{\scriptsize$\pm$0.009} & 48.41{\scriptsize$\pm$2.83} & 0 \\
+ & & Copula (no tilt) & 0.020{\scriptsize$\pm$0.008} & 3.60{\scriptsize$\pm$0.06} & 0 \\
+ & & CMR ($\varepsilon{=}1{+}1$) & 0.020{\scriptsize$\pm$0.014} & 3.70{\scriptsize$\pm$0.11} & 0 \\
+ & & CMR, exact aggregates & 0.026{\scriptsize$\pm$0.010} & 3.62{\scriptsize$\pm$0.06} & 0 \\
+ & & Gradient-matched (leaky) & 0.023{\scriptsize$\pm$0.007} & 3.91{\scriptsize$\pm$0.36} & 0 \\
+\addlinespace[2pt]
+Credit-Card Fraud & cohort 2\% & held-out real records & 0.810{\scriptsize$\pm$0.105} & 1.48{\scriptsize$\pm$1.05} & 3 \\
+ & & Random & 0.011{\scriptsize$\pm$0.031} & 52.40{\scriptsize$\pm$4.54} & 0 \\
+ & & Copula (no tilt) & 0.029{\scriptsize$\pm$0.016} & 4.33{\scriptsize$\pm$0.76} & 0 \\
+ & & CMR ($\varepsilon{=}1{+}1$) & 0.252{\scriptsize$\pm$0.280} & 4.52{\scriptsize$\pm$2.28} & 0 \\
+ & & CMR, exact aggregates & 0.262{\scriptsize$\pm$0.256} & 4.67{\scriptsize$\pm$3.11} & 0 \\
+ & & Gradient-matched (leaky) & 0.206{\scriptsize$\pm$0.181} & 6.85{\scriptsize$\pm$8.85} & 0 \\
+\addlinespace[2pt]
+California Housing & 2\% & held-out real records & 0.018{\scriptsize$\pm$0.005} & 0.74{\scriptsize$\pm$0.03} & 0 \\
+ & & Random & 0.018{\scriptsize$\pm$0.011} & 6.07{\scriptsize$\pm$0.13} & 0 \\
+ & & Copula (no tilt) & 0.021{\scriptsize$\pm$0.002} & 0.87{\scriptsize$\pm$0.03} & 0 \\
+ & & CMR ($\varepsilon{=}1{+}1$) & 0.018{\scriptsize$\pm$0.006} & 1.01{\scriptsize$\pm$0.07} & 0 \\
+ & & CMR, exact aggregates & 0.025{\scriptsize$\pm$0.014} & 0.86{\scriptsize$\pm$0.05} & 0 \\
+ & & Gradient-matched (leaky) & 0.023{\scriptsize$\pm$0.017} & 0.81{\scriptsize$\pm$0.02} & 0 \\
+\addlinespace[2pt]
+California Housing & cohort 2\% & held-out real records & 0.844{\scriptsize$\pm$0.061} & 0.29{\scriptsize$\pm$0.05} & 0 \\
+ & & Random & 0.000{\scriptsize$\pm$0.000} & 8.38{\scriptsize$\pm$0.69} & 0 \\
+ & & Copula (no tilt) & 0.017{\scriptsize$\pm$0.017} & 2.55{\scriptsize$\pm$0.26} & 0 \\
+ & & CMR ($\varepsilon{=}1{+}1$) & 0.097{\scriptsize$\pm$0.066} & 1.48{\scriptsize$\pm$0.27} & 0 \\
+ & & CMR, exact aggregates & 0.139{\scriptsize$\pm$0.064} & 1.21{\scriptsize$\pm$0.07} & 0 \\
+ & & Gradient-matched (leaky) & 0.065{\scriptsize$\pm$0.041} & 1.87{\scriptsize$\pm$0.20} & 0 \\
+\addlinespace[2pt]
+\bottomrule
+\end{tabular}

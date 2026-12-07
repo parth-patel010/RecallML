@@ -1,0 +1,50 @@
+# --- raw / downloaded datasets (re-create with ./fetch_data.sh; checksums in configs/data.sha256)
+data/
+# --- local tool binaries and archives (tectonic etc.)
+tools/
+*.tgz
+*.tar.gz
+*.zip
+# --- internal, non-public documents (partner / commercial strategy, internal roadmap)
+internal/
+strategy-and-gates.md
+analysis-internal*.md
+# --- python
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+# --- model checkpoints and large binaries
+*.pt
+*.pth
+*.ckpt
+*.pkl
+*.joblib
+*.npz
+*.npy
+*.safetensors
+checkpoints/
+# --- scratch runs
+results/smoke/
+results/smoke_summary/
+results/*.log
+# --- LaTeX build junk (the compiled paper/recallml.pdf IS tracked)
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv
+paper/build-tmp/
+results/raw_run*/
+results/quick/
+results/compare_*.txt.tmp
+results/raw_prev/
+paper/refcheck/dblp*
+paper/refcheck/s2*.json

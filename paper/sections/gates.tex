@@ -1,0 +1,47 @@
+\section{Acceptance gates}
+\label{sec:gates}
+The RecallML specification defines five acceptance gates, each with measurable criteria and a scorecard. We score every criterion we can measure, per model family where the gate is per family, and mark everything else \emph{not started} or \emph{not evaluated}. Nothing here is estimated.
+
+\paragraph{How the tabular criteria are computed.} \texttt{analyze.py} marks a method as passing a (dataset $\times$ forget-set) cell when: (G2) the upper 95\% CI bound of its test-accuracy loss against the retrain reference is $\le$1\,pp (for Housing, $\le$1 $R^2$ point); (G3) its geometric-mean speed-up over retraining is $\ge 2\times$ over the 5 seeds. We add a third, \emph{stricter-than-specified} criterion: $|\Delta\mathrm{LiRA}|$ plus its CI half-width $\le 0.05$, a behavioural test of forgetting against two attacks, not a proof of removal. Table~\ref{tab:gates} gives pass counts of 12 cells (3 datasets $\times$ 4 forget sets); the three \emph{small, medium, large} random sizes and the cohort are all counted. F1 is reported in the main tables but is not gated, and the spec's ``worst-performing slices'' are only partly covered (the cohort is one worst-case slice).
+
+\begin{table}[t]\centering\scriptsize
+\caption{Pass counts per criterion (cells passing / cells evaluated; fewer than 12 where a method applies to one task only). Retrain is excluded as it is the reference. The last column requires G2, G3 and the LiRA criterion in the same cell.}
+\label{tab:gates}
+\input{generated/tab_gates.tex}
+\end{table}
+
+\begin{table}[h]\centering\small
+\caption{Gate scorecard (honest status). ``Pass'' means every listed tabular criterion we measured is met; ``Partial'' means met for some families or some cells.}
+\label{tab:gatestatus}
+\begin{tabular}{p{0.30\linewidth}p{0.12\linewidth}p{0.50\linewidth}}
+\toprule
+Gate and criterion & Status & Evidence \\
+\midrule
+\textbf{Gate 1: scientific validity} & \textbf{Partial} & \\
+\quad Compared with retraining without $\F$ & Pass & Every cell has a full-retrain reference and a seed noise floor \\
+\quad $\ge$3 random seeds & Pass & \RNseeds{} seeds \\
+\quad $\ge$3 datasets per supported model category & Pass (tabular) & Adult, Credit-Card (OpenML mirror, subsampled), California Housing; LLM category not tested \\
+\quad Complete methodology published & Partial & Code, configs, checksums and tests are in the repository; LLM protocol is not executed \\
+\quad Independent reproduction of key results & \textbf{Not done} & Only our own clean rerun (App.~\ref{app:repro}); no third party has reproduced it \\
+\midrule
+\textbf{Gate 2: model utility} & \textbf{Partial} & \\
+\quad Tabular accuracy/$R^2$ within 1\,pp of retrain (per family) & Linear: pass; RF: pass only for retrain-like methods; MLP: partial & Linear: Newton \RLinearNewtonGutil, exact ridge \RLinearExactsuffstatGutil. RF: CMR+retrain \RForestRscmrretrainGutil{} but SISA only \RForestSisaGutil. MLP: fine-tune \RMlpFinetuneGutil, SCRUB \RMlpScrubGutil, gradient ascent \RMlpGradascentGutil, gradient difference \RMlpGraddiffGutil \\
+\quad LLM retained-task performance within 2\,pp & Not tested & Protocol only (\S\ref{sec:llm}) \\
+\quad Related and unrelated capabilities separately & Not tested & LLM only \\
+\quad CIs and worst-performing slices & Partial & CIs everywhere; the cohort is the only worst-case slice \\
+\midrule
+\textbf{Gate 3: efficiency} & \textbf{Partial} & \\
+\quad $\ge 2\times$ faster than full retraining (per family) & Linear: pass; MLP: partial; RF: \textbf{fail} & Linear: Newton \RLinearNewtonGspeed, exact ridge \RLinearExactsuffstatGspeed, warm start \RLinearWarmstartGspeed. MLP: fine-tune \RMlpFinetuneGspeed{} on speed, but only \RMlpFinetuneGall{} cells also pass utility and the LiRA criterion; SCRUB \RMlpScrubGall. RF: no method is $\ge2\times$ (SISA \RForestSisaGspeed) \\
+\quad CPU/GPU hours, \textbf{memory} and \textbf{total cost} & \textbf{Missing} & Only wall-clock seconds on 4 CPU threads were recorded; memory and monetary cost were not measured \\
+\quad Small, medium and larger deletions & Pass & 0.5\%, 2\%, 10\% and a 2\% cohort \\
+\quad Advantage across multiple runs & Pass & Geometric mean over \RNseeds{} seeds; per-seed minima are in the CSV \\
+\midrule
+\textbf{Gate 4: production reliability} & \textbf{Not started} & No job runner, crash recovery or retry, artifact versioning, audit trail or tenant isolation. Security vulnerabilities: not assessed. Injected-failure recovery: not tested \\
+\textbf{Gate 5: commercial validation} & \textbf{Not started} & No design partners, pilots, customers, ROI or references \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Scorecard items.} Tabular gap $\le$1\,pp: partial (above). LLM gap $\le$2\,pp: not tested. $\ge2\times$ compute: partial. 3+ seeds: pass. 1+ independent reproduction: \textbf{no}. 3+ tabular families: pass (linear, forest, MLP); 1+ LLM family: not tested. TOFU/MUSE/tabular coverage: tabular only. Zero critical security vulnerabilities and 100\% recovery from injected job failures: not assessed, since no production system exists.
+
+\paragraph{Reading the gates honestly.} The forest failure of Gate~3 is structural: forests memorise strongly, so only retraining removes the membership signal, and with batch deletions SISA degenerates to full retraining. A fast forest method such as DaRE~\citep{brophy2021dare} is the obvious next baseline. Fast MLP methods meet the speed and utility criteria but leave residual LiRA signal on Adult in several cells, so we do not call them passing the forgetting evidence. Speed also matters little at this scale (retraining takes seconds), and Gate~3's cost and memory measurements, which would matter for larger workloads, are missing.

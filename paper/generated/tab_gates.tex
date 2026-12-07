@@ -1,0 +1,32 @@
+\begin{tabular}{llcccc}
+\toprule
+Family & Method & G2 utility $\le$1pp & G3 speed $\ge$2$\times$ & Forgetting: LiRA $\pm$0.05 (ours) & All three \\
+\midrule
+Linear (LR/Ridge) & Retrain, other seed (noise floor) & 12/12 & 0/12 & 12/12 & 0/12 \\
+ & SISA (5 shards) & 12/12 & 0/12 & 12/12 & 0/12 \\
+ & Newton removal & 8/8 & 8/8 & 8/8 & 8/8 \\
+ & Exact suff.-stat. removal & 4/4 & 4/4 & 4/4 & 4/4 \\
+ & Warm-start retain & 8/8 & 7/8 & 8/8 & 7/8 \\
+ & RS-Random + retrain & 5/12 & 0/12 & 9/12 & 0/12 \\
+ & RS-Copula + retrain & 12/12 & 0/12 & 11/12 & 0/12 \\
+ & \textbf{CMR} + retrain & 12/12 & 0/12 & 10/12 & 0/12 \\
+ & \textbf{CMR} fast & 12/12 & 0/12 & 10/12 & 0/12 \\
+\midrule
+Random forest & Retrain, other seed (noise floor) & 12/12 & 0/12 & 10/12 & 0/12 \\
+ & SISA (5 shards) & 8/12 & 0/12 & 8/12 & 0/12 \\
+ & RS-Random + retrain & 12/12 & 0/12 & 10/12 & 0/12 \\
+ & RS-Copula + retrain & 12/12 & 0/12 & 11/12 & 0/12 \\
+ & \textbf{CMR} + retrain & 12/12 & 0/12 & 10/12 & 0/12 \\
+\midrule
+MLP & Retrain, other seed (noise floor) & 11/12 & 0/12 & 9/12 & 0/12 \\
+ & SISA (5 shards) & 8/12 & 0/12 & 8/12 & 0/12 \\
+ & Retain fine-tune & 12/12 & 12/12 & 8/12 & 8/12 \\
+ & Gradient ascent & 3/12 & 12/12 & 8/12 & 3/12 \\
+ & Gradient difference & 5/12 & 12/12 & 6/12 & 3/12 \\
+ & SCRUB-style & 12/12 & 12/12 & 7/12 & 7/12 \\
+ & RS-Random + retrain & 10/12 & 0/12 & 8/12 & 0/12 \\
+ & RS-Copula + retrain & 10/12 & 0/12 & 8/12 & 0/12 \\
+ & \textbf{CMR} + retrain & 11/12 & 0/12 & 10/12 & 0/12 \\
+ & \textbf{CMR} fast & 9/12 & 11/12 & 6/12 & 6/12 \\
+\bottomrule
+\end{tabular}

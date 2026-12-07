@@ -1,0 +1,55 @@
+key,source,status,bib_title,source_title,venue_from_source
+cao2015forget,doi:10.1109/SP.2015.35,OK,Towards Making Systems Forget with Machine Unlearning,Towards Making Systems Forget with Machine Unlearning,2015 IEEE Symposium on Security and Privacy
+bourtoule2021sisa,arXiv:1912.03817,OK,Machine Unlearning,Machine Unlearning,IEEE Symposium on Security and Privacy (S&P)
+guo2020certified,arXiv:1911.03030,OK,Certified Data Removal from Machine Learning Models,Certified Data Removal from Machine Learning Models,International Conference on Machine Learning
+ginart2019making,arXiv:1907.05012,OK,Making {AI} Forget You: Data Deletion in Machine Learning,Making AI Forget You: Data Deletion in Machine Learning,neural information processing systems
+golatkar2020eternal,arXiv:1911.04933,OK,Eternal Sunshine of the Spotless Net: Selective Forgetting in Deep Net,Eternal Sunshine of the Spotless Net: Selective Forgetting in Deep Net,IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conferen
+kurmanji2023scrub,arXiv:2302.09880,OK,Towards Unbounded Machine Unlearning,Towards Unbounded Machine Unlearning,Warwick Research Archive Portal (University of Warwick)
+shokri2017mia,doi:10.1109/SP.2017.41,OK,Membership Inference Attacks Against Machine Learning Models,Membership Inference Attacks Against Machine Learning Models,2017 IEEE Symposium on Security and Privacy (SP)
+carlini2022lira,doi:10.1109/SP46214.2022.9833649,OK,Membership Inference Attacks From First Principles,Membership Inference Attacks From First Principles,2022 IEEE Symposium on Security and Privacy (SP)
+yeom2018privacy,arXiv:1709.01604,OK,Privacy Risk in Machine Learning: Analyzing the Connection to Overfitt,Privacy Risk in Machine Learning: Analyzing the Connection to Overfitt,IEEE Computer Security Foundations Workshop (CSFW)
+maini2024tofu,arXiv:2401.06121,OK,{TOFU}: A Task of Fictitious Unlearning for {LLMs},TOFU: A Task of Fictitious Unlearning for LLMs,
+shi2025muse,arXiv:2407.06460,OK,{MUSE}: Machine Unlearning Six-Way Evaluation for Language Models,MUSE: Machine Unlearning Six-Way Evaluation for Language Models,International Conference on Learning Representations
+li2024wmdp,arXiv:2403.03218,OK,The {WMDP} Benchmark: Measuring and Reducing Malicious Use with Unlear,The WMDP Benchmark: Measuring and Reducing Malicious Use With Unlearni,Figshare; International Conference on Machine Learning
+zhang2024npo,arXiv:2404.05868,OK,Negative Preference Optimization: From Catastrophic Collapse to Effect,Negative Preference Optimization: From Catastrophic Collapse to Effect,
+liu2022continual,arXiv:2203.12817,OK,Continual Learning and Private Unlearning,Continual Learning and Private Unlearning,Proceedings of Machine Learning Research
+jang2023knowledge,arXiv:2210.01504,OK,Knowledge Unlearning for Mitigating Privacy Risks in Language Models,Knowledge Unlearning for Mitigating Privacy Risks in Language Models,Proceedings of the conference - Association for Computational Linguistics. Meeting
+graves2021amnesiac,arXiv:2010.10981,OK,Amnesiac Machine Learning,Amnesiac Machine Learning,Proceedings of the AAAI Conference on Artificial Intelligence
+chundawat2023badteacher,arXiv:2205.08096,OK,Can Bad Teaching Induce Forgetting? Unlearning in Deep Networks Using ,Can Bad Teaching Induce Forgetting? Unlearning in Deep Networks using ,AAAI Publications (The Association for the Advancement of Artificial Intelligence (AAAI)); Proceedings of the AAAI Confe
+tarun2023unsir,arXiv:2111.08947,OK,Fast Yet Effective Machine Unlearning,Fast Yet Effective Machine Unlearning,IEEE Transactions on Neural Networks and Learning Systems; PubMed
+warnecke2023features,doi:10.14722/ndss.2023.23087,OK,Machine Unlearning of Features and Labels,Machine Unlearning of Features and Labels,Proceedings 2023 Network and Distributed System Security Symposium
+eldan2023harry,arXiv:2310.02238,OK,Who's {Harry Potter}? Approximate Unlearning in {LLMs},Who's Harry Potter? Approximate Unlearning in LLMs,
+pan2024debiasing,arXiv:2404.13194,OK,Privacy-Preserving Debiasing using Data Augmentation and Machine Unlea,Privacy-Preserving Debiasing using Data Augmentation and Machine Unlea,
+domingoferrer2025eupg,arXiv:2507.04771,OK,Efficient Unlearning with Privacy Guarantees,Efficient Unlearning with Privacy Guarantees,
+basaran2025certified,arXiv:2506.06486,OK,A Certified Unlearning Approach without Access to Source Data,A Certified Unlearning Approach without Access to Source Data,International Conference on Machine Learning
+dhasade2024quickdrop,doi:10.1145/3652892.3700764,OK,{QuickDrop}: Efficient Federated Unlearning via Synthetic Data Generat,QuickDrop: Efficient Federated Unlearning via Synthetic Data Generatio,Proceedings of the 25th International Middleware Conference
+ye2024ddm,arXiv:2404.14006,OK,Distilled Datamodel with Reverse Gradient Matching,Distilled Datamodel with Reverse Gradient Matching,IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conferen
+hatua2024multigan,doi:10.1063/5.0234688,OK,Machine Unlearning Using a Multi-{GAN} Based Model,Machine unlearning using a Multi-GaN based model,AIP Conference Proceedings
+chae2026etu,doi:10.18653/2026.findings-emnlp.2431,OK,Exponential-Tilted Unlearning,Exponential-Tilted Unlearning,Findings of the Association for Computational Linguistics: EMNLP 2026
+chourasia2023forget,arXiv:2210.08911,OK,Forget Unlearning: Towards True Data-Deletion in Machine Learning,Forget Unlearning: Towards True Data-Deletion in Machine Learning,International Conference on Machine Learning
+triantafillou2024progress,arXiv:2406.09073,OK,Are we making progress in unlearning? Findings from the first {NeurIPS,Are we making progress in unlearning? Findings from the first NeurIPS ,
+neurips2023challenge,\url{https://unlearning-challenge.github.io/}; announced at \url{https://researc,MANUAL (web page; checked by hand),{NeurIPS} 2023 Machine Unlearning Challenge,,
+dorna2025openunlearning,arXiv:2506.12618,OK,{OpenUnlearning}: Accelerating {LLM} Unlearning via Unified Benchmarki,OpenUnlearning: Accelerating LLM Unlearning via Unified Benchmarking o,neural information processing systems
+nist2023airmf,doi:10.6028/NIST.AI.100-1,OK,Artificial Intelligence Risk Management Framework ({AI RMF} 1.0),Artificial Intelligence Risk Management Framework (AI RMF 1.0),National Institute of Standards and Technology (U.S.)
+nist2024genai,doi:10.6028/NIST.AI.600-1,OK,Artificial Intelligence Risk Management Framework: Generative Artifici,Artificial intelligence risk management framework :,National Institute of Standards and Technology (U.S.)
+thudi2022auditable,arXiv:2110.11891,OK,On the Necessity of Auditable Algorithmic Definitions for Machine Unle,On the Necessity of Auditable Algorithmic Definitions for Machine Unle,USENIX Security Symposium
+hayes2024inexact,arXiv:2403.01218,OK,Inexact Unlearning Needs More Careful Evaluations to Avoid a False Sen,Inexact Unlearning Needs More Careful Evaluations to Avoid a False Sen,IEEE Conference on Secure and Trustworthy Machine Learning (SaTML)
+izzo2021approximate,arXiv:2002.10077,OK,Approximate Data Deletion from Machine Learning Models,Approximate Data Deletion from Machine Learning Models,International Conference on Artificial Intelligence and Statistics
+sekhari2021remember,arXiv:2103.03279,OK,Remember What You Want to Forget: Algorithms for Machine Unlearning,Remember What You Want to Forget: Algorithms for Machine Unlearning,neural information processing systems
+neel2021descent,arXiv:2007.02923,OK,Descent-to-Delete: Gradient-Based Methods for Machine Unlearning,Descent-to-Delete: Gradient-Based Methods for Machine Unlearning,Algorithmic Learning Theory
+brophy2021dare,arXiv:2009.05567,OK,Machine Unlearning for Random Forests,Machine Unlearning for Random Forests,International Conference on Machine Learning
+guo2017calibration,arXiv:1706.04599,OK,On Calibration of Modern Neural Networks,On Calibration of Modern Neural Networks,International Conference on Machine Learning
+stadler2022groundhog,arXiv:2011.07018,OK,Synthetic Data -- Anonymisation Groundhog Day,Synthetic Data -- Anonymisation Groundhog Day,Infoscience (Ecole Polytechnique Fédérale de Lausanne); USENIX Security Symposium
+dwork2014algorithmic,doi:10.1561/0400000042,OK,The Algorithmic Foundations of Differential Privacy,The Algorithmic Foundations of Differential Privacy,Foundations and Trends® in Theoretical Computer Science
+patki2016sdv,doi:10.1109/DSAA.2016.49,OK,The Synthetic Data Vault,The Synthetic Data Vault,2016 IEEE International Conference on Data Science and Advanced Analytics (DSAA)
+csiszar1975idivergence,doi:10.1214/aop/1176996454,OK,I-Divergence Geometry of Probability Distributions and Minimization Pr,$I$-Divergence Geometry of Probability Distributions and Minimization ,The Annals of Probability
+becker1996adult,datacite:10.24432/C5XW20,OK,Adult,Adult,UCI Machine Learning Repository
+dalpozzolo2015calibrating,doi:10.1109/SSCI.2015.33,OK,Calibrating Probability with Undersampling for Unbalanced Classificati,Calibrating Probability with Undersampling for Unbalanced Classificati,2015 IEEE Symposium Series on Computational Intelligence
+pace1997sparse,doi:10.1016/S0167-7152(96)00140-X,OK,Sparse Spatial Autoregressions,Sparse spatial autoregressions,Statistics &amp; Probability Letters
+vanschoren2014openml,doi:10.1145/2641190.2641198,OK,{OpenML}: Networked Science in Machine Learning,OpenML,ACM SIGKDD Explorations Newsletter
+nguyen2022survey,arXiv:2209.02299,OK,A Survey of Machine Unlearning,A Survey of Machine Unlearning,ACM Transactions on Intelligent Systems and Technology; Griffith Research Online
+kingma2015adam,arXiv:1412.6980,OK,Adam: A Method for Stochastic Optimization,Adam: A Method for Stochastic Optimization,UvA-DARE (University of Amsterdam)
+paszke2019pytorch,arXiv:1912.01703,OK,"{PyTorch}: An Imperative Style, High-Performance Deep Learning Library","PyTorch: An Imperative Style, High-Performance Deep Learning Library",neural information processing systems
+pedregosa2011sklearn,,MANUAL (web page; checked by hand),Scikit-learn: Machine Learning in {P}ython,,
+gdpr2016art17,https://eur-lex.europa.eu/eli/reg/2016/679/oj,MANUAL (web page; checked by hand),"Regulation ({EU}) 2016/679 (General Data Protection Regulation), Artic",,
+chen2021unlearning,doi:10.1145/3460120.3484756,OK,When Machine Unlearning Jeopardizes Privacy,When Machine Unlearning Jeopardizes Privacy,Proceedings of the 2021 ACM SIGSAC Conference on Computer and Communications Security
