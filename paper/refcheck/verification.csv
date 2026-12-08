@@ -53,3 +53,5 @@ paszke2019pytorch,arXiv:1912.01703,OK,"{PyTorch}: An Imperative Style, High-Perf
 pedregosa2011sklearn,,MANUAL (web page; checked by hand),Scikit-learn: Machine Learning in {P}ython,,
 gdpr2016art17,https://eur-lex.europa.eu/eli/reg/2016/679/oj,MANUAL (web page; checked by hand),"Regulation ({EU}) 2016/679 (General Data Protection Regulation), Artic",,
 chen2021unlearning,doi:10.1145/3460120.3484756,OK,When Machine Unlearning Jeopardizes Privacy,When Machine Unlearning Jeopardizes Privacy,Proceedings of the 2021 ACM SIGSAC Conference on Computer and Communications Security
+balle2018gaussian,pmlr:v80/balle18a,OK,Improving the Gaussian Mechanism for Differential Privacy: Analytical Calibration and Optimal Denoising,Improving the Gaussian Mechanism for Differential Privacy: Analytical Calibration and Optimal Denoising,Proceedings of the 35th International Conference on Machine Learning (PMLR 80)
+mironov2012lsb,doi:10.1145/2382196.2382264,OK,On Significance of the Least Significant Bits for Differential Privacy,On significance of the least significant bits for differential privacy,Proceedings of the 2012 ACM conference on Computer and communications security (CCS)

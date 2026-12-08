@@ -1,7 +1,7 @@
 # Reproducibility
 
 ## One command
-`./run_all.sh` → data download + SHA-256 check → 34 unit tests → full 5-seed benchmark → tables/figures/LaTeX macros → paper PDF → `check_paper.py`. If `results/raw` exists it is moved to `results/raw_prev` first, and the new run is compared against it with `experiments/compare_runs.py`.
+`./run_all.sh` → data download + SHA-256 check → unit tests (40) → full 5-seed benchmark → tables/figures/LaTeX macros → paper PDF → `check_paper.py`. If `results/raw` exists it is moved to `results/raw_prev` first, and the new run is compared against it with `experiments/compare_runs.py`.
 
 ## Clean-rerun check (7 Dec 2026, IST)
 The original full run (started 21:15, finished 21:56) was kept as `results/raw_run1`. I then ran `./run_all.sh` from a clean state: it deleted the results, summaries, generated tables and figures, and rebuilt everything (22:00 → 22:46 for the experiments).
@@ -19,3 +19,6 @@ Full comparison output: `results/compare_run1_vs_rerun.txt`.
 
 ## What this does *not* show
 This is **our own** rerun on the same machine and library versions. It is not an independent reproduction (Acceptance Gate 1 still lacks one). Results may differ in the last digits on other CPUs or library versions; timings will differ.
+
+## Note on the 8 Dec 2026 run (retain-only CMR preprocessing)
+The full benchmark was rerun (2,260 rows = 2,080 + 180 new `retrain_indep_enc` rows) and compared with the 7 Dec results (`results/raw_prev`, not tracked) using `experiments/compare_runs.py` and `experiments/before_after.py` (output: `results/encoder_fix_before_after.csv`). Methods that do not use CMR's preprocessing (original, retrain, SISA, Newton, fine-tune, GA/GD/SCRUB, ...) reproduced the 7 Dec values, except where the run shared the machine with other jobs. MLP training is **not** bit-reproducible when CPU load differs: two MLP cells (Adult seed 0, Credit-Card seed 2) were re-executed on their own with the same code and spliced into `results/raw/main.csv` (the first drifted by up to 0.03 in some metrics under load; the second contained a single 167 s stalled retrain). Timing columns are wall-clock on a shared machine and moved by up to ~15% between runs; speed-up gate counts that depend on them can flip (Warm-start linear 7/8 -> 6/8).

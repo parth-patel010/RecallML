@@ -13,6 +13,8 @@ from scipy.optimize import minimize
 from scipy.special import logsumexp, ndtr, ndtri
 from sklearn.neighbors import NearestNeighbors
 
+from .preprocess import Encoder
+
 
 def strata(y, task, edges=None):
     """Class labels for binary tasks; target-quantile bins (edges from retain) for regression."""
@@ -125,6 +127,15 @@ def gaussian_sigma(sensitivity, eps, delta):
     return sensitivity * np.sqrt(2 * np.log(1.25 / delta)) / eps
 
 
+def gaussian_exact_delta(sigma, sensitivity, eps):
+    """Exact delta(eps) of the Gaussian mechanism (Balle & Wang 2018, analytic characterisation):
+    N(0, sigma^2) noise on an l2-sensitivity-`sensitivity` query is (eps, delta)-DP iff
+    delta >= Phi(D/(2s) - eps*s/D) - e^eps * Phi(-D/(2s) - eps*s/D).
+    Used to check the classic calibration `gaussian_sigma`, whose textbook proof assumes eps < 1."""
+    a, b = sensitivity / (2 * sigma), eps * sigma / sensitivity
+    return float(ndtr(a - b) - np.exp(eps) * ndtr(-a - b))
+
+
 def clip_rows(Phi, B):
     n = np.linalg.norm(Phi, axis=1, keepdims=True)
     return Phi * np.minimum(1.0, B / np.maximum(n, 1e-12))
@@ -191,6 +202,84 @@ def greedy_gradient_match(G_pool, g_target, k):
         sel.append(j)
         r = r - G_pool[j]
     return np.array(sel)
+
+
+# --------------------------------------------------------------------------- CMR formal path
+def phi_matrix(task, Z, y, yr_mu, yr_sd):
+    """CMR feature map: encoded features, plus the (retain-)standardised target for regression."""
+    return np.hstack([Z, ((np.asarray(y, float) - yr_mu) / yr_sd)[:, None]]) if task == "regression" else Z
+
+
+class CMRArtifacts:
+    """Every preprocessing artefact CMR's formal path uses, fit on the RETAIN set only.
+
+    encoder (one-hot levels, standardisation), target standardisation (regression),
+    stratification edges, per-stratum copula marginals/correlations, and the clipping
+    bound B. None of these may depend on the forget set F; Proposition 1 relies on it,
+    and tests/test_cmr_independence.py checks it byte-for-byte."""
+
+    def __init__(self, frame_R, y_R, task, numeric, categorical, clip_quantile, rng=None):
+        y_R = np.asarray(y_R, float)
+        self.task, self.numeric, self.categorical = task, list(numeric), list(categorical)
+        self.encoder = Encoder(numeric, categorical).fit(frame_R)
+        self.copula = CopulaGenerator().fit(frame_R, y_R, task, list(numeric), list(categorical), rng)
+        self.yr_mu, self.yr_sd = float(y_R.mean()), float(y_R.std() + 1e-8)
+        PhiR = phi_matrix(task, self.encoder.transform(frame_R), y_R, self.yr_mu, self.yr_sd)
+        self.B = float(np.quantile(np.linalg.norm(PhiR, axis=1), clip_quantile))
+
+    def phi(self, frame, y):
+        return phi_matrix(self.task, self.encoder.transform(frame), y, self.yr_mu, self.yr_sd)
+
+    def digest(self) -> str:
+        """SHA-256 over a canonical serialisation of all artefacts (for the independence test)."""
+        import hashlib
+        h = hashlib.sha256()
+
+        def add(x):
+            h.update(np.ascontiguousarray(np.asarray(x, dtype=float)).tobytes())
+
+        e, c = self.encoder, self.copula
+        add(e.mu); add(e.sd)
+        for k in e.categorical:
+            h.update(("|".join(e.levels[k]) + "#").encode())
+        for k in c.categorical:
+            h.update(("|".join(c.codes[k]) + "#").encode())
+        add(c.prior)
+        if c.edges is not None:
+            add(c.edges)
+        for s in sorted(c.per):
+            add(c.per[s][0]); add(c.per[s][1])
+        add([self.yr_mu, self.yr_sd, self.B])
+        return h.hexdigest()
+
+
+def cmr_replacement(art: CMRArtifacts, frame_F, y_F, n_f, eps, delta, pool_factor, gamma, rng):
+    """RecallSynth-CMR (Algorithm 1). The forget set (frame_F, y_F) is read ONLY by
+    `forget_aggregates`; everything else is a function of the retain-only artefacts,
+    the public size n_f, the noisy releases and independent randomness.
+    Returns the replacement records in RAW feature space: (frame_S, y_S)."""
+    cop, B = art.copula, art.B
+    stF, _ = strata(np.asarray(y_F, float), art.task, cop.edges)
+    PhiF = art.phi(frame_F, y_F)
+    counts, sums = forget_aggregates(PhiF, stF, cop.n_strata, B, eps, delta, rng)
+    del PhiF, stF                                     # F is not used below this line
+    alloc = allocate(counts, n_f)
+    kappa = 0.0 if eps is None else gaussian_sigma(2 * B, eps, delta) / B
+    frames, ys = [], []
+    for s in range(cop.n_strata):
+        k = int(alloc[s])
+        if k == 0 or s not in cop.per:
+            continue
+        m = max(500, pool_factor * k)
+        f_p, y_p = cop.sample(m, rng, stratum=s)
+        y_p = np.asarray(y_p, float)
+        Phip = clip_rows(art.phi(f_p, y_p), B)
+        target = (sums[s] + kappa * Phip.mean(0)) / (max(counts[s], 0.0) + kappa + 1e-12)
+        w = tilt_weights(Phip, target, gamma)
+        pick = rng.choice(m, size=k, replace=False, p=w)
+        frames.append(f_p.iloc[pick].reset_index(drop=True))
+        ys.append(y_p[pick])
+    return pd.concat(frames, ignore_index=True), np.concatenate(ys)
 
 
 # --------------------------------------------------------------------------- privacy checks

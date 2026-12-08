@@ -19,7 +19,8 @@ sys.path.insert(0, ROOT)
 
 NAMES = {
     "original": "Original (no unlearning)", "retrain": "Full retrain (reference)",
-    "retrain_alt_seed": "Retrain, other seed (noise floor)", "sisa": "SISA (5 shards)",
+    "retrain_alt_seed": "Retrain, other seed (noise floor)",
+    "retrain_indep_enc": "Retrain, retain-only encoder", "sisa": "SISA (5 shards)",
     "newton": "Newton removal", "exact_suffstat": "Exact suff.-stat. removal", "warmstart": "Warm-start retain",
     "finetune": "Retain fine-tune", "grad_ascent": "Gradient ascent", "grad_diff": "Gradient difference",
     "scrub": "SCRUB-style", "rs_random_retrain": "RS-Random + retrain", "rs_copula_retrain": "RS-Copula + retrain",
@@ -32,7 +33,7 @@ ORDER = list(NAMES)
 FAM = {"linear": "Linear (LR/Ridge)", "forest": "Random forest", "mlp": "MLP"}
 DS = {"adult": "Adult", "creditcard": "Credit-Card Fraud", "housing": "California Housing"}
 CFG = {"small": "0.5\\%", "medium": "2\\%", "large": "10\\%", "cluster": "cohort 2\\%"}
-MAIN_METHODS = ["original", "retrain_alt_seed", "sisa", "newton", "exact_suffstat", "warmstart", "finetune",
+MAIN_METHODS = ["original", "retrain_alt_seed", "retrain_indep_enc", "sisa", "newton", "exact_suffstat", "warmstart", "finetune",
                 "grad_ascent", "grad_diff", "scrub", "rs_random_retrain", "rs_copula_retrain", "rs_cmr_retrain",
                 "rs_cmr_fast"]
 
@@ -144,7 +145,8 @@ def table_main(S, dataset, out):
 
 
 def table_gates(G, out):
-    meths = [m for m in ORDER if m in set(G.method) and not m.startswith("rs_") or m in ("rs_cmr_retrain", "rs_cmr_fast", "rs_copula_retrain", "rs_random_retrain")]
+    meths = [m for m in ORDER if m in set(G.method) and not m.startswith("rs_") and m != "retrain_indep_enc"
+             or m in ("rs_cmr_retrain", "rs_cmr_fast", "rs_copula_retrain", "rs_random_retrain")]
     meths = [m for m in ORDER if m in meths and m not in ("original", "retrain")]
     lines = ["\\begin{tabular}{llcccc}", "\\toprule",
              "Family & Method & G2 utility $\\le$1pp & G3 speed $\\ge$2$\\times$ & Forgetting: LiRA $\\pm$0.05 (ours) & All three \\\\",
@@ -362,6 +364,21 @@ def macros(S, G, df, meta, P):
     put(macro_name("finetune", "speedmin"), fmt(ft.min(), None, 1))
     put(macro_name("finetune", "speedmax"), fmt(ft.max(), None, 1))
     rt = df[df.method == "retrain"].seconds
+    # exact (eps, delta) check of the classic Gaussian calibration for every eps used (Balle & Wang 2018)
+    from recallml import synth as SY
+    dpc = meta["config"]["dp"]
+    for eps in [dpc["eps_per_release"]] + dpc["ablation_eps"]:
+        dl = SY.gaussian_exact_delta(SY.gaussian_sigma(1.0, eps, dpc["delta"]), 1.0, eps)
+        man, ex = f"{dl:.1e}".split("e")
+        put(macro_name("dpexactdelta", f"eps{eps:g}"), f"${man}{{\\times}}10^{{{int(ex)}}}$")
+    # encoder effect: retrain with an F-independent (retain-only) encoder vs the pool-encoder reference
+    e = S[S.method == "retrain_indep_enc"]
+    if len(e):
+        put(macro_name("encidx", "ncells"), str(len(e)))
+        put(macro_name("encidx", "utilsig"), str(int(((e.d_util - e.d_util_ci) > 0).sum() + ((e.d_util + e.d_util_ci) < 0).sum())))
+        put(macro_name("encidx", "utilmaxabs"), fmt(e.d_util.abs().max(), None, 2))
+        put(macro_name("encidx", "liramaxabs"), fmt(e.d_lira.abs().max(), None, 3))
+        put(macro_name("encidx", "gutil"), f"{int(((-(e.d_util) + e.d_util_ci.fillna(np.inf)) <= UTIL_PP).sum())}")
     put(macro_name("retrain", "secmax"), fmt(rt.max(), None, 1))
     put(macro_name("retrain", "secmedian"), fmt(rt.median(), None, 1))
     lines = [f"\\newcommand{{{k}}}{{{v}}}" for k, v in sorted(mac.items())]
@@ -472,6 +489,7 @@ ASSURANCE = {
     "rs_copula_retrain": "data-level for individuals (replacement independent of F)",
     "rs_cmr_retrain": "formal: (2eps, 2delta)-DP per forgotten record, eps=1 per release, delta=1e-5 (Prop. 1); aggregates of F retained by design",
     "rs_cmr_fast": "behavioural (starts from the original model)",
+    "retrain_indep_enc": "data-level (exact retrain with preprocessing refit on R)",
 }
 
 

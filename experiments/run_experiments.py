@@ -67,8 +67,7 @@ def evaluate(task, model, ctx, ref_scores=None):
     return out, {"test": st, "forget": sf}
 
 
-def phi_matrix(task, Z, y, yr_mu, yr_sd):
-    return np.hstack([Z, ((y - yr_mu) / yr_sd)[:, None]]) if task == "regression" else Z
+phi_matrix = SY.phi_matrix
 
 
 def linear_grads(orig, task):
@@ -80,9 +79,14 @@ def linear_grads(orig, task):
 
 def build_replacements(ds, enc, cfg, task, R_idx, F_idx, Z, y, rng, orig=None, family=None,
                        want=("random", "copula", "cmr"), eps_list=None):
-    """Return dict name -> (X_S, y_S, seconds). Generators are fit on RETAIN rows only;
-    the forget set enters only via (DP) aggregates, or via its gradient sum in the
-    explicitly leaky 'gradmatch' ablation."""
+    """Return (dict name -> (frame_S, y_S, seconds), CMRArtifacts).
+
+    Replacement records are returned in RAW feature space; the caller encodes them with
+    whichever encoder the downstream model uses. Generators and every preprocessing
+    artefact of the CMR formal path (encoder, target scaling, strata, copula, clip bound B)
+    are fit on RETAIN rows only (SY.CMRArtifacts); the forget set enters CMR only through
+    the (DP) aggregates in SY.cmr_replacement, or via its gradient sum in the explicitly
+    leaky 'gradmatch' ablation (which uses the pool encoder `enc` and the original model)."""
     n_f = len(F_idx)
     fr = ds.frame.iloc[R_idx].reset_index(drop=True)
     yR = y[R_idx]
@@ -91,20 +95,15 @@ def build_replacements(ds, enc, cfg, task, R_idx, F_idx, Z, y, rng, orig=None, f
         with Timer() as t:
             g = SY.RandomGenerator().fit(fr, yR, task, ds.numeric, ds.categorical, rng)
             f_s, y_s = g.sample(n_f, rng)
-            XS = enc.transform(f_s)
-        out["random"] = (XS, np.asarray(y_s, float), t.s)
+        out["random"] = (f_s, np.asarray(y_s, float), t.s)
     with Timer() as t_fit:
-        cop = SY.CopulaGenerator().fit(fr, yR, task, ds.numeric, ds.categorical, rng)
+        art = SY.CMRArtifacts(fr, yR, task, ds.numeric, ds.categorical, cfg["dp"]["clip_quantile"], rng)
+    cop = art.copula
     if "copula" in want:
         with Timer() as t:
             f_s, y_s = cop.sample(n_f, rng)
-            XS = enc.transform(f_s)
-        out["copula"] = (XS, np.asarray(y_s, float), t.s + t_fit.s)
-    yr_mu, yr_sd = float(yR.mean()), float(yR.std() + 1e-8)
-    PhiR = phi_matrix(task, Z[R_idx], yR, yr_mu, yr_sd)
-    B = float(np.quantile(np.linalg.norm(PhiR, axis=1), cfg["dp"]["clip_quantile"]))
-    stF, _ = SY.strata(y[F_idx], task, cop.edges)
-    PhiF = phi_matrix(task, Z[F_idx], y[F_idx], yr_mu, yr_sd)
+        out["copula"] = (f_s, np.asarray(y_s, float), t.s + t_fit.s)
+    frF = ds.frame.iloc[F_idx].reset_index(drop=True)
     variants = []
     if "cmr" in want:
         variants.append(("cmr", cfg["dp"]["eps_per_release"]))
@@ -112,32 +111,15 @@ def build_replacements(ds, enc, cfg, task, R_idx, F_idx, Z, y, rng, orig=None, f
         variants.append((f"cmr_eps{e:g}", e) if e is not None else ("cmr_nodp", None))
     for name, eps in variants:
         with Timer() as t:
-            counts, sums = SY.forget_aggregates(PhiF, stF, cop.n_strata, B, eps, cfg["dp"]["delta"], rng)
-            alloc = SY.allocate(counts, n_f)
-            # shrinkage towards the pool mean (post-processing of the DP release)
-            kappa = 0.0 if eps is None else SY.gaussian_sigma(2 * B, eps, cfg["dp"]["delta"]) / B
-            Xs, ys = [], []
-            for s in range(cop.n_strata):
-                k = int(alloc[s])
-                if k == 0 or s not in cop.per:
-                    continue
-                m = max(500, cfg["synth_pool_factor"] * k)
-                f_p, y_p = cop.sample(m, rng, stratum=s)
-                Zp = enc.transform(f_p)
-                Phip = SY.clip_rows(phi_matrix(task, Zp, np.asarray(y_p, float), yr_mu, yr_sd), B)
-                mu_pool = Phip.mean(0)
-                target = (sums[s] + kappa * mu_pool) / (max(counts[s], 0.0) + kappa + 1e-12)
-                w = SY.tilt_weights(Phip, target, cfg["tilt_gamma"])
-                pick = rng.choice(m, size=k, replace=False, p=w)
-                Xs.append(Zp[pick])
-                ys.append(np.asarray(y_p, float)[pick])
-            XS, yS = np.vstack(Xs), np.concatenate(ys)
-        out[name] = (XS, yS, t.s + t_fit.s)
+            f_s, y_s = SY.cmr_replacement(art, frF, y[F_idx], n_f, eps, cfg["dp"]["delta"],
+                                          cfg["synth_pool_factor"], cfg["tilt_gamma"], rng)
+        out[name] = (f_s, y_s, t.s + t_fit.s)
     if "gradmatch" in want and orig is not None:
         with Timer() as t:
+            stF, _ = SY.strata(y[F_idx], task, cop.edges)
             counts = np.bincount(stF, minlength=cop.n_strata)
             G = orig.last_layer_grads if family == "mlp" else linear_grads(orig, task)
-            Xs, ys = [], []
+            frames, ys = [], []
             for s in range(cop.n_strata):
                 k = int(counts[s])
                 if k == 0 or s not in cop.per:
@@ -149,11 +131,10 @@ def build_replacements(ds, enc, cfg, task, R_idx, F_idx, Z, y, rng, orig=None, f
                 msk = stF == s
                 gF = G(Z[F_idx][msk], y[F_idx][msk]).sum(0)
                 pick = SY.greedy_gradient_match(G(Zp, yp), gF, k)
-                Xs.append(Zp[pick])
+                frames.append(f_p.iloc[pick].reset_index(drop=True))
                 ys.append(yp[pick])
-            XS, yS = np.vstack(Xs), np.concatenate(ys)
-        out["gradmatch"] = (XS, yS, t.s + t_fit.s)
-    return out
+        out["gradmatch"] = (pd.concat(frames, ignore_index=True), np.concatenate(ys), t.s + t_fit.s)
+    return out, art
 
 
 def run(cfg, datasets, seeds, out_dir):
@@ -272,9 +253,22 @@ def run(cfg, datasets, seeds, out_dir):
                     abl = cname in cfg["ablation_configs"] and fam in ("linear", "mlp")
                     want = ["random", "copula", "cmr"] + (["gradmatch"] if abl else [])
                     eps_list = ([None] + cfg["dp"]["ablation_eps"]) if abl else []
-                    reps = build_replacements(ds, enc, cfg, task, R, F, Z, y, rng, orig=orig, family=fam,
-                                              want=want, eps_list=eps_list)
-                    for sname, (XS, yS, gsec) in reps.items():
+                    reps, art = build_replacements(ds, enc, cfg, task, R, F, Z, y, rng, orig=orig, family=fam,
+                                                   want=want, eps_list=eps_list)
+                    # F-independent (retain-only) encoder used by every RecallSynth *retrain* model, so
+                    # that CMR+retrain's whole pipeline depends on F only through the DP releases.
+                    enc_R = art.encoder
+                    ZR_all = enc_R.transform(ds.frame)
+                    ctx_R = ctx | dict(Xt=ZR_all[test], Xf=ZR_all[F], Xr_eval=ZR_all[r_eval])
+                    XR_R = ZR_all[R]
+                    with Timer() as t:
+                        m = MD.make_model(fam, task, seed).fit(XR_R, yR)
+                    met = evaluate(task, m, ctx_R, ref_scores)[0]
+                    rows.append(base | dict(method="retrain_indep_enc", group="floor", seconds=t.s,
+                                            retrain_seconds=t_retrain,
+                                            speedup=(t_retrain / t.s) if t.s > 0 else np.nan) | met)
+                    for sname, (fS, yS, gsec) in reps.items():
+                        XS = enc.transform(fS)            # pool encoder: fast variants + privacy audit
                         if cname == "cluster":
                             Zref = Z[test][sub_mask_cluster]
                         else:
@@ -285,9 +279,14 @@ def run(cfg, datasets, seeds, out_dir):
                                              generator=sname, n=len(XS)) | pr)
                         XRS, yRS = np.vstack([XR, XS]), np.concatenate([yR, yS])
                         if sname in ("random", "copula", "cmr"):
+                            XRS_R = np.vstack([XR_R, enc_R.transform(fS)])
                             with Timer() as t:
-                                m = MD.make_model(fam, task, seed).fit(XRS, yRS)
-                            record(f"rs_{sname}_retrain", m, t.s + gsec, group="recallsynth")
+                                m = MD.make_model(fam, task, seed).fit(XRS_R, yRS)
+                            met = evaluate(task, m, ctx_R, ref_scores)[0]
+                            secs = t.s + gsec
+                            rows.append(base | dict(method=f"rs_{sname}_retrain", group="recallsynth", seconds=secs,
+                                                    retrain_seconds=t_retrain,
+                                                    speedup=(t_retrain / secs) if secs > 0 else np.nan) | met)
                         grp = "recallsynth" if sname == "cmr" else "ablation"
                         if fam == "linear" and (sname == "cmr" or abl):
                             with Timer() as t:

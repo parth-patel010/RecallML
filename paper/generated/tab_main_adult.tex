@@ -4,34 +4,37 @@ Family & Method & $\Delta$Util (pp) & $\Delta$F1 (pp) & ECE & LiRA AUC & $\Delta
 \midrule
 Linear (LR/Ridge) & Full retrain (reference) & +0.00{\scriptsize$\pm$0.00} & +0.0{\scriptsize$\pm$0.0} & 0.016 & 0.505{\scriptsize$\pm$0.020} & +0.000{\scriptsize$\pm$0.000} & 1.00 (ref) \\
  & Original (no unlearning) & -0.02{\scriptsize$\pm$0.06} & -0.1{\scriptsize$\pm$0.1} & 0.015 & 0.521{\scriptsize$\pm$0.016} & +0.015{\scriptsize$\pm$0.005} & -- \\
- & Retrain, other seed (noise floor) & +0.00{\scriptsize$\pm$0.00} & +0.0{\scriptsize$\pm$0.0} & 0.016 & 0.505{\scriptsize$\pm$0.020} & +0.000{\scriptsize$\pm$0.000} & 1.16$\times$ \\
- & SISA (5 shards) & -0.11{\scriptsize$\pm$0.09} & -0.4{\scriptsize$\pm$0.3} & 0.015 & 0.484{\scriptsize$\pm$0.012} & -0.022{\scriptsize$\pm$0.009} & 0.80$\times$ \\
- & Newton removal & +0.00{\scriptsize$\pm$0.00} & +0.0{\scriptsize$\pm$0.0} & 0.016 & 0.505{\scriptsize$\pm$0.020} & -0.000{\scriptsize$\pm$0.000} & 7.60$\times$ \\
- & Warm-start retain & +0.00{\scriptsize$\pm$0.00} & +0.0{\scriptsize$\pm$0.0} & 0.016 & 0.505{\scriptsize$\pm$0.020} & +0.000{\scriptsize$\pm$0.000} & 2.98$\times$ \\
- & RS-Random + retrain & -1.04{\scriptsize$\pm$0.18} & -3.1{\scriptsize$\pm$0.5} & 0.016 & 0.485{\scriptsize$\pm$0.017} & -0.021{\scriptsize$\pm$0.009} & 0.97$\times$ \\
- & RS-Copula + retrain & +0.01{\scriptsize$\pm$0.04} & +0.1{\scriptsize$\pm$0.2} & 0.014 & 0.509{\scriptsize$\pm$0.021} & +0.003{\scriptsize$\pm$0.010} & 0.64$\times$ \\
- & \textbf{CMR} + retrain & +0.00{\scriptsize$\pm$0.13} & +0.1{\scriptsize$\pm$0.3} & 0.016 & 0.499{\scriptsize$\pm$0.021} & -0.006{\scriptsize$\pm$0.007} & 0.13$\times$ \\
- & \textbf{CMR} fast & +0.00{\scriptsize$\pm$0.13} & +0.1{\scriptsize$\pm$0.3} & 0.016 & 0.499{\scriptsize$\pm$0.021} & -0.006{\scriptsize$\pm$0.007} & 0.14$\times$ \\
+ & Retrain, other seed (noise floor) & +0.00{\scriptsize$\pm$0.00} & +0.0{\scriptsize$\pm$0.0} & 0.016 & 0.505{\scriptsize$\pm$0.020} & +0.000{\scriptsize$\pm$0.000} & 0.93$\times$ \\
+ & Retrain, retain-only encoder & +0.00{\scriptsize$\pm$0.00} & +0.0{\scriptsize$\pm$0.0} & 0.016 & 0.505{\scriptsize$\pm$0.020} & +0.000{\scriptsize$\pm$0.000} & 1.14$\times$ \\
+ & SISA (5 shards) & -0.11{\scriptsize$\pm$0.09} & -0.4{\scriptsize$\pm$0.3} & 0.015 & 0.484{\scriptsize$\pm$0.012} & -0.022{\scriptsize$\pm$0.009} & 0.67$\times$ \\
+ & Newton removal & +0.00{\scriptsize$\pm$0.00} & +0.0{\scriptsize$\pm$0.0} & 0.016 & 0.505{\scriptsize$\pm$0.020} & -0.000{\scriptsize$\pm$0.000} & 6.70$\times$ \\
+ & Warm-start retain & +0.00{\scriptsize$\pm$0.00} & +0.0{\scriptsize$\pm$0.0} & 0.016 & 0.505{\scriptsize$\pm$0.020} & +0.000{\scriptsize$\pm$0.000} & 2.58$\times$ \\
+ & RS-Random + retrain & -1.04{\scriptsize$\pm$0.18} & -3.1{\scriptsize$\pm$0.5} & 0.016 & 0.485{\scriptsize$\pm$0.017} & -0.021{\scriptsize$\pm$0.009} & 1.01$\times$ \\
+ & RS-Copula + retrain & +0.01{\scriptsize$\pm$0.04} & +0.1{\scriptsize$\pm$0.2} & 0.015 & 0.509{\scriptsize$\pm$0.021} & +0.003{\scriptsize$\pm$0.010} & 0.52$\times$ \\
+ & \textbf{CMR} + retrain & +0.01{\scriptsize$\pm$0.10} & +0.1{\scriptsize$\pm$0.3} & 0.016 & 0.498{\scriptsize$\pm$0.019} & -0.008{\scriptsize$\pm$0.008} & 0.11$\times$ \\
+ & \textbf{CMR} fast & +0.01{\scriptsize$\pm$0.10} & +0.1{\scriptsize$\pm$0.3} & 0.016 & 0.498{\scriptsize$\pm$0.019} & -0.008{\scriptsize$\pm$0.008} & 0.12$\times$ \\
 \midrule
 Random forest & Full retrain (reference) & +0.00{\scriptsize$\pm$0.00} & +0.0{\scriptsize$\pm$0.0} & 0.019 & 0.507{\scriptsize$\pm$0.010} & +0.000{\scriptsize$\pm$0.000} & 1.00 (ref) \\
  & Original (no unlearning) & -0.15{\scriptsize$\pm$0.35} & -0.3{\scriptsize$\pm$0.7} & 0.018 & 0.794{\scriptsize$\pm$0.014} & +0.287{\scriptsize$\pm$0.010} & -- \\
- & Retrain, other seed (noise floor) & -0.07{\scriptsize$\pm$0.35} & -0.1{\scriptsize$\pm$0.7} & 0.017 & 0.502{\scriptsize$\pm$0.016} & -0.005{\scriptsize$\pm$0.023} & 0.99$\times$ \\
- & SISA (5 shards) & +0.56{\scriptsize$\pm$0.22} & +0.3{\scriptsize$\pm$0.8} & 0.024 & 0.494{\scriptsize$\pm$0.025} & -0.013{\scriptsize$\pm$0.016} & 0.43$\times$ \\
- & RS-Random + retrain & -0.05{\scriptsize$\pm$0.40} & -0.1{\scriptsize$\pm$0.8} & 0.017 & 0.503{\scriptsize$\pm$0.013} & -0.003{\scriptsize$\pm$0.015} & 0.93$\times$ \\
- & RS-Copula + retrain & +0.10{\scriptsize$\pm$0.38} & +0.3{\scriptsize$\pm$0.9} & 0.017 & 0.506{\scriptsize$\pm$0.015} & -0.001{\scriptsize$\pm$0.011} & 0.88$\times$ \\
- & \textbf{CMR} + retrain & +0.07{\scriptsize$\pm$0.30} & +0.1{\scriptsize$\pm$0.7} & 0.018 & 0.500{\scriptsize$\pm$0.022} & -0.007{\scriptsize$\pm$0.018} & 0.40$\times$ \\
+ & Retrain, other seed (noise floor) & -0.07{\scriptsize$\pm$0.35} & -0.1{\scriptsize$\pm$0.7} & 0.017 & 0.502{\scriptsize$\pm$0.016} & -0.005{\scriptsize$\pm$0.023} & 1.03$\times$ \\
+ & Retrain, retain-only encoder & +0.02{\scriptsize$\pm$0.13} & +0.1{\scriptsize$\pm$0.3} & 0.019 & 0.508{\scriptsize$\pm$0.012} & +0.001{\scriptsize$\pm$0.004} & 0.95$\times$ \\
+ & SISA (5 shards) & +0.56{\scriptsize$\pm$0.22} & +0.3{\scriptsize$\pm$0.8} & 0.024 & 0.494{\scriptsize$\pm$0.025} & -0.013{\scriptsize$\pm$0.016} & 0.47$\times$ \\
+ & RS-Random + retrain & -0.09{\scriptsize$\pm$0.39} & -0.2{\scriptsize$\pm$0.7} & 0.018 & 0.503{\scriptsize$\pm$0.013} & -0.004{\scriptsize$\pm$0.016} & 0.99$\times$ \\
+ & RS-Copula + retrain & +0.02{\scriptsize$\pm$0.35} & +0.1{\scriptsize$\pm$0.8} & 0.017 & 0.507{\scriptsize$\pm$0.015} & +0.000{\scriptsize$\pm$0.009} & 0.87$\times$ \\
+ & \textbf{CMR} + retrain & +0.07{\scriptsize$\pm$0.19} & +0.2{\scriptsize$\pm$0.5} & 0.018 & 0.499{\scriptsize$\pm$0.020} & -0.008{\scriptsize$\pm$0.021} & 0.39$\times$ \\
 \midrule
 MLP & Full retrain (reference) & +0.00{\scriptsize$\pm$0.00} & +0.0{\scriptsize$\pm$0.0} & 0.042 & 0.503{\scriptsize$\pm$0.032} & +0.000{\scriptsize$\pm$0.000} & 1.00 (ref) \\
  & Original (no unlearning) & +0.16{\scriptsize$\pm$0.50} & +0.8{\scriptsize$\pm$2.2} & 0.047 & 0.545{\scriptsize$\pm$0.017} & +0.042{\scriptsize$\pm$0.026} & -- \\
  & Retrain, other seed (noise floor) & -0.20{\scriptsize$\pm$0.56} & -0.3{\scriptsize$\pm$2.7} & 0.047 & 0.500{\scriptsize$\pm$0.026} & -0.003{\scriptsize$\pm$0.031} & 0.98$\times$ \\
- & SISA (5 shards) & +0.87{\scriptsize$\pm$0.37} & +1.8{\scriptsize$\pm$1.5} & 0.025 & 0.486{\scriptsize$\pm$0.013} & -0.016{\scriptsize$\pm$0.042} & 0.91$\times$ \\
- & Retain fine-tune & -0.27{\scriptsize$\pm$0.37} & -0.0{\scriptsize$\pm$2.2} & 0.048 & 0.536{\scriptsize$\pm$0.017} & +0.033{\scriptsize$\pm$0.022} & 9.55$\times$ \\
- & Gradient ascent & -2.14{\scriptsize$\pm$2.80} & -0.9{\scriptsize$\pm$4.9} & 0.064 & 0.514{\scriptsize$\pm$0.019} & +0.012{\scriptsize$\pm$0.029} & 130.77$\times$ \\
- & Gradient difference & -0.89{\scriptsize$\pm$0.51} & +0.2{\scriptsize$\pm$1.3} & 0.065 & 0.453{\scriptsize$\pm$0.035} & -0.050{\scriptsize$\pm$0.031} & 5.82$\times$ \\
- & SCRUB-style & -0.20{\scriptsize$\pm$0.71} & +0.8{\scriptsize$\pm$1.0} & 0.050 & 0.542{\scriptsize$\pm$0.016} & +0.039{\scriptsize$\pm$0.025} & 6.27$\times$ \\
- & RS-Random + retrain & +0.30{\scriptsize$\pm$0.56} & +0.3{\scriptsize$\pm$2.7} & 0.042 & 0.485{\scriptsize$\pm$0.015} & -0.017{\scriptsize$\pm$0.042} & 0.90$\times$ \\
- & RS-Copula + retrain & -0.14{\scriptsize$\pm$0.67} & +0.0{\scriptsize$\pm$3.8} & 0.045 & 0.484{\scriptsize$\pm$0.023} & -0.018{\scriptsize$\pm$0.019} & 0.93$\times$ \\
- & \textbf{CMR} + retrain & -0.08{\scriptsize$\pm$0.44} & -0.0{\scriptsize$\pm$3.2} & 0.046 & 0.485{\scriptsize$\pm$0.018} & -0.017{\scriptsize$\pm$0.021} & 0.75$\times$ \\
- & \textbf{CMR} fast & -0.17{\scriptsize$\pm$1.12} & +0.0{\scriptsize$\pm$1.4} & 0.048 & 0.537{\scriptsize$\pm$0.020} & +0.035{\scriptsize$\pm$0.015} & 2.73$\times$ \\
+ & Retrain, retain-only encoder & -0.03{\scriptsize$\pm$0.18} & -0.2{\scriptsize$\pm$0.5} & 0.041 & 0.494{\scriptsize$\pm$0.032} & -0.009{\scriptsize$\pm$0.008} & 0.94$\times$ \\
+ & SISA (5 shards) & +0.87{\scriptsize$\pm$0.37} & +1.8{\scriptsize$\pm$1.5} & 0.025 & 0.486{\scriptsize$\pm$0.013} & -0.016{\scriptsize$\pm$0.042} & 0.88$\times$ \\
+ & Retain fine-tune & -0.27{\scriptsize$\pm$0.37} & -0.0{\scriptsize$\pm$2.2} & 0.048 & 0.536{\scriptsize$\pm$0.017} & +0.033{\scriptsize$\pm$0.022} & 9.28$\times$ \\
+ & Gradient ascent & -2.14{\scriptsize$\pm$2.80} & -0.9{\scriptsize$\pm$4.9} & 0.064 & 0.514{\scriptsize$\pm$0.019} & +0.012{\scriptsize$\pm$0.029} & 135.46$\times$ \\
+ & Gradient difference & -0.89{\scriptsize$\pm$0.51} & +0.2{\scriptsize$\pm$1.3} & 0.065 & 0.453{\scriptsize$\pm$0.035} & -0.050{\scriptsize$\pm$0.031} & 6.13$\times$ \\
+ & SCRUB-style & -0.20{\scriptsize$\pm$0.71} & +0.8{\scriptsize$\pm$1.0} & 0.050 & 0.542{\scriptsize$\pm$0.016} & +0.039{\scriptsize$\pm$0.025} & 6.32$\times$ \\
+ & RS-Random + retrain & +0.36{\scriptsize$\pm$0.57} & +0.6{\scriptsize$\pm$2.8} & 0.041 & 0.486{\scriptsize$\pm$0.016} & -0.017{\scriptsize$\pm$0.044} & 0.97$\times$ \\
+ & RS-Copula + retrain & -0.01{\scriptsize$\pm$0.57} & +0.1{\scriptsize$\pm$3.3} & 0.046 & 0.482{\scriptsize$\pm$0.033} & -0.021{\scriptsize$\pm$0.025} & 0.89$\times$ \\
+ & \textbf{CMR} + retrain & -0.12{\scriptsize$\pm$0.40} & -0.0{\scriptsize$\pm$2.5} & 0.046 & 0.486{\scriptsize$\pm$0.022} & -0.016{\scriptsize$\pm$0.023} & 0.73$\times$ \\
+ & \textbf{CMR} fast & -0.14{\scriptsize$\pm$1.18} & +0.2{\scriptsize$\pm$1.2} & 0.049 & 0.539{\scriptsize$\pm$0.021} & +0.036{\scriptsize$\pm$0.015} & 2.51$\times$ \\
 \bottomrule
 \end{tabular}

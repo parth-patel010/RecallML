@@ -90,3 +90,17 @@ def test_privacy_report_flags_copies():
     assert rep["synth_closer_to_forget"] == 1.0
     rep2 = SY.privacy_report(rng.normal(size=(30, 3)), R, F, rng.normal(size=(30, 3)))
     assert rep2["synth_exact_forget_copies"] == 0
+
+
+def test_gaussian_calibration_is_dp_for_all_eps_used():
+    """The classic sigma = D*sqrt(2 ln(1.25/delta))/eps is proved only for eps < 1; check the
+    exact Gaussian-mechanism condition for every eps in the config (0.25, 1, 4)."""
+    import json, os
+    cfg = json.load(open(os.path.join(os.path.dirname(__file__), "..", "configs", "main.json")))
+    delta = cfg["dp"]["delta"]
+    for eps in [cfg["dp"]["eps_per_release"]] + cfg["dp"]["ablation_eps"]:
+        for D in (np.sqrt(2), 2 * 3.7):        # sensitivity cancels; check two values anyway
+            sig = SY.gaussian_sigma(D, eps, delta)
+            assert SY.gaussian_exact_delta(sig, D, eps) <= delta
+    # the exact formula is tight: a much smaller sigma must violate delta
+    assert SY.gaussian_exact_delta(0.2, 1.0, 1.0) > delta
