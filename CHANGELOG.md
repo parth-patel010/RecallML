@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.1] – 2026-12-09
+### Fixed
+- `clip_rows`: rows with a non-finite feature now map to the zero vector, so the per-record norm bound (and Proposition 1's sensitivity) holds for every input. `forget_aggregates`: stratum indices outside {0..K-1} (e.g. binary labels not in {0,1}) are rejected before any noise is drawn. No benchmark output changed (byte-identical CMR outputs on all three datasets).
+### Added
+- Line-by-line audit of Proposition 1 (`proposition-audit.md`, paper appendix) and an external-review packet (`review-packet/`, incl. PDF and an independent delta verifier).
+- Joint accounting of the two releases as one Gaussian mechanism (`cmr_joint_mu`, `cmr_joint_delta`, `cmr_joint_epsilon`; paper macros `\RDpjoint*`): (0.94, 1e-5) at eps = 1 per release.
+- `tests/test_prop1_sensitivity.py` (14 tests; 54 total): sensitivity property test on random adjacent pairs, noise scales, clip semantics, domain checks, accounting vs mpmath.
+- Citation: Casacuberta et al., CCS 2022 (verified).
+### Changed
+- Proposition 1 statement: one request, secret randomness, label domain stated; proof step (i) rewritten; abstract and limitations scoped to ideal sampling and exact arithmetic.
+
 ## [0.2.0] – 2026-12-08
 ### Changed
 - **CMR preprocessing is now independent of the forget set** (`recallml.synth.CMRArtifacts`): encoder (levels, mean, scale), target scaling, strata edges, copula marginals/correlations and clip bound B are all fit on the retain set only; the forget set is read only by the two Gaussian releases (`cmr_replacement`). CMR+retrain, RS-Copula+retrain and RS-Random+retrain are trained and evaluated through the retain-only encoder.

@@ -1,0 +1,15 @@
+eps=0.25: c=19.379221 mu_release=0.051602
+  per-release delta  closed=7.101244e-09  integral=7.101244e-09  PLD=7.101244e-09
+  joint mu=0.063199  delta_joint(2eps) closed=1.264569e-17 integral=1.264569e-17  PLD(single gaussian nm=c/sqrt1.5)=5.036562e-16
+  two-gaussian PLD composition delta(2eps)=4.843255e-14
+  joint eps at delta=1e-5: 0.206638 (vs basic 2eps=0.5, delta 2e-5)
+eps=1.0: c=4.844805 mu_release=0.206407
+  per-release delta  closed=4.113692e-08  integral=4.113692e-08  PLD=4.113692e-08
+  joint mu=0.252795  delta_joint(2eps) closed=1.063077e-16 integral=1.063077e-16  PLD(single gaussian nm=c/sqrt1.5)=5.625750e-16
+  two-gaussian PLD composition delta(2eps)=4.027293e-13
+  joint eps at delta=1e-5: 0.937710 (vs basic 2eps=2, delta 2e-5)
+eps=4.0: c=1.211201 mu_release=0.825627
+  per-release delta  closed=6.844938e-07  integral=6.844938e-07  PLD=6.844938e-07
+  joint mu=1.011182  delta_joint(2eps) closed=7.602807e-15 integral=7.602807e-15  PLD(single gaussian nm=c/sqrt1.5)=7.840532e-15
+  two-gaussian PLD composition delta(2eps)=2.772143e-11
+  joint eps at delta=1e-5: 4.433917 (vs basic 2eps=8, delta 2e-5)

@@ -371,6 +371,12 @@ def macros(S, G, df, meta, P):
         dl = SY.gaussian_exact_delta(SY.gaussian_sigma(1.0, eps, dpc["delta"]), 1.0, eps)
         man, ex = f"{dl:.1e}".split("e")
         put(macro_name("dpexactdelta", f"eps{eps:g}"), f"${man}{{\\times}}10^{{{int(ex)}}}$")
+        # joint analysis of both releases as ONE Gaussian mechanism (Proposition 1 audit, 9 Dec 2026)
+        dj = SY.cmr_joint_delta(2 * eps, eps, dpc["delta"])
+        man, ex = f"{dj:.1e}".split("e")
+        put(macro_name("dpjointdelta", f"eps{eps:g}"), f"${man}{{\\times}}10^{{{int(ex)}}}$")
+        put(macro_name("dpjointeps", f"eps{eps:g}"), f"{SY.cmr_joint_epsilon(eps, dpc['delta']):.2f}")
+        put(macro_name("dpjointmu", f"eps{eps:g}"), f"{SY.cmr_joint_mu(eps, dpc['delta']):.3f}")
     # encoder effect: retrain with an F-independent (retain-only) encoder vs the pool-encoder reference
     e = S[S.method == "retrain_indep_enc"]
     if len(e):

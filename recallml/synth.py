@@ -136,7 +136,40 @@ def gaussian_exact_delta(sigma, sensitivity, eps):
     return float(ndtr(a - b) - np.exp(eps) * ndtr(-a - b))
 
 
+def cmr_joint_mu(eps, delta):
+    """Whitened L2 sensitivity of the JOINT release (counts, sums) under replace-one adjacency
+    with |F| fixed: the pair is one Gaussian mechanism with covariance diag(sigma_c^2 I,
+    sigma_S^2 I); after whitening, the worst case is a cross-stratum move,
+    sqrt((sqrt2/sigma_c)^2 + (sqrt2*B/sigma_S)^2) = sqrt(3/2)/c (same stratum gives 1/c).
+    Independent of B. Returns Delta/sigma of the equivalent single Gaussian mechanism."""
+    c = np.sqrt(2 * np.log(1.25 / delta)) / eps
+    return float(np.sqrt(1.5) / c)
+
+
+def cmr_joint_delta(eps_total, eps, delta):
+    """Exact delta(eps_total) of the joint release (Balle & Wang 2018, Thm 8)."""
+    return gaussian_exact_delta(1.0 / cmr_joint_mu(eps, delta), 1.0, eps_total)
+
+
+def cmr_joint_epsilon(eps, delta, target_delta=None):
+    """Smallest eps_total with exact delta(eps_total) <= target_delta (default: delta) for
+    the joint release, by bisection on the (monotone) Balle-Wang curve."""
+    from scipy.optimize import brentq
+    t = delta if target_delta is None else target_delta
+    f = lambda e: np.log(max(cmr_joint_delta(e, eps, delta), 1e-300)) - np.log(t)
+    if f(0.0) <= 0:
+        return 0.0
+    return float(brentq(f, 0.0, 10 * eps + 10, xtol=1e-12))
+
+
 def clip_rows(Phi, B):
+    """Per-record L2 clip to norm <= B (whole feature vector, incl. the standardised target
+    for regression). A row with any non-finite entry is mapped to the zero vector, so the
+    per-record norm bound -- and hence the sensitivity in Proposition 1 -- holds for every
+    input, not only finite ones (no effect on the benchmark data, which is all finite)."""
+    Phi = np.asarray(Phi, dtype=float)
+    finite = np.isfinite(Phi).all(axis=1, keepdims=True)
+    Phi = np.where(finite, Phi, 0.0)
     n = np.linalg.norm(Phi, axis=1, keepdims=True)
     return Phi * np.minimum(1.0, B / np.maximum(n, 1e-12))
 
@@ -147,7 +180,18 @@ def forget_aggregates(Phi_F, st_F, n_strata, B, eps=None, delta=1e-5, rng=None):
     With eps=None the aggregates are exact (non-private ablation). Otherwise each of
     the two releases uses the Gaussian mechanism with (eps, delta) under replace-one
     adjacency (count sensitivity sqrt(2), sum sensitivity 2B), so the pair is
-    (2 eps, 2 delta)-DP by basic composition."""
+    (2 eps, 2 delta)-DP by basic composition (and, analysed jointly as one Gaussian
+    mechanism, (cmr_joint_epsilon(eps, delta), delta)-DP; see Proposition 1).
+
+    The record universe is: stratum index in {0, ..., n_strata-1} (binary labels in {0,1};
+    regression strata come from `strata` with retain-only edges and are always in range).
+    A stratum outside that range is rejected before any noise is drawn: such a record is
+    outside the domain the guarantee is stated for, and silently growing the count vector
+    (np.bincount would) would change the release dimension and break the sensitivity bound."""
+    st_F = np.asarray(st_F)
+    if st_F.size and (st_F.min() < 0 or st_F.max() >= n_strata):
+        raise ValueError("forget_aggregates: stratum index outside {0..n_strata-1}; "
+                         "binary labels must be 0/1 (record outside the DP domain)")
     Phi_F = clip_rows(Phi_F, B)
     counts = np.bincount(st_F, minlength=n_strata).astype(float)
     sums = np.stack([Phi_F[st_F == s].sum(0) for s in range(n_strata)])

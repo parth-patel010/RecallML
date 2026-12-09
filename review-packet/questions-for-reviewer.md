@@ -1,0 +1,14 @@
+# Questions for the reviewer
+
+Please answer any you can; short answers are fine.
+
+1. **Cross-stratum step.** In proof Step 5 we bound ‖ΔΣ‖_F by √2·B when a record moves from stratum a to b, and take Δ_Σ = 2B from the same-stratum case. Is there any adjacent pair (including unseen categories, NaN features, or regression targets on a bin edge) for which the change in (n, Σ) is not of the form in Step 3?
+2. **Joint whitening (Step 10′).** We treat (ñ, Σ̃) as one Gaussian mechanism with diagonal, non-isotropic covariance and apply Balle–Wang Thm 8 after whitening, getting μ = √(3/2)/c. Is the argument "the privacy profile is invariant under an invertible linear map of the output, and the worst case is the sup of ‖W Δq‖" correct as written, and is it acceptable to state the resulting (0.94, 1e-5) at ε = 1 per release in the paper as a remark?
+3. **Classic calibration at ε ≥ 1.** We do not rely on the classic calibration's textbook proof; we check the exact profile numerically at each (ε, δ) used. Is the closed form we use (`gaussian_exact_delta`) exactly Balle–Wang's Theorem 8, including the direction of the inequality and the sign conventions?
+4. **Post-processing with shared randomness.** The post-processing draws (pools, tilt sampling) and the noise come from one numpy Generator. Given that the stream's state at entry does not depend on F (only on R, |F| and a seed), is the post-processing argument in Step 14 sound, or do you want the noise and the post-processing randomness drawn from separate generators?
+5. **Retain-only artefacts.** Is "fit on R, hence independent of F given R" enough for the artefacts, or do you see any channel through which F affects them in `CMRArtifacts` (e.g. via which rows are in R, which is public in our model)?
+6. **Domain fixes.** We map non-finite feature rows to zero and reject out-of-domain binary labels with an exception before any noise is drawn. Is raising on an out-of-domain record acceptable, or should it be a silent data-independent mapping (e.g. to stratum 0) so that the mechanism is total on all inputs?
+7. **Floating point.** Given Casacuberta et al. (2022), what is the minimal change you would accept so that the sum release has a provable sensitivity in float64 (e.g. fixed-point / integer summation after clipping to a grid, or inflating Δ_Σ by an explicit n_f-dependent bound)?
+8. **Repeated requests.** For the next item, would you state a per-individual lifetime budget (e.g. via the GDP/RDP composition of μ_joint over requests touching the same person), and how should we treat a person who appears in R of one request and F of the next?
+9. **Statement wording.** Is "for a single deletion request, conditional on R and |F|, under replace-one adjacency, with secret randomness and an ideal sampler" sufficiently precise, and is anything in the statement stronger than what the proof shows?
+10. **Anything we missed** that reads F in the formal path (see `code-pointers.md`)?
