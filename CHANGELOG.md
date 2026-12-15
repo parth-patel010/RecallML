@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.2] – 2026-12-15
+### Added
+- **Repeated-request privacy accounting** (`recallml/accounting.py`): per-request zCDP cost of a CMR request (rho = mu^2/2, m^2 rho for a subject with m records in F); lifetime epsilon after k requests by basic composition, advanced composition (Dwork-Rothblum-Vadhan 2010), zCDP with the Bun-Steinke 2016 and Canonne-Kamath-Steinke 2022 conversions, and the exact Gaussian-DP curve (Dong-Roth-Su 2022, ideal sampler only).
+- **Budget ledger** `PrivacyLedger`: per-individual or dataset-wide lifetime zCDP budget; charges before any noise is drawn, never refunds (retries count), refuses over-budget requests (routed to full retraining) or flags them; atomic JSON persistence. `accounted_cmr_replacement` wraps CMR with the ledger.
+- **Hardened release path** (`sampler="discrete"`): exact discrete Gaussian sampler (`recallml/dgauss.py`, CKS Algorithms 1-3, integer/rational arithmetic, OS CSPRNG) and integer aggregates on a public grid with an exact integer norm check (`synth.integer_rows`). Same mu, so the same zCDP cost; implies Proposition 1's (2 eps, 2 delta).
+- `experiments/privacy_accounting.py` (accounting tables; float vs discrete sampler comparison, 60 rows); `paper/generated/tab_accounting.tex`; 73 new macros (no existing macro changed); `run_all.sh` runs it.
+- `tests/test_accounting.py` (34 tests; 88 total).
+- Paper: Corollary 1 (lifetime guarantee under the ledger), lifetime-epsilon table, hardened-sampler paragraph; abstract, limitations and audit appendix updated. Review packet: per-request vs lifetime decision, Corollary L, assumptions A19-A25, known gaps, reviewer question 11; PDF rebuilt.
+- Citations (verified via Crossref DOIs): Dwork, Rothblum & Vadhan (FOCS 2010); Bun & Steinke (TCC 2016); Dong, Roth & Su (JRSSB 2022); Canonne, Kamath & Steinke (JPC 2022, arXiv:2004.00010).
+### Unchanged
+- All benchmark numbers (2,260 rows). The benchmark still uses the floating-point sampler; the default code path is byte-identical (tested).
+
 ## [0.2.1] – 2026-12-09
 ### Fixed
 - `clip_rows`: rows with a non-finite feature now map to the zero vector, so the per-record norm bound (and Proposition 1's sensitivity) holds for every input. `forget_aggregates`: stratum indices outside {0..K-1} (e.g. binary labels not in {0,1}) are rejected before any noise is drawn. No benchmark output changed (byte-identical CMR outputs on all three datasets).

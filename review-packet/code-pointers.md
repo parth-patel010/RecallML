@@ -27,8 +27,14 @@ Line numbers are for the commit containing this packet (`recallml/synth.py`).
 
 * `experiments/analyze.py` (search "dpexactdelta", "dpjoint"): generates `\RDpexactdelta*` and `\RDpjoint*` macros in `paper/generated/numbers.tex`.
 
+* `recallml/accounting.py`: per-request zCDP cost, lifetime accountants, `PrivacyLedger`, `accounted_cmr_replacement`.
+* `recallml/dgauss.py`: exact discrete Gaussian (CKS Algorithms 1–3).
+* `recallml/synth.py:integer_rows`, `_forget_aggregates_discrete`: hardened release (`sampler="discrete"`).
+* `experiments/privacy_accounting.py`: accounting tables and the float-vs-discrete sampler comparison.
+
 ## Tests
 
 * `tests/test_cmr_independence.py`: artefact digest invariance; output depends on F only through releases.
 * `tests/test_prop1_sensitivity.py`: sensitivity property test, tightness, clip semantics, domain fixes, noise scales and shapes, retain-only edges, exact δ vs mpmath, joint accounting.
 * `tests/test_synth.py`: clip, σ, allocation, exact-δ ≤ δ.
+* `tests/test_accounting.py`: accountants vs mpmath, ledger contract, discrete sampler pmf/moments, integer-release sensitivity.

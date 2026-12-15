@@ -43,5 +43,5 @@ python3 review-packet/verify_delta.py      # needs: pip install dp-accounting (o
 
 * The tests are **regression and property tests of the proof's premises**, not a proof of DP. Passing them shows we found no counterexample on random and adversarial cases.
 * The guarantee is about the **mathematical mechanism** with an ideal Gaussian sampler and exact arithmetic. Our implementation uses numpy's floating-point sampler and float64 sums.
-* The guarantee is **per request**. Composition over repeated requests is not yet analysed.
+* Proposition 1 is **per request**. Since 15 Dec 2026 a per-individual **lifetime** guarantee is stated (statement.md, Corollary L), and it holds only when the budget ledger (recallml/accounting.py) is used. An optional hardened release path (exact discrete Gaussian, integer sums) is in recallml/dgauss.py and synth.py; the benchmark numbers still come from the floating-point sampler.
 * CMR keeps aggregate information about F **by design**. The proposition does not say F's influence is removed, and nothing in this work claims perfect or 100% forgetting.

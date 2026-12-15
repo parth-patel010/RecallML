@@ -15,6 +15,7 @@ import pandas as pd
 from scipy import stats
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GEN_DIR = os.path.join(ROOT, "paper/generated")
 sys.path.insert(0, ROOT)
 
 NAMES = {
@@ -385,10 +386,59 @@ def macros(S, G, df, meta, P):
         put(macro_name("encidx", "utilmaxabs"), fmt(e.d_util.abs().max(), None, 2))
         put(macro_name("encidx", "liramaxabs"), fmt(e.d_lira.abs().max(), None, 3))
         put(macro_name("encidx", "gutil"), f"{int(((-(e.d_util) + e.d_util_ci.fillna(np.inf)) <= UTIL_PP).sum())}")
+    accounting_outputs(put, GEN_DIR)
     put(macro_name("retrain", "secmax"), fmt(rt.max(), None, 1))
     put(macro_name("retrain", "secmedian"), fmt(rt.median(), None, 1))
     lines = [f"\\newcommand{{{k}}}{{{v}}}" for k, v in sorted(mac.items())]
     return "\n".join(lines) + "\n", mac
+
+
+def accounting_outputs(put, gen_dir):
+    """Macros + table for repeated-request accounting and the hardened sampler (15 Dec 2026).
+    Inputs: results/summary/accounting*.csv and results/raw/discrete_sampler.csv, written by
+    experiments/privacy_accounting.py. Silently skipped if those files do not exist."""
+    sm = os.path.join(ROOT, "results/summary")
+    fa, fk = os.path.join(sm, "accounting.csv"), os.path.join(sm, "accounting_kmax.csv")
+    if os.path.exists(fa):
+        A = pd.read_csv(fa)
+        for _, r in A.iterrows():
+            tag = f"eps{r.eps_per_release:g}k{int(r.k)}"
+            if int(r.k) in (1, 10, 100):
+                put(macro_name("acc", "basic", tag), f"{r.basic_eps:.0f}" if r.basic_eps >= 10 else f"{r.basic_eps:.1f}")
+                put(macro_name("acc", "adv", tag), f"{r.advanced_eps:.0f}")
+                put(macro_name("acc", "cks", tag), f"{r.zcdp_cks_eps:.2f}")
+                put(macro_name("acc", "bs", tag), f"{r.zcdp_bs_eps:.2f}")
+                put(macro_name("acc", "gdp", tag), f"{r.gdp_exact_eps:.2f}")
+            if int(r.k) == 1:
+                put(macro_name("acc", "rhoreq", f"eps{r.eps_per_release:g}"), f"{r.rho:.4f}")
+        e1 = A[A.eps_per_release == 1.0]
+        lines = ["\\begin{tabular}{rrrrrr}", "\\toprule",
+                 "$k$ & Basic & Advanced & zCDP (BS) & zCDP (CKS, ledger) & Exact GDP (ideal) \\\\", "\\midrule"]
+        for _, r in e1.iterrows():
+            lines.append(f"{int(r.k)} & {r.basic_eps:.1f} & {r.advanced_eps:.1f} & {r.zcdp_bs_eps:.2f} & "
+                         f"{r.zcdp_cks_eps:.2f} & {r.gdp_exact_eps:.2f} \\\\")
+        lines += ["\\bottomrule", "\\end{tabular}"]
+        write(os.path.join(gen_dir, "tab_accounting.tex"), "\n".join(lines) + "\n")
+    if os.path.exists(fk):
+        K = pd.read_csv(fk)
+        for _, r in K.iterrows():
+            put(macro_name("acc", "kmax", f"life{r.eps_life:g}", f"eps{r.eps_per_release:g}"), str(int(r.k_max)))
+            put(macro_name("acc", "kmaxgrouptwo", f"life{r.eps_life:g}", f"eps{r.eps_per_release:g}"), str(int(r.k_max_group2)))
+    fd = os.path.join(ROOT, "results/raw/discrete_sampler.csv")
+    if os.path.exists(fd):
+        Dd = pd.read_csv(fd)
+        Dd["u"] = Dd.utility * 100.0                          # accuracy % / R^2 x 100 (pp)
+        w = Dd.pivot_table(index=["dataset", "family", "config", "seed"], columns="sampler", values="u")
+        diff = (w["discrete"] - w["ideal"]).reset_index(name="d")
+        cells = [ci95(g.d) for _, g in diff.groupby(["dataset", "family", "config"])]
+        put(macro_name("ds", "ncells"), str(len(cells)))
+        put(macro_name("ds", "nseeds"), str(int(diff.seed.nunique())))
+        put(macro_name("ds", "utilmaxabs"), fmt(max(abs(m) for m, h, n in cells), None, 2))
+        put(macro_name("ds", "utilsig"), str(sum(1 for m, h, n in cells if np.isfinite(h) and (m - h > 0 or m + h < 0))))
+        rs = Dd.groupby("sampler").release_seconds
+        put(macro_name("ds", "relmsideal"), fmt(rs.median()["ideal"] * 1000, None, 1))
+        put(macro_name("ds", "relmsdiscrete"), fmt(rs.median()["discrete"] * 1000, None, 1))
+        put(macro_name("ds", "relmsmax"), fmt(rs.max()["discrete"] * 1000, None, 1))
 
 
 # ----------------------------------------------------------------------------- figures
@@ -554,6 +604,8 @@ def main():
     table_ablation(S, os.path.join(a.gen, "tab_ablation.tex"))
     table_privacy(P, os.path.join(a.gen, "tab_privacy.tex"))
     table_datasets(meta, df, os.path.join(a.gen, "tab_datasets.tex"))
+    global GEN_DIR
+    GEN_DIR = a.gen
     text, mac = macros(S, G, df, meta, P)
     write(os.path.join(a.gen, "numbers.tex"), text)
     json.dump(mac, open(os.path.join(a.summary, "numbers.json"), "w"), indent=0)

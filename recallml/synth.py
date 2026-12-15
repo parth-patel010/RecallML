@@ -7,6 +7,8 @@ explicitly-labelled *leaky* ablation -- through its gradient sum.
 """
 from __future__ import annotations
 
+import math
+
 import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
@@ -174,7 +176,8 @@ def clip_rows(Phi, B):
     return Phi * np.minimum(1.0, B / np.maximum(n, 1e-12))
 
 
-def forget_aggregates(Phi_F, st_F, n_strata, B, eps=None, delta=1e-5, rng=None):
+def forget_aggregates(Phi_F, st_F, n_strata, B, eps=None, delta=1e-5, rng=None, sampler="ideal",
+                      dg_rng=None, grid_bits=16):
     """Per-stratum counts and clipped feature sums of the forget set.
 
     With eps=None the aggregates are exact (non-private ablation). Otherwise each of
@@ -187,11 +190,20 @@ def forget_aggregates(Phi_F, st_F, n_strata, B, eps=None, delta=1e-5, rng=None):
     regression strata come from `strata` with retain-only edges and are always in range).
     A stratum outside that range is rejected before any noise is drawn: such a record is
     outside the domain the guarantee is stated for, and silently growing the count vector
-    (np.bincount would) would change the release dimension and break the sensitivity bound."""
+    (np.bincount would) would change the release dimension and break the sensitivity bound.
+
+    sampler="ideal" (default; used by the benchmark) adds numpy floating-point Gaussian noise:
+    the guarantee then assumes an ideal sampler and exact arithmetic (review-packet G-FP1/2).
+    sampler="discrete" is the hardened path (`_forget_aggregates_discrete`): integer
+    aggregates on a public grid and exact discrete Gaussian noise from secret entropy."""
     st_F = np.asarray(st_F)
     if st_F.size and (st_F.min() < 0 or st_F.max() >= n_strata):
         raise ValueError("forget_aggregates: stratum index outside {0..n_strata-1}; "
                          "binary labels must be 0/1 (record outside the DP domain)")
+    if sampler == "discrete" and eps is not None:
+        return _forget_aggregates_discrete(Phi_F, st_F, n_strata, B, eps, delta, dg_rng, grid_bits)
+    if sampler not in ("ideal", "discrete"):
+        raise ValueError("sampler must be 'ideal' or 'discrete'")
     Phi_F = clip_rows(Phi_F, B)
     counts = np.bincount(st_F, minlength=n_strata).astype(float)
     sums = np.stack([Phi_F[st_F == s].sum(0) for s in range(n_strata)])
@@ -199,6 +211,45 @@ def forget_aggregates(Phi_F, st_F, n_strata, B, eps=None, delta=1e-5, rng=None):
         counts = counts + rng.normal(0, gaussian_sigma(np.sqrt(2), eps, delta), counts.shape)
         sums = sums + rng.normal(0, gaussian_sigma(2 * B, eps, delta), sums.shape)
     return counts, sums
+
+
+def integer_rows(Phi, B, grid_bits=16):
+    """Hardened per-record map for the discrete path: clip to norm B, snap every coordinate to
+    the public grid gamma = B / 2^grid_bits (round to nearest), and zero any row whose EXACT
+    integer squared norm exceeds M^2, M = floor(2^grid_bits + sqrt(d)/2) + 1. Returns the int64
+    rows, gamma and M. After this map every record satisfies ||v||_2 <= M exactly (checked in
+    integer arithmetic), so integer sums have replace-one sensitivity <= 2M with no
+    floating-point summation error (closes G-FP2 for this path)."""
+    if not (B > 0 and np.isfinite(B)):
+        raise ValueError("clip bound B must be positive and finite")
+    U = clip_rows(Phi, B)
+    gamma = B / 2 ** grid_bits
+    V = np.rint(U / gamma).astype(np.int64)
+    d = V.shape[1]
+    M = int(math.floor(2 ** grid_bits + math.sqrt(d) / 2)) + 1
+    sq = (V * V).sum(1)                                  # |v_j| <= 2^grid_bits + 1: no int64 overflow
+    V[sq > M * M] = 0
+    return V, gamma, M
+
+
+def _forget_aggregates_discrete(Phi_F, st_F, n_strata, B, eps, delta, dg_rng=None, grid_bits=16):
+    """Hardened CMR releases (Canonne, Kamath & Steinke 2020). Counts are integers with
+    replace-one L2 sensitivity sqrt2; integer sums of `integer_rows` have sensitivity 2M
+    (cross-stratum: sqrt2 M). Noise: independent discrete Gaussians with variances (rounded UP to
+    rationals) sigma_c^2 >= (sqrt2 c)^2 and sigma_S^2 >= (2 M c)^2, c = c_{eps,delta}. So the
+    whitened sensitivity of the joint release is <= sqrt(3/2)/c, the same mu as the ideal path,
+    and the pair is (3/(4c^2))-zCDP by CKS Thm 14. Sums are returned in feature units (times
+    gamma), which is post-processing. Default randomness: OS CSPRNG (secrets.SystemRandom)."""
+    from . import dgauss as DG
+    V, gamma, M = integer_rows(Phi_F, B, grid_bits)
+    c = math.sqrt(2 * math.log(1.25 / delta)) / eps
+    s2c = DG.rational_upper(2.0 * c * c)
+    s2s = DG.rational_upper((2.0 * M * c) ** 2)
+    counts = np.bincount(st_F, minlength=n_strata).astype(np.int64)
+    sums = np.stack([V[st_F == s].sum(0) for s in range(n_strata)]).astype(np.int64)
+    counts = counts + DG.discrete_gaussian_vector(s2c, counts.shape, dg_rng)
+    sums = sums + DG.discrete_gaussian_vector(s2s, sums.shape, dg_rng)
+    return counts.astype(float), sums.astype(float) * gamma
 
 
 def allocate(counts, total):
@@ -297,7 +348,8 @@ class CMRArtifacts:
         return h.hexdigest()
 
 
-def cmr_replacement(art: CMRArtifacts, frame_F, y_F, n_f, eps, delta, pool_factor, gamma, rng):
+def cmr_replacement(art: CMRArtifacts, frame_F, y_F, n_f, eps, delta, pool_factor, gamma, rng,
+                    sampler="ideal", dg_rng=None):
     """RecallSynth-CMR (Algorithm 1). The forget set (frame_F, y_F) is read ONLY by
     `forget_aggregates`; everything else is a function of the retain-only artefacts,
     the public size n_f, the noisy releases and independent randomness.
@@ -305,7 +357,7 @@ def cmr_replacement(art: CMRArtifacts, frame_F, y_F, n_f, eps, delta, pool_facto
     cop, B = art.copula, art.B
     stF, _ = strata(np.asarray(y_F, float), art.task, cop.edges)
     PhiF = art.phi(frame_F, y_F)
-    counts, sums = forget_aggregates(PhiF, stF, cop.n_strata, B, eps, delta, rng)
+    counts, sums = forget_aggregates(PhiF, stF, cop.n_strata, B, eps, delta, rng, sampler=sampler, dg_rng=dg_rng)
     del PhiF, stF                                     # F is not used below this line
     alloc = allocate(counts, n_f)
     kappa = 0.0 if eps is None else gaussian_sigma(2 * B, eps, delta) / B

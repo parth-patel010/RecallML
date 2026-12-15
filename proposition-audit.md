@@ -102,6 +102,7 @@ Everything after `del PhiF, stF` is a function of (ñ, Σ̃), the retain-only ar
 ## 8. Scope
 
 * **Per request.** One deletion request, one pair of releases. Repeated requests touching the same people compose; that analysis (including what "lifetime" budget to state) is the next audit item, not done.
+  *Update 15 Dec 2026:* addressed. Proposition 1 stays per request; a per-individual lifetime zCDP guarantee under a budget ledger is stated in review-packet/statement.md (Corollary L) and the paper (Corollary 1). A hardened discrete-Gaussian release path is also available. See IMPROVEMENT_LOG.md (15 Dec).
 * **Conditioning.** R, |F|, and which records are in F are public; the guarantee protects the *contents* of each record of F. Add/remove adjacency (|F| secret) is **not** claimed; it would change the count sensitivity to 1 and the sum sensitivity to B but would make allocation use a noisy total.
 * **Covers CMR+retrain only**, not CMR fast and not the other unlearning methods.
 * **Does not mean F's influence is removed.** Aggregate information about F is retained by design.
