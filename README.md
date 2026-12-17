@@ -12,7 +12,7 @@ RecallML is a modular unlearning platform. This repository contains the parts th
 
 ```bash
 pip install numpy pandas scipy scikit-learn torch matplotlib pytest   # CPU is enough
-./run_all.sh            # data + checksums -> 34 unit tests -> 5-seed benchmark (~50 min, 4 threads)
+./run_all.sh            # data + checksums -> 157 unit tests -> 5-seed benchmark (~50 min, 4 threads) + hardened-path rerun (~35 min)
                         # -> tables/figures/macros -> paper PDF -> automated paper checks
 QUICK=1 ./run_all.sh    # 1-seed smoke run into results/quick (~10 min)
 ```

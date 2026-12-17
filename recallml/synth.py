@@ -213,40 +213,117 @@ def forget_aggregates(Phi_F, st_F, n_strata, B, eps=None, delta=1e-5, rng=None, 
     return counts, sums
 
 
-def integer_rows(Phi, B, grid_bits=16):
-    """Hardened per-record map for the discrete path: clip to norm B, snap every coordinate to
-    the public grid gamma = B / 2^grid_bits (round to nearest), and zero any row whose EXACT
-    integer squared norm exceeds M^2, M = floor(2^grid_bits + sqrt(d)/2) + 1. Returns the int64
-    rows, gamma and M. After this map every record satisfies ||v||_2 <= M exactly (checked in
-    integer arithmetic), so integer sums have replace-one sensitivity <= 2M with no
-    floating-point summation error (closes G-FP2 for this path)."""
-    if not (B > 0 and np.isfinite(B)):
+MAX_GRID_BITS = 24
+
+
+def _clip_rows_safe(Phi, B):
+    """Overflow-free per-record L2 clip used by the hardened path (same map as `clip_rows` in
+    exact arithmetic). Each finite row is scaled by its max-abs entry first, so no square
+    overflows or underflows and no floating-point warning can be raised by any input value
+    (warnings would be a data-dependent side output). Non-finite rows -> zero vector."""
+    Phi = np.array(Phi, dtype=float, copy=True)
+    if Phi.ndim != 2:
+        raise ValueError("feature matrix must be 2-D")
+    with np.errstate(all="ignore"):
+        finite = np.isfinite(Phi).all(axis=1)
+        Phi[~finite] = 0.0
+        a = np.abs(Phi).max(axis=1) if Phi.shape[1] else np.zeros(len(Phi))
+        nz = a > 0
+        Xs = np.zeros_like(Phi)
+        Xs[nz] = Phi[nz] / a[nz, None]                   # entries in [-1, 1], max-abs entry = +-1
+        ns = np.linalg.norm(Xs, axis=1)                  # in [1, sqrt(d)] for non-zero rows
+        scale = np.zeros(len(Phi))
+        scale[nz] = np.minimum(a[nz], B / ns[nz])        # ||row|| = a * ns; clip factor applied to Xs
+        keep = nz & (a <= B / np.where(nz, ns, 1.0))     # within the ball: return the row unchanged
+        U = Xs * scale[:, None]
+        U[keep] = Phi[keep]
+        return U
+
+
+def integer_rows(Phi, B, grid_bits=16, return_stats=False):
+    """Hardened per-record map for the discrete path: clip to norm B (overflow-free), snap every
+    coordinate to the public grid gamma = B / 2^grid_bits (round half to even, `np.rint`), and zero
+    any row whose EXACT integer squared norm exceeds M^2, M = floor(2^grid_bits + sqrt(d)/2) + 1.
+
+    Returns the int64 rows, gamma and M (and, with return_stats, the number of rows zeroed by the
+    integer norm check). After this map every record satisfies ||v||_2 <= M, checked in exact
+    integer arithmetic, so it does not rely on any floating-point error analysis: integer sums
+    have replace-one sensitivity <= 2M (same stratum) and <= sqrt2 M (cross stratum).
+
+    By the triangle inequality ||v|| <= ||u||/gamma + sqrt(d)/2 <= 2^grid_bits (1 + O(d ulp)) +
+    sqrt(d)/2 < M, so for any input the norm check is a safety net that should never fire
+    (tested on adversarial rows: ties, negatives, rows at norm exactly B, extreme magnitudes).
+
+    Public-parameter checks (raised before any noise is drawn; none depends on F's contents):
+    B positive, finite and with gamma a normal float; 1 <= grid_bits <= 24; no int64 overflow in
+    the squared norms (d (2^grid_bits + 2)^2 < 2^62)."""
+    if not (isinstance(grid_bits, (int, np.integer)) and 1 <= grid_bits <= MAX_GRID_BITS):
+        raise ValueError(f"grid_bits must be an integer in [1, {MAX_GRID_BITS}]")
+    grid_bits = int(grid_bits)
+    if not (np.isfinite(B) and B > 0):
         raise ValueError("clip bound B must be positive and finite")
-    U = clip_rows(Phi, B)
-    gamma = B / 2 ** grid_bits
-    V = np.rint(U / gamma).astype(np.int64)
-    d = V.shape[1]
+    gamma = float(B) / 2 ** grid_bits
+    if not (np.isfinite(gamma) and gamma >= np.finfo(float).tiny):
+        raise ValueError("grid step B / 2^grid_bits underflows; B is too small")
+    U = _clip_rows_safe(Phi, float(B))
+    d = U.shape[1]
+    lim = 2 ** grid_bits + 1                             # |u_j| / gamma <= 2^grid_bits (1 + O(ulp))
+    if d * (lim + 1) ** 2 >= 2 ** 62:
+        raise ValueError("feature dimension too large for exact int64 norms at this grid")
+    with np.errstate(all="ignore"):
+        W = np.rint(U / gamma)
+    W = np.clip(np.nan_to_num(W, nan=0.0), -lim, lim)    # defensive: never active for finite U
+    V = W.astype(np.int64)
     M = int(math.floor(2 ** grid_bits + math.sqrt(d) / 2)) + 1
-    sq = (V * V).sum(1)                                  # |v_j| <= 2^grid_bits + 1: no int64 overflow
-    V[sq > M * M] = 0
-    return V, gamma, M
+    sq = (V * V).sum(1)                                  # exact: d (2^b + 2)^2 < 2^62
+    bad = sq > M * M
+    V[bad] = 0
+    return (V, gamma, M, int(bad.sum())) if return_stats else (V, gamma, M)
+
+
+def integer_query(Phi_F, st_F, n_strata, B, grid_bits=16):
+    """The exact integer query of the hardened path, BEFORE noise: per-stratum counts and
+    per-stratum sums of `integer_rows`, both int64, computed with integer arithmetic only.
+    Returns (counts, sums, gamma, M)."""
+    st_F = np.asarray(st_F)
+    Phi_F = np.asarray(Phi_F, dtype=float)
+    if Phi_F.ndim != 2 or len(Phi_F) != len(st_F):
+        raise ValueError("Phi_F must be 2-D with one row per stratum label")
+    if st_F.size and not np.issubdtype(st_F.dtype, np.integer):
+        raise ValueError("stratum labels must be integers")
+    if st_F.size and (st_F.min() < 0 or st_F.max() >= n_strata):
+        # defence in depth (forget_aggregates checks too): bincount would silently grow the
+        # count vector and np.add.at would raise mid-way; both change the release's shape
+        raise ValueError("stratum index outside {0..n_strata-1}")
+    V, gamma, M = integer_rows(Phi_F, B, grid_bits)
+    if len(V) * (2 ** grid_bits + 1) >= 2 ** 62:
+        raise ValueError("forget set too large for exact int64 sums at this grid")
+    st_F = st_F.astype(np.int64)
+    counts = np.bincount(st_F, minlength=n_strata).astype(np.int64)
+    sums = np.zeros((n_strata, V.shape[1]), dtype=np.int64)
+    np.add.at(sums, st_F, V)                             # fixed-shape scatter-add, integers only
+    return counts, sums, gamma, M
+
+
+def discrete_variances(eps, delta, M):
+    """Certified rational variances of the hardened path: sigma_c^2 >= 2 c^2 (counts) and
+    sigma_S^2 >= (2 M c)^2 (integer sums), c = c_{eps,delta} as a REAL number (dgauss.calibrated_variance)."""
+    from . import dgauss as DG
+    return DG.calibrated_variance(2, eps, delta), DG.calibrated_variance(4 * M * M, eps, delta)
 
 
 def _forget_aggregates_discrete(Phi_F, st_F, n_strata, B, eps, delta, dg_rng=None, grid_bits=16):
-    """Hardened CMR releases (Canonne, Kamath & Steinke 2020). Counts are integers with
+    """Hardened CMR releases (Canonne, Kamath & Steinke 2020/2022). Counts are integers with
     replace-one L2 sensitivity sqrt2; integer sums of `integer_rows` have sensitivity 2M
-    (cross-stratum: sqrt2 M). Noise: independent discrete Gaussians with variances (rounded UP to
-    rationals) sigma_c^2 >= (sqrt2 c)^2 and sigma_S^2 >= (2 M c)^2, c = c_{eps,delta}. So the
-    whitened sensitivity of the joint release is <= sqrt(3/2)/c, the same mu as the ideal path,
-    and the pair is (3/(4c^2))-zCDP by CKS Thm 14. Sums are returned in feature units (times
-    gamma), which is post-processing. Default randomness: OS CSPRNG (secrets.SystemRandom)."""
+    (cross-stratum: sqrt2 M). Noise: independent discrete Gaussians with CERTIFIED rational
+    variances sigma_c^2 >= 2 c^2 and sigma_S^2 >= (2 M c)^2 (`discrete_variances`). So the weighted
+    sensitivity sum_j (q_j - q'_j)^2 / sigma_j^2 is <= 3/(2 c^2) and the pair is (3/(4 c^2))-zCDP
+    by CKS Thm 14 (multivariate discrete Gaussian, independent coordinates). Floats re-enter only
+    after the noise is added (post-processing): counts as float, sums times gamma.
+    Default randomness: OS CSPRNG (secrets.SystemRandom)."""
     from . import dgauss as DG
-    V, gamma, M = integer_rows(Phi_F, B, grid_bits)
-    c = math.sqrt(2 * math.log(1.25 / delta)) / eps
-    s2c = DG.rational_upper(2.0 * c * c)
-    s2s = DG.rational_upper((2.0 * M * c) ** 2)
-    counts = np.bincount(st_F, minlength=n_strata).astype(np.int64)
-    sums = np.stack([V[st_F == s].sum(0) for s in range(n_strata)]).astype(np.int64)
+    counts, sums, gamma, M = integer_query(Phi_F, st_F, n_strata, B, grid_bits)
+    s2c, s2s = discrete_variances(eps, delta, M)
     counts = counts + DG.discrete_gaussian_vector(s2c, counts.shape, dg_rng)
     sums = sums + DG.discrete_gaussian_vector(s2s, sums.shape, dg_rng)
     return counts.astype(float), sums.astype(float) * gamma
@@ -355,10 +432,18 @@ def cmr_replacement(art: CMRArtifacts, frame_F, y_F, n_f, eps, delta, pool_facto
     the public size n_f, the noisy releases and independent randomness.
     Returns the replacement records in RAW feature space: (frame_S, y_S)."""
     cop, B = art.copula, art.B
-    stF, _ = strata(np.asarray(y_F, float), art.task, cop.edges)
-    PhiF = art.phi(frame_F, y_F)
-    counts, sums = forget_aggregates(PhiF, stF, cop.n_strata, B, eps, delta, rng, sampler=sampler, dg_rng=dg_rng)
-    del PhiF, stF                                     # F is not used below this line
+    if len(frame_F) != len(y_F) or len(y_F) != n_f:
+        raise ValueError("cmr_replacement: |frame_F|, |y_F| and the public n_f must agree")
+    with np.errstate(all="ignore"):                   # no data-dependent floating-point warnings
+        yF = np.asarray(y_F, float)
+        if sampler == "discrete" and art.task == "binary" and yF.size and not np.isin(yF, (0.0, 1.0)).all():
+            # hardened path: the record universe is exactly y in {0,1}; reject (before any noise)
+            # instead of truncating e.g. 0.7 -> 0 or -0.5 -> 0 as astype(int) does
+            raise ValueError("cmr_replacement: binary labels must be exactly 0 or 1")
+        stF, _ = strata(yF, art.task, cop.edges)
+        PhiF = art.phi(frame_F, y_F)
+        counts, sums = forget_aggregates(PhiF, stF, cop.n_strata, B, eps, delta, rng, sampler=sampler, dg_rng=dg_rng)
+    del PhiF, stF, yF                                 # F is not used below this line
     alloc = allocate(counts, n_f)
     kappa = 0.0 if eps is None else gaussian_sigma(2 * B, eps, delta) / B
     frames, ys = [], []

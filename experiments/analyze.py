@@ -387,6 +387,8 @@ def macros(S, G, df, meta, P):
         put(macro_name("encidx", "liramaxabs"), fmt(e.d_lira.abs().max(), None, 3))
         put(macro_name("encidx", "gutil"), f"{int(((-(e.d_util) + e.d_util_ci.fillna(np.inf)) <= UTIL_PP).sum())}")
     accounting_outputs(put, GEN_DIR)
+    hardened_threshold_outputs(put)
+    discrete_benchmark_outputs(put, GEN_DIR, RAW_FLOAT, G)
     put(macro_name("retrain", "secmax"), fmt(rt.max(), None, 1))
     put(macro_name("retrain", "secmedian"), fmt(rt.median(), None, 1))
     lines = [f"\\newcommand{{{k}}}{{{v}}}" for k, v in sorted(mac.items())]
@@ -439,6 +441,161 @@ def accounting_outputs(put, gen_dir):
         put(macro_name("ds", "relmsideal"), fmt(rs.median()["ideal"] * 1000, None, 1))
         put(macro_name("ds", "relmsdiscrete"), fmt(rs.median()["discrete"] * 1000, None, 1))
         put(macro_name("ds", "relmsmax"), fmt(rs.max()["discrete"] * 1000, None, 1))
+
+
+def hardened_threshold_outputs(put):
+    """16 Dec 2026 audit: the hardened path is proven rho = 3/(4c^2)-zCDP (CKS Thm 14). Via CKS Cor 13
+    this implies Proposition 1's (2 eps, 2 delta) only for eps below a threshold eps*; emit eps* at
+    delta = 1e-5 (the paper's delta) and 1e-3 (to show the dependence)."""
+    import sys
+    sys.path.insert(0, ROOT)
+    from recallml import accounting as AC
+    from scipy.optimize import brentq
+    for d, tag in [(1e-5, "five"), (1e-3, "three")]:
+        f = lambda e: AC.zcdp_epsilon_cks(AC.cmr_request_rho(e, d), 2 * d) - 2 * e
+        put(macro_name("hd", "epsstar", tag), fmt(brentq(f, 4.0, 80.0, xtol=1e-6), None, 1))
+
+
+DBM_AFFECTED = ["rs_cmr_retrain", "rs_cmr_fast", "rs_cmr_eps0.25_fast", "rs_cmr_eps4_fast",
+                "rs_cmr_nodp_fast", "rs_gradmatch_fast"]
+DBM_TIMING = {"seconds", "retrain_seconds", "speedup", "train_seconds", "sisa_single_shard_seconds"}
+
+
+def discrete_benchmark_outputs(put, gen_dir, df_float, G_float, raw_discrete=None):
+    """Benchmark rerun on the hardened path (sampler="discrete"), 15 Dec 2026.
+    Input: results/raw_discrete/main.csv from `run_experiments.py --sampler discrete` (same config,
+    same public seeds; discrete noise from public random.Random seeds, so an evaluation, not a
+    private release). Emits macros \\RDbm* and paper/generated/tab_discrete_bench.tex. Skipped if absent.
+
+    Rows of methods that never touch the CMR releases must match the float run exactly (non-timing
+    columns); that is checked and reported. The six CMR-dependent methods are compared paired by
+    seed (discrete minus float) and through the same gates as the main tables."""
+    raw_discrete = raw_discrete or os.path.join(ROOT, "results/raw_discrete")
+    fm = os.path.join(raw_discrete, "main.csv")
+    if not os.path.exists(fm):
+        return
+    dd = pd.read_csv(fm)
+    for col in df_float.columns:                      # partial runs (e.g. one dataset) lack some columns
+        if col not in dd:
+            dd[col] = np.nan
+    key = ["dataset", "family", "config", "seed", "method"]
+    put(macro_name("dbm", "nruns"), f"{len(dd):,}".replace(",", "{,}"))
+    # 1. untouched methods: identical to the float run?
+    fl = df_float.set_index(key)
+    un = dd[~dd.method.isin(DBM_AFFECTED)].set_index(key)
+    cols = [c for c in un.columns if c in fl.columns and c not in DBM_TIMING and pd.api.types.is_numeric_dtype(un[c])]
+    a, b = un[cols], fl.loc[un.index, cols]
+    same = ((a - b).abs().fillna(0) <= 1e-9) | (a.isna() & b.isna())
+    put(macro_name("dbm", "untouchedrows"), f"{len(un):,}".replace(",", "{,}"))
+    put(macro_name("dbm", "untouchedidentical"), f"{int(same.all(axis=1).sum()):,}".replace(",", "{,}"))
+    # run-to-run drift of untouched rows per family (MLP training is not bit-reproducible under
+    # different CPU load, REPRODUCIBILITY.md): the floor against which discrete-float gaps are read
+    ua = add_paired(dd[~dd.method.isin(DBM_AFFECTED)]).set_index(key)
+    ub = add_paired(df_float).set_index(key).loc[ua.index]
+    for fam in ["linear", "forest", "mlp"]:
+        msk = ua.index.get_level_values("family") == fam
+        same_f = same.all(axis=1)[msk]
+        put(macro_name("dbm", "untouched", fam, "rows"), str(int(msk.sum())))
+        put(macro_name("dbm", "untouched", fam, "identical"), str(int(same_f.sum())))
+        put(macro_name("dbm", "untouched", fam, "utilmaxabs"), fmt((ua.util[msk] - ub.util[msk]).abs().max(), None, 2))
+        put(macro_name("dbm", "untouched", fam, "liramaxabs"),
+            fmt((ua.mia_lira_auc[msk] - ub.mia_lira_auc[msk]).abs().max(), None, 3))
+        dif = (a - b).abs()[msk]
+        mx = float(np.nanmax(dif.values)) if dif.size else 0.0
+        mant, ex = f"{mx:.0e}".split("e") if mx > 0 else ("0", "0")
+        put(macro_name("dbm", "untouched", fam, "maxanydiff"), f"${mant}{{\\times}}10^{{{int(ex)}}}$" if mx > 0 else "$0$")
+        badidx = same_f.index[~same_f.values]
+        put(macro_name("dbm", "untouched", fam, "badcells"),
+            str(len({(i[0], i[3]) for i in badidx})))                 # distinct (dataset, seed)
+        put(macro_name("dbm", "untouched", fam, "badcols"),
+            str(int((~((dif <= 1e-9) | (a[msk].isna() & b[msk].isna()))).any().sum())))
+    # 2. paired discrete - float for the affected methods
+    dd2 = add_paired(dd)
+    S2 = summarize(dd2)
+    G2 = gate_cells(S2)
+    both = dd2[dd2.method.isin(DBM_AFFECTED)].set_index(key)
+    fa = add_paired(df_float).set_index(key)
+    j = both[["d_util", "mia_lira_auc", "util"]].join(fa[["d_util", "mia_lira_auc", "util"]], rsuffix="_f", how="inner")
+    j["du"] = j.util - j.util_f
+    j["dl"] = j.mia_lira_auc - j.mia_lira_auc_f
+    j = j.reset_index()
+    rows = []
+    for m in DBM_AFFECTED:
+        for fam in ["linear", "forest", "mlp"]:
+            x = j[(j.method == m) & (j.family == fam)]
+            if x.empty:
+                continue
+            cu = [ci95(g.du) for _, g in x.groupby(["dataset", "config"])]
+            cl = [ci95(g.dl) for _, g in x.groupby(["dataset", "config"])]
+            gd = G2[(G2.method == m) & (G2.family == fam)]
+            gf = G_float[(G_float.method == m) & (G_float.family == fam)]
+            gf = gf[gf.set_index(["dataset", "config"]).index.isin(gd.set_index(["dataset", "config"]).index)]
+            r = dict(method=m, family=fam, ncells=len(cu),
+                     util_maxabs=max(abs(v[0]) for v in cu), util_sig=sum(1 for v, h, n in cu if np.isfinite(h) and (v - h > 0 or v + h < 0)),
+                     lira_maxabs=max(abs(v[0]) for v in cl), lira_sig=sum(1 for v, h, n in cl if np.isfinite(h) and (v - h > 0 or v + h < 0)),
+                     gutil_f=int(gf.g_util.sum()), gutil_d=int(gd.g_util.sum()),
+                     gforget_f=int(gf.g_forget.sum()), gforget_d=int(gd.g_forget.sum()),
+                     gall_f=int(gf.g_all.sum()), gall_d=int(gd.g_all.sum()), ng=len(gd))
+            rows.append(r)
+            for g in ["gutil", "gforget", "gall"]:
+                put(macro_name("dbm", fam, m, g), f"{r[g + '_d']}/{r['ng']}")
+                put(macro_name("dbm", fam, m, g, "float"), f"{r[g + '_f']}/{r['ng']}")
+            put(macro_name("dbm", fam, m, "utilmaxabs"), fmt(r["util_maxabs"], None, 2))
+            put(macro_name("dbm", fam, m, "utilsig"), str(r["util_sig"]))
+            put(macro_name("dbm", fam, m, "liramaxabs"), fmt(r["lira_maxabs"], None, 3))
+            put(macro_name("dbm", fam, m, "lirasig"), str(r["lira_sig"]))
+    R = pd.DataFrame(rows)
+    R.to_csv(os.path.join(SUMMARY_DIR, "discrete_benchmark.csv"), index=False)
+    # direction and per-seed spread of discrete - float; the no-DP rows change only the random stream
+    for m in ["rs_cmr_retrain", "rs_cmr_fast", "rs_cmr_nodp_fast"]:
+        x = j[j.method == m]
+        put(macro_name("dbm", m, "meandu"), fmt(x.du.mean(), None, 2, sign=True))
+        put(macro_name("dbm", m, "meandl"), fmt(x.dl.mean(), None, 4, sign=True))
+        put(macro_name("dbm", m, "sddu"), fmt(x.du.std(), None, 2))
+        put(macro_name("dbm", m, "sddl"), fmt(x.dl.std(), None, 3))
+    flips = [(r.gutil_d - r.gutil_f, r.gforget_d - r.gforget_f) for _, r in R.iterrows()]
+    put(macro_name("dbm", "gateflipsup"), str(sum(max(a, 0) + max(b, 0) for a, b in flips)))
+    put(macro_name("dbm", "gateflipsdown"), str(sum(max(-a, 0) + max(-b, 0) for a, b in flips)))
+    for m in ["rs_cmr_retrain", "rs_cmr_fast"]:
+        x = R[R.method == m]
+        put(macro_name("dbm", m, "ncells"), str(int(x.ncells.sum())))
+        put(macro_name("dbm", m, "utilsig"), str(int(x.util_sig.sum())))
+        put(macro_name("dbm", m, "lirasig"), str(int(x.lira_sig.sum())))
+        put(macro_name("dbm", m, "utilmaxabs"), fmt(x.util_maxabs.max(), None, 2))
+        put(macro_name("dbm", m, "liramaxabs"), fmt(x.lira_maxabs.max(), None, 3))
+    allx = R
+    put(macro_name("dbm", "all", "ncells"), str(int(allx.ncells.sum())))
+    put(macro_name("dbm", "all", "utilsig"), str(int(allx.util_sig.sum())))
+    put(macro_name("dbm", "all", "lirasig"), str(int(allx.lira_sig.sum())))
+    # cohort: CMR+retrain vs retrain, significant better/worse cells on the discrete run
+    cl = dd[dd.config == "cluster"].copy()
+    cl["subu"] = np.where(cl.task == "binary", 100 * cl.sub_acc, -cl.sub_rmse)
+    piv = cl.pivot_table(index=["dataset", "family", "seed"], columns="method", values="subu")
+    nb = nw = nc = 0
+    for _, x in piv.groupby(level=[0, 1]):
+        mu, h, _ = ci95(x["rs_cmr_retrain"] - x["retrain"])
+        nc += 1
+        nb += int(mu - h > 0)
+        nw += int(mu + h < 0)
+    put(macro_name("dbm", "cohortsigbetter"), str(nb))
+    put(macro_name("dbm", "cohortsigworse"), str(nw))
+    put(macro_name("dbm", "ncohortcells"), str(nc))
+    # release time: CMR generation seconds are not separated in the CSV; report CMR+retrain wall time ratio
+    t = dd[dd.method == "rs_cmr_retrain"].set_index(key).seconds.to_frame("d").join(
+        df_float[df_float.method == "rs_cmr_retrain"].set_index(key).seconds.to_frame("f"), how="inner")
+    put(macro_name("dbm", "cmrsecmediand"), fmt(t.d.median(), None, 2))
+    put(macro_name("dbm", "cmrsecmedianf"), fmt(t.f.median(), None, 2))
+    lab = {"rs_cmr_retrain": "CMR + retrain", "rs_cmr_fast": "CMR fast", "rs_cmr_eps0.25_fast": "CMR fast, $\\varepsilon{=}0.25$",
+           "rs_cmr_eps4_fast": "CMR fast, $\\varepsilon{=}4$", "rs_cmr_nodp_fast": "CMR fast, no DP$^\\dagger$",
+           "rs_gradmatch_fast": "Grad.-matched fast$^\\dagger$"}
+    lines = ["\\begin{tabular}{llrcccrr}", "\\toprule",
+             "Method & Family & Cells & Util.\\ gate & LiRA gate & All gates & $\\max|\\Delta u|$ (pp) & $\\max|\\Delta\\mathrm{AUC}|$ \\\\",
+             " & & & float$\\to$disc. & float$\\to$disc. & float$\\to$disc. & (\\#CI$\\not\\ni0$) & (\\#CI$\\not\\ni0$) \\\\", "\\midrule"]
+    for _, r in R.iterrows():
+        lines.append(f"{lab[r.method]} & {r.family} & {r.ncells} & {r.gutil_f}$\\to${r.gutil_d} & {r.gforget_f}$\\to${r.gforget_d} & "
+                     f"{r.gall_f}$\\to${r.gall_d} & {r.util_maxabs:.2f} ({r.util_sig}) & {r.lira_maxabs:.3f} ({r.lira_sig}) \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    write(os.path.join(gen_dir, "tab_discrete_bench.tex"), "\n".join(lines) + "\n")
 
 
 # ----------------------------------------------------------------------------- figures
@@ -592,6 +749,8 @@ def main():
     df = pd.read_csv(os.path.join(a.raw, "main.csv"))
     P = pd.read_csv(os.path.join(a.raw, "synth_privacy.csv"))
     meta = json.load(open(os.path.join(a.raw, "meta.json")))
+    global RAW_FLOAT
+    RAW_FLOAT = df.copy()
     df = add_paired(df)
     S = summarize(df)
     G = gate_cells(S)
@@ -604,8 +763,8 @@ def main():
     table_ablation(S, os.path.join(a.gen, "tab_ablation.tex"))
     table_privacy(P, os.path.join(a.gen, "tab_privacy.tex"))
     table_datasets(meta, df, os.path.join(a.gen, "tab_datasets.tex"))
-    global GEN_DIR
-    GEN_DIR = a.gen
+    global GEN_DIR, SUMMARY_DIR
+    GEN_DIR, SUMMARY_DIR = a.gen, a.summary
     text, mac = macros(S, G, df, meta, P)
     write(os.path.join(a.gen, "numbers.tex"), text)
     json.dump(mac, open(os.path.join(a.summary, "numbers.json"), "w"), indent=0)

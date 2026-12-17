@@ -22,3 +22,8 @@ This is **our own** rerun on the same machine and library versions. It is not an
 
 ## Note on the 8 Dec 2026 run (retain-only CMR preprocessing)
 The full benchmark was rerun (2,260 rows = 2,080 + 180 new `retrain_indep_enc` rows) and compared with the 7 Dec results (`results/raw_prev`, not tracked) using `experiments/compare_runs.py` and `experiments/before_after.py` (output: `results/encoder_fix_before_after.csv`). Methods that do not use CMR's preprocessing (original, retrain, SISA, Newton, fine-tune, GA/GD/SCRUB, ...) reproduced the 7 Dec values, except where the run shared the machine with other jobs. MLP training is **not** bit-reproducible when CPU load differs: two MLP cells (Adult seed 0, Credit-Card seed 2) were re-executed on their own with the same code and spliced into `results/raw/main.csv` (the first drifted by up to 0.03 in some metrics under load; the second contained a single 167 s stalled retrain). Timing columns are wall-clock on a shared machine and moved by up to ~15% between runs; speed-up gate counts that depend on them can flip (Warm-start linear 7/8 -> 6/8).
+
+## Hardened-path rerun (16 Dec 2026)
+
+`results/raw_discrete/` is the full benchmark rerun with `--sampler discrete` (exact discrete Gaussian, public `random.Random` seeds; `run_all.sh` step 3b, ~35 min on 4 threads). Methods that never read the CMR releases reproduce `results/raw/` exactly for all linear rows; forest rows differ only in Housing loss-MIA AUC by ≤ 4e-6 (float rounding); MLP rows match except in the two cells (Adult seed 0, Credit-Card seed 2) that had been re-executed in isolation for `results/raw/` (see above). Comparison: paper Appendix C, `results/summary/discrete_benchmark.csv`.
+

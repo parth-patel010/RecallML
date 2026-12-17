@@ -68,3 +68,66 @@ Discrete vs float sampler, CMR+retrain, linear models, 3 datasets x {2% random, 
 **Negative / honest notes.** The ledger's zCDP accounting is looser than the exact Gaussian curve (3.66 vs 3.38 after 10 requests); kept because it also covers the discrete sampler. A lifetime budget of eps = 1 admits no request at the benchmark's eps = 1 per release. The ledger has no locking and is not tamper-proof; identity linkage is the operator's responsibility. The benchmark itself still uses public seeds and the float sampler.
 
 **What remains.** External reviewer for the packet (needs Parth's choice); ledger concurrency/tamper-evidence (e.g. append-only signed log) if this goes to production; optionally run the full benchmark on the discrete path; then priority 3 (stronger membership and difference attacks), 4 (cohort-type experiments), 5 (TOFU/MUSE LLM benchmarks), 6 (independent reproduction).
+
+## 16 Dec 2026 (IST) — End-to-end audit of the hardened discrete-Gaussian path completed; full benchmark rerun on it (v0.2.3)
+
+**Why.** Priority item 0. The 15 Dec run started this audit but was cut off before committing. Its uncommitted work was reviewed line by line today against the code and both versions of Canonne–Kamath–Steinke (arXiv:2004.00010v6 and the JPC 2022 PDF), then corrected and completed. The question was whether the discrete Gaussian's guarantee holds for the whole path: raw forget records → clip → grid → integer sums → noise → floats → tilted replacement data. It should not hold only inside the sampler.
+
+**Kept from 15 Dec (verified correct):**
+- certified rational variances (`dgauss.calibrated_variance`);
+- the overflow-free clip and the warnings suppression;
+- the int64/grid parameter guards;
+- the |F| = n_f check;
+- rejection of binary labels that are not exactly 0/1 on the hardened path;
+- the fixed-shape integer query;
+- the precise timing caveat;
+- 58 audit tests.
+
+**Wrong or incomplete in the 15 Dec work, fixed today:**
+1. The proposition audit (§10.5) and the paper said the full benchmark had been rerun on the hardened path. It had not been; no output existed. The paper also referenced an appendix that did not exist. Both now exist (below).
+2. **Claim weakened.** "μ²/2-zCDP implies Proposition 1's (2ε, 2δ)" holds only for ε ≤ 27.7 per release at δ = 1e-5 (18.2 at 1e-3) via CKS Cor 13. Every ε used (0.25, 1, 4) is below this, but the implication is not general; the paper now says so (`\RHdEpsstarFive`). New test.
+3. **Citation numbering.** The paper cited "Thm. 14 / Cor. 13" (arXiv numbering) while its bib entry is the JPC 2022 article, where these are Thm 2.13 / Cor 2.12. This is now fixed, and the bib note records the mapping. The bib title was missing "The". `check_paper.py` now skips citation locators when it scans for decimals.
+4. The G-H1 count "151 of 336" was not reproducible (no grid was recorded). A recount on a stated grid gives 146 of 336. At the benchmark's own parameters, the sum-release variance had been low by a relative 2.6e-16 / 3.0e-17 / 1.3e-16 (Adult / Credit-Card / Housing).
+5. `integer_query` relied on its caller for the stratum-range check; it now checks itself.
+
+**New findings, documented:**
+- The ledger's float charge 3/(4c²) dominates the hardened path's exact ρ. This was verified in rationals for ε 0.05–16, δ 1e-9–1e-3, d ≤ 500 and groups of 2–3 records.
+- The ledger admits a request at a relative tolerance of 1e-12 over budget, and the (ε, δ) conversions use root-finding tolerances of ~1e-10. Both are negligible but are not "exact".
+- The timing caveat now cites the demonstrated timing attack on discrete samplers (Jin, McMurtry, Rubinstein & Ohrimenko, IEEE S&P 2022; verified via Crossref and arXiv).
+- Data-dependent exceptions for out-of-domain records stay documented (G-H5, reviewer question 14).
+
+**Tests:** 88 → 157 (all pass). 69 tests are in `tests/test_discrete_path_audit.py`; 11 of them were added today:
+- the ledger charge is ≥ the exact ρ, checked in rationals;
+- the range of the Prop. 1 implication;
+- random adjacent pairs over random d, non-dyadic B and 8–24-bit grids, with Cauchy rows and NaNs;
+- discrete Laplace and Bernoulli(exp(−γ)) against their exact laws;
+- the `integer_query` stratum check.
+
+**Benchmark rerun on the hardened path.** The full config was rerun with `--sampler discrete` (2,260 rows, 35 min, 4 threads, public seeds). The output is in `results/raw_discrete/`; the paper's Appendix C and Table 11 report it.
+- **Untouched methods:** 1,622 of 1,720 rows are identical to the float run.
+  - Linear: 580/580.
+  - Forest: 370/420. The 50 others differ only in Housing loss-MIA AUC, by ≤ 4e-6.
+  - MLP: 672/720. The 48 others are exactly the two MLP cells that were re-executed in isolation for the float run (Adult s0, Credit-Card s2). Drift there reaches 0.82 pp and 0.061 AUC.
+- **Affected methods (108 cells):** the CI excludes zero in 3 cells for utility and 8 for LiRA AUC, against about 5 expected by chance.
+- **CMR+retrain (36 cells):** max |Δutility| 0.23 pp, with 0 significant cells; max |ΔLiRA| 0.016, with 3 significant. Mean signed differences are +0.00 pp and −0.0002. The per-seed SD of Δutility is 0.14 pp, against 0.12 pp for the stream-only no-DP rows. So the sampler switch cannot be distinguished from re-drawing the post-processing randomness.
+- **Gates:** 4 cell-gates now pass that failed with the float sampler, and 2 fail that passed. The CMR+retrain utility gate went forest 12→11 and MLP 11→12. The cohort comparison is unchanged (0/9 better, 0/9 worse). Median CMR+retrain wall time is 1.17 s, against 1.15 s with the float sampler.
+- The ideal-sampler caveat is dropped only for these Appendix C numbers. The main tables still use the float run.
+
+**Before/after numbers:**
+- Main tables: unchanged (`results/raw/main.csv` untouched).
+- `numbers.tex`: 4,750 → 4,938 macros. 188 are new; 3 changed, all from the sampler-comparison CSV, which was regenerated with the certified variances:
+  - `\RDsUtilmaxabs` 0.04 → 0.06 pp (still 0 of 6 cells significant);
+  - `\RDsRelmsdiscrete` 3.1 → 3.5 ms;
+  - `\RDsRelmsmax` 15.1 → 30.3 ms (wall-clock on a shared box).
+
+**Checks:**
+- `check_paper.py` passes.
+- The paper recompiles (24 pages, was 22).
+- The review-packet PDF was rebuilt (17 pages).
+
+**What remains:**
+- Exact (ε, δ) for the hardened path via CKS Thm 15 / JPC Thm 2.14, which would remove the ε ≤ 27.7 restriction.
+- A fixed-time sampler with a δ′ term, if timing adversaries come into scope.
+- Ledger locking and tamper evidence.
+- The main tables still come from the float sampler; switching them to the discrete run is a presentation decision for Parth.
+- Then priorities 3–6 (stronger attacks, cohort-type experiments, TOFU/MUSE, independent reproduction).

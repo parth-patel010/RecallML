@@ -28,8 +28,9 @@ Line numbers are for the commit containing this packet (`recallml/synth.py`).
 * `experiments/analyze.py` (search "dpexactdelta", "dpjoint"): generates `\RDpexactdelta*` and `\RDpjoint*` macros in `paper/generated/numbers.tex`.
 
 * `recallml/accounting.py`: per-request zCDP cost, lifetime accountants, `PrivacyLedger`, `accounted_cmr_replacement`.
-* `recallml/dgauss.py`: exact discrete Gaussian (CKS Algorithms 1–3).
-* `recallml/synth.py:integer_rows`, `_forget_aggregates_discrete`: hardened release (`sampler="discrete"`).
+* `recallml/dgauss.py`: exact discrete Gaussian (CKS Algorithms 1–3); `calibrated_variance` (certified rational variance, 15 Dec).
+* `recallml/synth.py:_clip_rows_safe`, `integer_rows`, `integer_query`, `discrete_variances`, `_forget_aggregates_discrete`: hardened release (`sampler="discrete"`); `cmr_replacement` size and label checks.
+* `experiments/run_experiments.py --sampler discrete`: the benchmark on the hardened path (public seeds); results in `results/raw_discrete/`.
 * `experiments/privacy_accounting.py`: accounting tables and the float-vs-discrete sampler comparison.
 
 ## Tests
@@ -38,3 +39,4 @@ Line numbers are for the commit containing this packet (`recallml/synth.py`).
 * `tests/test_prop1_sensitivity.py`: sensitivity property test, tightness, clip semantics, domain fixes, noise scales and shapes, retain-only edges, exact δ vs mpmath, joint accounting.
 * `tests/test_synth.py`: clip, σ, allocation, exact-δ ≤ δ.
 * `tests/test_accounting.py`: accountants vs mpmath, ledger contract, discrete sampler pmf/moments, integer-release sensitivity.
+* `tests/test_discrete_path_audit.py` (15–16 Dec; 16 Dec added: ledger charge ≥ exact ρ in rationals, Prop. 1 implication range, random-dimension/grid sensitivity pairs, discrete Laplace and Bernoulli(exp(−γ)) vs exact laws, `integer_query` stratum check): sampler goodness of fit at 8 variances with tails, randomness interface, certified variances vs mpmath, adversarial grid-snap rows, exact grid-unit sensitivity on adversarial adjacent pairs, float re-entry only after noise, no warnings, label/size checks, ledger charged before the first draw.

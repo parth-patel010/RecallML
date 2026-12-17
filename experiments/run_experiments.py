@@ -8,6 +8,7 @@ import argparse
 import json
 import os
 import platform
+import random
 import sys
 import time
 
@@ -78,7 +79,7 @@ def linear_grads(orig, task):
 
 
 def build_replacements(ds, enc, cfg, task, R_idx, F_idx, Z, y, rng, orig=None, family=None,
-                       want=("random", "copula", "cmr"), eps_list=None):
+                       want=("random", "copula", "cmr"), eps_list=None, sampler="ideal", dg_seed=0):
     """Return (dict name -> (frame_S, y_S, seconds), CMRArtifacts).
 
     Replacement records are returned in RAW feature space; the caller encodes them with
@@ -86,7 +87,13 @@ def build_replacements(ds, enc, cfg, task, R_idx, F_idx, Z, y, rng, orig=None, f
     artefact of the CMR formal path (encoder, target scaling, strata, copula, clip bound B)
     are fit on RETAIN rows only (SY.CMRArtifacts); the forget set enters CMR only through
     the (DP) aggregates in SY.cmr_replacement, or via its gradient sum in the explicitly
-    leaky 'gradmatch' ablation (which uses the pool encoder `enc` and the original model)."""
+    leaky 'gradmatch' ablation (which uses the pool encoder `enc` and the original model).
+
+    sampler="discrete" runs every DP variant on the hardened path (integer grid + exact discrete
+    Gaussian). Its noise comes from random.Random(dg_seed + variant index), a PUBLIC seed: the run
+    evaluates the hardened mechanism reproducibly; it is not a private release. The numpy stream
+    `rng` is then used for post-processing only, so later draws on `rng` (other variants, the
+    gradmatch ablation) differ from the ideal-sampler run."""
     n_f = len(F_idx)
     fr = ds.frame.iloc[R_idx].reset_index(drop=True)
     yR = y[R_idx]
@@ -109,10 +116,11 @@ def build_replacements(ds, enc, cfg, task, R_idx, F_idx, Z, y, rng, orig=None, f
         variants.append(("cmr", cfg["dp"]["eps_per_release"]))
     for e in (eps_list or []):
         variants.append((f"cmr_eps{e:g}", e) if e is not None else ("cmr_nodp", None))
-    for name, eps in variants:
+    for vi, (name, eps) in enumerate(variants):
+        kw = {} if sampler == "ideal" else dict(sampler=sampler, dg_rng=random.Random(dg_seed + vi))
         with Timer() as t:
             f_s, y_s = SY.cmr_replacement(art, frF, y[F_idx], n_f, eps, cfg["dp"]["delta"],
-                                          cfg["synth_pool_factor"], cfg["tilt_gamma"], rng)
+                                          cfg["synth_pool_factor"], cfg["tilt_gamma"], rng, **kw)
         out[name] = (f_s, y_s, t.s + t_fit.s)
     if "gradmatch" in want and orig is not None:
         with Timer() as t:
@@ -137,7 +145,7 @@ def build_replacements(ds, enc, cfg, task, R_idx, F_idx, Z, y, rng, orig=None, f
     return out, art
 
 
-def run(cfg, datasets, seeds, out_dir):
+def run(cfg, datasets, seeds, out_dir, sampler="ideal"):
     torch.set_num_threads(cfg["threads"])
     MD.N_JOBS = cfg["threads"]
     H = cfg["hyper"]["mlp"]
@@ -148,7 +156,7 @@ def run(cfg, datasets, seeds, out_dir):
     meta = {"config": cfg, "python": platform.python_version(), "numpy": np.__version__,
             "torch": torch.__version__, "sklearn": sklearn.__version__, "scipy": scipy.__version__,
             "pandas": pd.__version__, "platform": platform.platform(), "cpu_count": os.cpu_count(),
-            "datasets": {}, "started": time.strftime("%Y-%m-%d %H:%M:%S %z")}
+            "datasets": {}, "started": time.strftime("%Y-%m-%d %H:%M:%S %z"), "sampler": sampler}
 
     for dname in datasets:
         ds = D.load(dname)
@@ -254,7 +262,8 @@ def run(cfg, datasets, seeds, out_dir):
                     want = ["random", "copula", "cmr"] + (["gradmatch"] if abl else [])
                     eps_list = ([None] + cfg["dp"]["ablation_eps"]) if abl else []
                     reps, art = build_replacements(ds, enc, cfg, task, R, F, Z, y, rng, orig=orig, family=fam,
-                                                   want=want, eps_list=eps_list)
+                                                   want=want, eps_list=eps_list, sampler=sampler,
+                                                   dg_seed=1_000_000 * seed + 10_000 * CONFIG_CODE[cname] + 100 * cfg["families"].index(fam))
                     # F-independent (retain-only) encoder used by every RecallSynth *retrain* model, so
                     # that CMR+retrain's whole pipeline depends on F only through the DP releases.
                     enc_R = art.encoder
@@ -311,8 +320,10 @@ if __name__ == "__main__":
     ap.add_argument("--seeds", nargs="*", type=int)
     ap.add_argument("--families", nargs="*")
     ap.add_argument("--out", default=os.path.join(ROOT, "results/raw"))
+    ap.add_argument("--sampler", default="ideal", choices=["ideal", "discrete"],
+                    help="CMR noise: numpy float Gaussian (default, paper's main tables) or the hardened discrete path")
     a = ap.parse_args()
     cfg = json.load(open(a.config))
     if a.families:
         cfg["families"] = a.families
-    run(cfg, a.datasets or cfg["datasets"], a.seeds if a.seeds is not None else cfg["seeds"], a.out)
+    run(cfg, a.datasets or cfg["datasets"], a.seeds if a.seeds is not None else cfg["seeds"], a.out, a.sampler)

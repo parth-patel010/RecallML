@@ -40,6 +40,7 @@ print(f"[1] macros used: {len(used)}, defined: {len(defined)}, missing: {len(mis
 body = tex.split("\\begin{document}")[1]
 body = re.sub(r"(?<!\\)%.*", "", body)
 body = re.sub(r"\d+\.\d+\\(linewidth|textwidth)", "", body)          # layout widths
+body = re.sub(r"\\(cite|citep|citet)(\[[^\]]*\])*\{[^}]*\}", "", body)   # incl. locators, e.g. [Thm.~2.13]
 body = re.sub(r"\\(cite|citep|citet|ref|label|eqref|input|includegraphics|url|href)\{[^}]*\}", "", body)
 cfg = json.load(open(os.path.join(ROOT, "configs/main.json")))
 allow = {"0.5", "0.25", "1.0", "4.0", "0.95", "0.1", "0.05", "0.01", "2.0", "1e-3", "1e-4", "1e-5", "0.99", "1.25", "2.5",

@@ -7,8 +7,18 @@ randomness is `rng.randrange(n)`, an exact uniform integer draw. With the defaul
 seeded `random.Random` is for tests and reproducible evaluation only; seeded output is NOT a
 private release.
 
-This closes the "ideal sampler" gap (Mironov, CCS 2012) for the hardened CMR path; it does not
-make the rest of the pipeline constant-time (timing side channels are out of scope)."""
+This closes the "ideal sampler" gap (Mironov, CCS 2012) for the hardened CMR path. It is NOT
+constant-time: the number of rejected rounds reveals only rejected candidates (CKS, Sec. 5,
+footnote 13), but the work done in the ACCEPTED round (the geometric loop in `discrete_laplace`,
+the floor(gamma) loop in `bernoulli_exp`, and big-integer sizes) grows with |output|. An adversary
+who can time individual draws therefore learns something about |noise|, and so about the true
+query value; Jin, McMurtry, Rubinstein & Ohrimenko (IEEE S&P 2022) demonstrated exactly such a
+timing attack on CKS's reference implementation. Timing adversaries are outside the threat model
+(review packet G-T1).
+
+Theorem numbers in this repository's code comments follow arXiv:2004.00010v6 (Thm 4, Cor 13,
+Thm 14). The paper cites the journal version (JPC 2022), where these are Thm 2.3, Cor 2.12 and
+Thm 2.13; Algorithms 1-3 and Sec. 5.4 have the same numbers in both (checked 16 Dec 2026)."""
 from __future__ import annotations
 
 import math
@@ -79,11 +89,43 @@ def discrete_gaussian(sigma2, rng=None) -> int:
 
 
 def rational_upper(x: float, bits: int = 30) -> Fraction:
-    """A rational >= x (for x >= 0), within 2^-bits relative-ish slack: used so that the
-    sampled variance is never below the calibrated one (rounding up only adds privacy)."""
+    """A rational >= the float x (x > 0), with absolute slack <= 2^(1-bits).
+
+    Caveat (audit 15 Dec 2026): this is an upper bound on the FLOAT x only. If x is itself a
+    rounded float computation of a real-valued variance (e.g. (2 M c)^2 with c from math.log /
+    math.sqrt), the float can be below the real value by more than 2^-bits once x > ~2^22, so
+    this function alone does NOT certify "variance >= calibrated variance". Use
+    `calibrated_variance` for that."""
     if not (x > 0 and math.isfinite(x)):
         raise ValueError("variance must be positive and finite")
     return Fraction(math.ceil(x * 2 ** bits) + 1, 2 ** bits)
+
+
+# relative margin that dominates the float error of math.log(1.25 / delta) (a few ulp, ~1e-15)
+_LOG_MARGIN = Fraction(1, 2 ** 40)
+
+
+def calibrated_variance(k, eps, delta, bits: int = 30) -> Fraction:
+    """Certified rational upper bound on the real number  k * c^2,  c^2 = 2 ln(1.25/delta) / eps^2,
+    where eps, delta are the exact values of the given floats and k >= 0 is an int or Fraction
+    (k = 2 for the count release, k = 4 M^2 for the integer-sum release).
+
+    Only ln(1.25/delta) is transcendental. It is evaluated in float64 (relative error a few ulp,
+    since 1.25/delta >= 1.25 makes ln >= 0.22) and inflated by the relative margin 2^-40 >> that
+    error; every other operation is exact rational arithmetic, and the result is rounded UP to a
+    multiple of 2^-bits. So the returned variance is >= the calibrated real variance, which is what
+    the zCDP accounting (rho = 3/(4 c^2)) assumes."""
+    if not (isinstance(eps, (int, float, Fraction)) and math.isfinite(eps) and eps > 0):
+        raise ValueError("eps must be positive and finite")
+    if not (0 < delta < 1):
+        raise ValueError("delta must be in (0, 1)")
+    k = Fraction(k)
+    if k <= 0:
+        raise ValueError("k must be > 0")
+    ln_up = Fraction(math.log(1.25 / float(delta))) * (1 + _LOG_MARGIN)
+    v = k * 2 * ln_up / Fraction(eps) ** 2
+    q = 2 ** bits
+    return Fraction(-((-v.numerator * q) // v.denominator), q)          # ceil(v * q) / q
 
 
 def discrete_gaussian_vector(sigma2, shape, rng=None):

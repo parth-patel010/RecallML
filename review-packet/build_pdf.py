@@ -28,7 +28,7 @@ open("hdr.tex","w").write(hdr)
 pandoc=sys.argv[1] if len(sys.argv)>1 else 'pandoc'
 subprocess.check_call([pandoc,"packet.md","-s","-o","packet.tex","-H","hdr.tex","-V","geometry:margin=1.8cm",
   "-V","mainfont=DejaVu Serif","-V","monofont=DejaVu Sans Mono","-V","fontsize=10pt",
-  "-V","title=RecallML: external review packet for Proposition 1","-V","date=9 Dec 2026 (IST)"])
+  "-V","title=RecallML: external review packet for Proposition 1","-V","date=9 Dec 2026, updated 16 Dec 2026 (IST)"])
 tect = shutil.which("tectonic") or os.path.join(P, "..", "tools", "tectonic")
 subprocess.check_call([tect, "-X", "compile", "packet.tex"], stdout=subprocess.DEVNULL)
 shutil.copy("packet.pdf", os.path.join(P, "review-packet.pdf"))
