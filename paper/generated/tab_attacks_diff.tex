@@ -1,0 +1,31 @@
+\begin{tabular}{llcccccc}
+\toprule
+ & & \multicolumn{3}{c}{2\% random forget set} & \multicolumn{3}{c}{2\% cohort} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Family & Method & Adult & Credit-Card Fraud & California Housing & Adult & Credit-Card Fraud & California Housing \\
+\midrule
+Linear (LR/Ridge) & Full retrain (reference) & 0.532{\scriptsize$\pm$0.018} & 0.503{\scriptsize$\pm$0.017} & 0.483{\scriptsize$\pm$0.030} & 0.506{\scriptsize$\pm$0.062} & 0.478{\scriptsize$\pm$0.039} & 0.525{\scriptsize$\pm$0.037} \\
+Linear (LR/Ridge) & Retrain, other seed (noise floor) & 0.532{\scriptsize$\pm$0.018} & 0.503{\scriptsize$\pm$0.017} & 0.483{\scriptsize$\pm$0.030} & 0.506{\scriptsize$\pm$0.062} & 0.478{\scriptsize$\pm$0.039} & 0.525{\scriptsize$\pm$0.037} \\
+Linear (LR/Ridge) & SISA (5 shards) & 0.523{\scriptsize$\pm$0.011} & 0.502{\scriptsize$\pm$0.007} & 0.482{\scriptsize$\pm$0.025} & 0.505{\scriptsize$\pm$0.035} & 0.512{\scriptsize$\pm$0.031} & 0.527{\scriptsize$\pm$0.030} \\
+Linear (LR/Ridge) & Newton removal & 0.532{\scriptsize$\pm$0.018} & 0.504{\scriptsize$\pm$0.017} & -- & 0.506{\scriptsize$\pm$0.062} & 0.480{\scriptsize$\pm$0.045} & -- \\
+Linear (LR/Ridge) & Exact suff.-stat. removal & -- & -- & 0.483{\scriptsize$\pm$0.030} & -- & -- & 0.525{\scriptsize$\pm$0.037} \\
+Linear (LR/Ridge) & Warm-start retain & 0.532{\scriptsize$\pm$0.018} & 0.503{\scriptsize$\pm$0.017} & -- & 0.506{\scriptsize$\pm$0.062} & 0.478{\scriptsize$\pm$0.039} & -- \\
+Linear (LR/Ridge) & \textbf{CMR} + retrain & 0.523{\scriptsize$\pm$0.021} & 0.492{\scriptsize$\pm$0.019} & 0.487{\scriptsize$\pm$0.023} & 0.499{\scriptsize$\pm$0.028} & 0.481{\scriptsize$\pm$0.038} & 0.529{\scriptsize$\pm$0.054} \\
+Linear (LR/Ridge) & \textbf{CMR} fast & 0.523{\scriptsize$\pm$0.021} & 0.492{\scriptsize$\pm$0.019} & 0.487{\scriptsize$\pm$0.023} & 0.499{\scriptsize$\pm$0.028} & 0.481{\scriptsize$\pm$0.039} & 0.529{\scriptsize$\pm$0.054} \\
+\midrule
+Random forest & Full retrain (reference) & 0.764{\scriptsize$\pm$0.012} & 0.550{\scriptsize$\pm$0.024} & 0.777{\scriptsize$\pm$0.010} & 0.824{\scriptsize$\pm$0.075} & 0.536{\scriptsize$\pm$0.057} & 0.655{\scriptsize$\pm$0.085} \\
+Random forest & Retrain, other seed (noise floor) & 0.764{\scriptsize$\pm$0.014} & 0.544{\scriptsize$\pm$0.014} & 0.782{\scriptsize$\pm$0.004} & 0.835{\scriptsize$\pm$0.053} & 0.550{\scriptsize$\pm$0.052} & 0.652{\scriptsize$\pm$0.087} \\
+Random forest & SISA (5 shards) & 0.627{\scriptsize$\pm$0.014} & 0.518{\scriptsize$\pm$0.014} & 0.711{\scriptsize$\pm$0.016} & 0.642{\scriptsize$\pm$0.056} & 0.504{\scriptsize$\pm$0.027} & 0.605{\scriptsize$\pm$0.059} \\
+Random forest & \textbf{CMR} + retrain & 0.766{\scriptsize$\pm$0.006} & 0.545{\scriptsize$\pm$0.014} & 0.770{\scriptsize$\pm$0.011} & 0.821{\scriptsize$\pm$0.065} & 0.548{\scriptsize$\pm$0.079} & 0.629{\scriptsize$\pm$0.090} \\
+\midrule
+MLP & Full retrain (reference) & 0.554{\scriptsize$\pm$0.025} & 0.503{\scriptsize$\pm$0.012} & 0.510{\scriptsize$\pm$0.027} & 0.552{\scriptsize$\pm$0.032} & 0.528{\scriptsize$\pm$0.029} & 0.493{\scriptsize$\pm$0.039} \\
+MLP & Retrain, other seed (noise floor) & 0.555{\scriptsize$\pm$0.020} & 0.507{\scriptsize$\pm$0.017} & 0.504{\scriptsize$\pm$0.026} & 0.555{\scriptsize$\pm$0.048} & 0.538{\scriptsize$\pm$0.034} & 0.500{\scriptsize$\pm$0.042} \\
+MLP & SISA (5 shards) & 0.544{\scriptsize$\pm$0.030} & 0.507{\scriptsize$\pm$0.020} & 0.501{\scriptsize$\pm$0.026} & 0.547{\scriptsize$\pm$0.044} & 0.510{\scriptsize$\pm$0.018} & 0.511{\scriptsize$\pm$0.017} \\
+MLP & Retain fine-tune & 0.515{\scriptsize$\pm$0.010} & 0.499{\scriptsize$\pm$0.015} & 0.498{\scriptsize$\pm$0.021} & 0.492{\scriptsize$\pm$0.026} & 0.512{\scriptsize$\pm$0.034} & 0.493{\scriptsize$\pm$0.019} \\
+MLP & Gradient ascent & 0.530{\scriptsize$\pm$0.022} & 0.503{\scriptsize$\pm$0.013} & 0.514{\scriptsize$\pm$0.010} & 0.503{\scriptsize$\pm$0.040} & 0.513{\scriptsize$\pm$0.034} & 0.505{\scriptsize$\pm$0.030} \\
+MLP & Gradient difference & 0.570{\scriptsize$\pm$0.018} & 0.494{\scriptsize$\pm$0.025} & 0.504{\scriptsize$\pm$0.020} & 0.495{\scriptsize$\pm$0.066} & 0.521{\scriptsize$\pm$0.041} & 0.507{\scriptsize$\pm$0.029} \\
+MLP & SCRUB-style & 0.509{\scriptsize$\pm$0.011} & 0.502{\scriptsize$\pm$0.014} & 0.501{\scriptsize$\pm$0.010} & 0.496{\scriptsize$\pm$0.031} & 0.501{\scriptsize$\pm$0.046} & 0.488{\scriptsize$\pm$0.034} \\
+MLP & \textbf{CMR} + retrain & 0.569{\scriptsize$\pm$0.024} & 0.496{\scriptsize$\pm$0.015} & 0.494{\scriptsize$\pm$0.006} & 0.552{\scriptsize$\pm$0.053} & 0.526{\scriptsize$\pm$0.035} & 0.513{\scriptsize$\pm$0.027} \\
+MLP & \textbf{CMR} fast & 0.520{\scriptsize$\pm$0.024} & 0.497{\scriptsize$\pm$0.013} & 0.495{\scriptsize$\pm$0.017} & 0.502{\scriptsize$\pm$0.044} & 0.515{\scriptsize$\pm$0.027} & 0.512{\scriptsize$\pm$0.026} \\
+\bottomrule
+\end{tabular}

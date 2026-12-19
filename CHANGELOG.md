@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.4] – 2026-12-19
+### Stronger verification attacks: 64-shadow online LiRA and before/after difference attacks (started 17 Dec, completed 19 Dec)
+- **Online LiRA (64 shadows, balanced 32 IN / 32 OUT)** (`recallml/mia.py`, `experiments/strong_attacks.py`): adds `OnlineLiRA` and `balanced_inclusion` (per-example Gaussian fits to IN and OUT logit-scaled confidences with SD floor `1e-3`, plus 32-OUT offline score and TPR at 1% and 0.1% FPR).
+- **Before/after difference (update-leakage) attack** (`recallml/mia.py:difference_attack`): gives the adversary black-box queries to the model before and after unlearning (Chen et al., CCS 2021), scoring raw confidence drops and shadow-calibrated online-LiRA LLR drops.
+- **Full-grid evaluation (`results/raw_attacks/attacks.csv`, 1,360 runs)**: covers all 3 datasets × 3 families × 4 forget sets × 5 seeds. Re-derived 8-shadow offline LiRA matches `results/raw/main.csv` to `<= 1e-9` on 1,335/1,360 rows (460/460 linear, 300/300 forest, 575/600 MLP; max abs diff 0.021).
+- **Headline findings**:
+  - Original-model AUC at 2% random deletion rises from 0.847 (8-shadow offline) to **0.954** (64-shadow online, TPR@1% FPR up to 56.4%) on random forests and from 0.545 to **0.581** (TPR@1% FPR up to 4.1%) on MLPs; linear models remain near chance (0.502–0.520). Full retrain stays at chance in 36/36 cells (0/36 significantly above 0.5).
+  - Under the 0.05 LiRA-gap gate, approximate MLP methods drop sharply (retain fine-tuning **8/12 → 4/12**, CMR fast **7/12 → 5/12**), while retrain-based methods tighten against the noise floor (retrain other-seed forest 10→12, MLP 9→11; **CMR+retrain** forest **9→12/12**, MLP **9/12**, linear **10/12**).
+  - Under the before/after difference attack, **even exact full retraining leaks deletion history in 17/36 cells** (forest 11/12, calibrated AUC 0.536–0.824, TPR@1% FPR up to 23.2%; MLP 3/12, up to 0.561; linear 3/12, up to 0.539). **CMR+retrain** matches retrain's profile rather than amplifying leakage (forest 0.545–0.821, MLP 0.494–0.574, linear 0.481–0.534). Under-unlearning methods (fine-tune, SCRUB) have low difference-attack AUC only because they barely change the model on $F$; difference attacks must be read jointly with post-unlearning online LiRA.
+- **Paper, tests, checks**: updated main text (Abstract, Intro, Framework, Related Work, Setup, headline subsection in Results, Limitations), added Appendix D (`tab_attacks_gates.tex`, `tab_attacks_diff.tex`), added 12 unit tests (`tests/test_strong_attacks.py`, total 169 passing), added spot checks to `experiments/check_paper.py`, wired `run_all.sh` (`SKIP_ATTACKS=1` to skip), and verified `chen2021unlearning` in `paper/refcheck/verification.csv`.
+
 ## [0.2.3] – 2026-12-16
 ### Audit: hardened discrete-Gaussian path, end to end (started 15 Dec, completed 16 Dec)
 - **Certified variances** (`dgauss.calibrated_variance`, `synth.discrete_variances`): the discrete noise variances are now rational upper bounds on the *real* 2c² and (2Mc)². Before, the float values were rounded up, and the sum-release variance was below the real one by a relative ~1e-16 at the benchmark's parameters.

@@ -389,6 +389,7 @@ def macros(S, G, df, meta, P):
     accounting_outputs(put, GEN_DIR)
     hardened_threshold_outputs(put)
     discrete_benchmark_outputs(put, GEN_DIR, RAW_FLOAT, G)
+    attack_outputs(put, GEN_DIR, RAW_FLOAT)
     put(macro_name("retrain", "secmax"), fmt(rt.max(), None, 1))
     put(macro_name("retrain", "secmedian"), fmt(rt.median(), None, 1))
     lines = [f"\\newcommand{{{k}}}{{{v}}}" for k, v in sorted(mac.items())]
@@ -596,6 +597,145 @@ def discrete_benchmark_outputs(put, gen_dir, df_float, G_float, raw_discrete=Non
                      f"{r.gall_f}$\\to${r.gall_d} & {r.util_maxabs:.2f} ({r.util_sig}) & {r.lira_maxabs:.3f} ({r.lira_sig}) \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
     write(os.path.join(gen_dir, "tab_discrete_bench.tex"), "\n".join(lines) + "\n")
+
+
+# ----------------------------------------------------------------------------- stronger attacks (v0.2.4)
+ATK_METHODS = ["original", "retrain_alt_seed", "sisa", "newton", "exact_suffstat", "warmstart", "finetune",
+               "grad_ascent", "grad_diff", "scrub", "rs_cmr_retrain", "rs_cmr_fast"]
+ATK_KEYS = {"lira8": "mia_lira_auc", "off64": "off64_auc", "on64": "on64_auc"}
+
+
+def load_attacks(raw_attacks=None):
+    import glob
+    raw_attacks = raw_attacks or os.path.join(ROOT, "results/raw_attacks")
+    f = os.path.join(raw_attacks, "attacks.csv")
+    files = [f] if os.path.exists(f) else sorted(glob.glob(os.path.join(raw_attacks, "part_*", "attacks.csv")))
+    return pd.concat([pd.read_csv(x) for x in files], ignore_index=True) if files else None
+
+
+def attack_outputs(put, gen_dir, df_float, raw_attacks=None):
+    """Online LiRA (K shadows) and the difference attack, 17 Dec 2026.
+    Input: results/raw_attacks/attacks.csv from experiments/strong_attacks.py. Emits macros \\RAtk*,
+    results/summary/attacks_summary.csv, attacks_gates.csv and paper/generated/tab_attacks*.tex. Skipped if absent."""
+    A_ = load_attacks(raw_attacks)
+    if A_ is None:
+        return
+    key = ["dataset", "family", "config", "seed", "method"]
+    put(macro_name("atk", "nruns"), f"{len(A_):,}".replace(",", "{,}"))
+    put(macro_name("atk", "shadows"), str(int(A_.shadows.max())))
+    put(macro_name("atk", "shadowsmin"), str(int(A_.shadows.min())))
+    put(macro_name("atk", "inshadows"), str(int(A_.shadows.max()) // 2))
+    # 1. reproduction check: the 8-shadow offline LiRA re-derived here vs the benchmark's main.csv
+    fl = df_float.set_index(key)
+    j = A_.set_index(key).join(fl[["mia_lira_auc"]], rsuffix="_main", how="inner")
+    dd = (j.mia_lira_auc - j.mia_lira_auc_main).abs()
+    put(macro_name("atk", "reprorows"), f"{len(j):,}".replace(",", "{,}"))
+    put(macro_name("atk", "reproidentical"), f"{int((dd <= 1e-9).sum()):,}".replace(",", "{,}"))
+    put(macro_name("atk", "repromaxabs"), fmt(dd.max(), None, 3))
+    for fam in ["linear", "forest", "mlp"]:
+        m = j.index.get_level_values("family") == fam
+        put(macro_name("atk", "repro", fam, "identical"), str(int((dd[m] <= 1e-9).sum())))
+        put(macro_name("atk", "repro", fam, "rows"), str(int(m.sum())))
+    # 2. paired differences vs retrain, per seed
+    ref = A_[A_.method == "retrain"].set_index(key[:-1])
+    cols = ["mia_lira_auc", "off64_auc", "on64_auc", "on64_tpr01", "on64_tpr001", "off64_tpr01",
+            "diff_raw_auc", "diff_raw_tpr01", "diff_cal_auc", "diff_cal_tpr01"]
+    B = A_.join(ref[cols], on=key[:-1], rsuffix="_ref")
+    for c in ["mia_lira_auc", "off64_auc", "on64_auc", "diff_cal_auc", "diff_raw_auc"]:
+        B["d_" + c] = B[c] - B[c + "_ref"]
+    rows = []
+    for (d, f, c, m), g in B.groupby(["dataset", "family", "config", "method"]):
+        r = dict(dataset=d, family=f, config=c, method=m, n=len(g))
+        for col in cols + [x for x in B.columns if x.startswith("d_")]:
+            r[col], r[col + "_ci"], _ = ci95(g[col])
+        rows.append(r)
+    SA = pd.DataFrame(rows)
+    SA.to_csv(os.path.join(SUMMARY_DIR, "attacks_summary.csv"), index=False)
+    # 3. forgetting gate (same rule as the main tables: |dAUC| + CI <= LIRA_TOL) under each attack
+    gl = []
+    for (m, f), g in SA[SA.method.isin(ATK_METHODS)].groupby(["method", "family"]):
+        r = dict(method=m, family=f, cells=len(g))
+        for a, col in ATK_KEYS.items():
+            dcol = "d_" + col
+            r["g_" + a] = int(((g[dcol].abs() + g[dcol + "_ci"].fillna(np.inf)) <= LIRA_TOL).sum())
+        gl.append(r)
+    GA = pd.DataFrame(gl)
+    GA["order"] = GA.method.map({m: i for i, m in enumerate(ATK_METHODS)})
+    GA["forder"] = GA.family.map({"linear": 0, "forest": 1, "mlp": 2})
+    GA = GA.sort_values(["forder", "order"]).drop(columns=["order", "forder"])
+    GA.to_csv(os.path.join(SUMMARY_DIR, "attacks_gates.csv"), index=False)
+    for a in ATK_KEYS:
+        put(macro_name("atk", "gate", a, "total"), str(int(GA["g_" + a].sum())))
+    put(macro_name("atk", "gate", "cells"), str(int(GA.cells.sum())))
+    for _, r in GA.iterrows():
+        for a in ATK_KEYS:
+            put(macro_name("atk", "g", r.family, r.method, a), str(int(r["g_" + a])))
+        put(macro_name("atk", "g", r.family, r.method, "cells"), str(int(r.cells)))
+    for fam in ["linear", "forest", "mlp"]:
+        for a in ATK_KEYS:
+            put(macro_name("atk", "gate", fam, a), str(int(GA[GA.family == fam]["g_" + a].sum())))
+        put(macro_name("atk", "gate", fam, "cells"), str(int(GA[GA.family == fam].cells.sum())))
+    lines = ["\\begin{tabular}{llcccc}", "\\toprule",
+             "Family & Method & Cells & 8 shadows, offline & %s OUT, offline & %s, online \\\\" % (
+                 int(A_.shadows.max()) // 2, int(A_.shadows.max())), "\\midrule"]
+    for _, r in GA.iterrows():
+        lines.append(f"{FAM[r.family]} & {NAMES[r.method]} & {r.cells} & {r.g_lira8} & {r.g_off64} & {r.g_on64} \\\\")
+    lines.append("\\midrule")
+    lines.append(f"\\multicolumn{{2}}{{l}}{{All}} & {GA.cells.sum()} & {GA.g_lira8.sum()} & {GA.g_off64.sum()} & {GA.g_on64.sum()} \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    write(os.path.join(gen_dir, "tab_attacks_gates.tex"), "\n".join(lines) + "\n")
+    # 4. attack strength on the ORIGINAL model and on retrain (2% random forget set)
+    for fam in ["linear", "forest", "mlp"]:
+        for m in ["original", "retrain"]:
+            x = SA[(SA.family == fam) & (SA.config == "medium") & (SA.method == m)]
+            if x.empty:
+                continue
+            for a, col in ATK_KEYS.items():
+                put(macro_name("atk", fam, m, a, "min"), fmt(x[col].min(), None, 3))
+                put(macro_name("atk", fam, m, a, "max"), fmt(x[col].max(), None, 3))
+            for t in ["on64_tpr01", "off64_tpr01"]:
+                put(macro_name("atk", fam, m, t, "max"), fmt(100 * x[t].max(), None, 1))
+                put(macro_name("atk", fam, m, t, "min"), fmt(100 * x[t].min(), None, 1))
+    # 5. difference attack (before vs after unlearning)
+    D_ = SA[SA.method != "original"]
+    for fam in ["linear", "forest", "mlp"]:
+        for m in ["retrain", "retrain_alt_seed", "sisa", "rs_cmr_retrain", "finetune", "scrub", "newton", "exact_suffstat"]:
+            x = D_[(D_.family == fam) & (D_.method == m)]
+            if x.empty:
+                continue
+            for col in ["diff_cal_auc", "diff_raw_auc"]:
+                put(macro_name("atk", fam, m, col.replace("_auc", ""), "min"), fmt(x[col].min(), None, 3))
+                put(macro_name("atk", fam, m, col.replace("_auc", ""), "max"), fmt(x[col].max(), None, 3))
+            put(macro_name("atk", fam, m, "diffcaltpr", "max"), fmt(100 * x.diff_cal_tpr01.max(), None, 1))
+            # cells where the calibrated difference attack beats chance (CI excludes 0.5)
+            put(macro_name("atk", fam, m, "diffcalsig"), str(int(((x.diff_cal_auc - x.diff_cal_auc_ci) > 0.5).sum())))
+            put(macro_name("atk", fam, m, "cells"), str(len(x)))
+    # difference vs plain online LiRA on the same (retrained) model: how much the 'before' model adds
+    rt = SA[SA.method == "retrain"]
+    put(macro_name("atk", "retrain", "diffcalsig"), str(int(((rt.diff_cal_auc - rt.diff_cal_auc_ci) > 0.5).sum())))
+    put(macro_name("atk", "retrain", "cells"), str(len(rt)))
+    put(macro_name("atk", "retrain", "onsig"), str(int(((rt.on64_auc - rt.on64_auc_ci) > 0.5).sum())))
+    # table: 2% random + cohort, per method, calibrated difference-attack AUC per dataset
+    tl = ["\\begin{tabular}{llcccccc}", "\\toprule",
+          " & & \\multicolumn{3}{c}{2\\% random forget set} & \\multicolumn{3}{c}{2\\% cohort} \\\\",
+          "\\cmidrule(lr){3-5}\\cmidrule(lr){6-8}",
+          "Family & Method & " + " & ".join(DS[d] for d in ["adult", "creditcard", "housing"]) * 1 + " & "
+          + " & ".join(DS[d] for d in ["adult", "creditcard", "housing"]) + " \\\\", "\\midrule"]
+    for fam in ["linear", "forest", "mlp"]:
+        for m in ["retrain", "retrain_alt_seed", "sisa", "newton", "exact_suffstat", "warmstart", "finetune",
+                  "grad_ascent", "grad_diff", "scrub", "rs_cmr_retrain", "rs_cmr_fast"]:
+            cells = []
+            for c in ["medium", "cluster"]:
+                for d in ["adult", "creditcard", "housing"]:
+                    x = D_[(D_.family == fam) & (D_.method == m) & (D_.config == c) & (D_.dataset == d)]
+                    cells.append("--" if x.empty else fmt(x.diff_cal_auc.iloc[0], x.diff_cal_auc_ci.iloc[0], 3))
+            if all(v == "--" for v in cells):
+                continue
+            tl.append(f"{FAM[fam]} & {NAMES[m]} & " + " & ".join(cells) + " \\\\")
+        tl.append("\\midrule")
+    tl[-1] = "\\bottomrule"
+    tl.append("\\end{tabular}")
+    write(os.path.join(gen_dir, "tab_attacks_diff.tex"), "\n".join(tl) + "\n")
 
 
 # ----------------------------------------------------------------------------- figures

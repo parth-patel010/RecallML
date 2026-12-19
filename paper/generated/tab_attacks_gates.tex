@@ -1,0 +1,29 @@
+\begin{tabular}{llcccc}
+\toprule
+Family & Method & Cells & 8 shadows, offline & 32 OUT, offline & 64, online \\
+\midrule
+Linear (LR/Ridge) & Original (no unlearning) & 12 & 10 & 10 & 9 \\
+Linear (LR/Ridge) & Retrain, other seed (noise floor) & 12 & 12 & 12 & 12 \\
+Linear (LR/Ridge) & SISA (5 shards) & 12 & 12 & 11 & 10 \\
+Linear (LR/Ridge) & Newton removal & 8 & 8 & 8 & 8 \\
+Linear (LR/Ridge) & Exact suff.-stat. removal & 4 & 4 & 4 & 4 \\
+Linear (LR/Ridge) & Warm-start retain & 8 & 8 & 8 & 8 \\
+Linear (LR/Ridge) & \textbf{CMR} + retrain & 12 & 10 & 9 & 10 \\
+Linear (LR/Ridge) & \textbf{CMR} fast & 12 & 10 & 9 & 10 \\
+Random forest & Original (no unlearning) & 12 & 0 & 0 & 0 \\
+Random forest & Retrain, other seed (noise floor) & 12 & 10 & 8 & 12 \\
+Random forest & SISA (5 shards) & 12 & 8 & 8 & 9 \\
+Random forest & \textbf{CMR} + retrain & 12 & 9 & 9 & 12 \\
+MLP & Original (no unlearning) & 12 & 7 & 6 & 6 \\
+MLP & Retrain, other seed (noise floor) & 12 & 9 & 6 & 11 \\
+MLP & SISA (5 shards) & 12 & 8 & 7 & 7 \\
+MLP & Retain fine-tune & 12 & 8 & 7 & 4 \\
+MLP & Gradient ascent & 12 & 8 & 8 & 7 \\
+MLP & Gradient difference & 12 & 6 & 7 & 6 \\
+MLP & SCRUB-style & 12 & 7 & 6 & 6 \\
+MLP & \textbf{CMR} + retrain & 12 & 9 & 9 & 9 \\
+MLP & \textbf{CMR} fast & 12 & 7 & 6 & 5 \\
+\midrule
+\multicolumn{2}{l}{All} & 236 & 170 & 158 & 165 \\
+\bottomrule
+\end{tabular}

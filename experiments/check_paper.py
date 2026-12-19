@@ -101,5 +101,18 @@ for (d, f, c, m), x in df.groupby(["dataset", "family", "config", "method"]):
             print("MISMATCH", k2, mac[k2], v2)
             ok = False
         checks += 1
+# 3c. spot re-derivation from stronger-attacks CSV when present
+atk_csv = os.path.join(ROOT, "results/raw_attacks/attacks.csv")
+if os.path.exists(atk_csv):
+    adf = pd.read_csv(atk_csv)
+    if mac.get("\\RAtkNruns") != f"{len(adf):,}".replace(",", "{,}"):
+        print("MISMATCH \\RAtkNruns", mac.get("\\RAtkNruns"), len(adf))
+        ok = False
+    checks += 1
+    fo = adf[(adf.family == "forest") & (adf.config == "medium") & (adf.method == "original")].groupby("dataset").on64_auc.mean()
+    if abs(fo.max() - float(mac["\\RAtkForestOriginalOnSixFourMax"])) > 6e-4:
+        print("MISMATCH \\RAtkForestOriginalOnSixFourMax", mac["\\RAtkForestOriginalOnSixFourMax"], fo.max())
+        ok = False
+    checks += 1
 print(f"[3] re-derived {checks} macros from raw CSV: {'OK' if ok else 'see above'}")
 sys.exit(0 if ok else 1)

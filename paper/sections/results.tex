@@ -35,6 +35,22 @@ Table~\ref{tab:main-adult} shows the 2\% random-deletion results on Adult; Appen
 \label{fig:size}
 \end{figure}
 
+\subsection{Stronger verification attacks: \RAtkShadows-shadow online LiRA and difference attacks}
+\label{sec:strong-attacks}
+To test whether our behavioural conclusions survive stronger adversaries, we evaluate \RAtkShadows-shadow online LiRA (\RAtkInshadows{} IN and \RAtkInshadows{} OUT shadows per target) and a before/after difference attack~\citep{chen2021unlearning} across all \RAtkNruns{} runs of the main grid (3 datasets $\times$ 3 families $\times$ 4 forget sets $\times$ 5 seeds; protocol and full tables in Appendix~\ref{app:attacks}).
+
+\paragraph{Online LiRA sharpens separation and exposes approximate MLP unlearning (Table~\ref{tab:attacks-gates}).}
+On the un-unlearned model at 2\% random deletion, moving from 8-shadow offline LiRA to \RAtkShadows-shadow online LiRA raises peak AUC from \RAtkForestOriginalLiraEightMax{} to \RAtkForestOriginalOnSixFourMax{} on random forests (TPR at 1\% FPR up to \RAtkForestOriginalOnSixFourtprZeroOneMax\%) and from \RAtkMlpOriginalLiraEightMax{} to \RAtkMlpOriginalOnSixFourMax{} on MLPs (TPR at 1\% FPR up to \RAtkMlpOriginalOnSixFourtprZeroOneMax\%), while linear models remain near chance (\RAtkLinearOriginalOnSixFourMin--\RAtkLinearOriginalOnSixFourMax). Full retraining stays at chance across all \RAtkRetrainCells{} cells (\RAtkRetrainOnsig/\RAtkRetrainCells{} significantly above 0.5). Under the 0.05 LiRA-gap gate, approximate MLP methods lose ground: retain fine-tuning drops from \RAtkGMlpFinetuneLiraEight/\RAtkGMlpFinetuneCells{} passing cells (8-shadow offline) to \RAtkGMlpFinetuneOnSixFour/\RAtkGMlpFinetuneCells{} (\RAtkShadows-shadow online), and CMR fast drops from \RAtkGMlpRscmrfastLiraEight/\RAtkGMlpRscmrfastCells{} to \RAtkGMlpRscmrfastOnSixFour/\RAtkGMlpRscmrfastCells. By contrast, lower estimator variance tightens the gate for retrain-based methods: the noise floor (retrain, other seed) rises to \RAtkGForestRetrainaltseedOnSixFour/\RAtkGForestRetrainaltseedCells{} on forests and \RAtkGMlpRetrainaltseedOnSixFour/\RAtkGMlpRetrainaltseedCells{} on MLPs, and CMR+retrain passes \RAtkGForestRscmrretrainOnSixFour/\RAtkGForestRscmrretrainCells{} on forests, \RAtkGMlpRscmrretrainOnSixFour/\RAtkGMlpRscmrretrainCells{} on MLPs and \RAtkGLinearRscmrretrainOnSixFour/\RAtkGLinearRscmrretrainCells{} on linear models.
+
+\begin{table}[t]\centering\scriptsize
+\caption{LiRA-gap gate pass counts ($|\Delta\mathrm{LiRA}| + \mathrm{CI} \le 0.05$) as the attack strengthens from 8-shadow offline LiRA to 32-OUT offline LiRA and \RAtkShadows-shadow online LiRA (\RAtkNruns{} runs).}
+\label{tab:attacks-gates}
+\resizebox{\linewidth}{!}{\input{generated/tab_attacks_gates.tex}}
+\end{table}
+
+\paragraph{Before/after difference attacks reveal deletion leakage even for exact retraining.}
+When an attacker queries the model both before and after unlearning~\citep{chen2021unlearning}, exact full retraining itself exhibits calibrated difference-attack AUC significantly above 0.5 in \RAtkRetrainDiffcalsig/\RAtkRetrainCells{} cells: \RAtkForestRetrainDiffcalsig/\RAtkForestRetrainCells{} on random forests (AUC \RAtkForestRetrainDiffcalMin--\RAtkForestRetrainDiffcalMax, TPR at 1\% FPR up to \RAtkForestRetrainDiffcaltprMax\%), \RAtkMlpRetrainDiffcalsig/\RAtkMlpRetrainCells{} on MLPs (up to \RAtkMlpRetrainDiffcalMax) and \RAtkLinearRetrainDiffcalsig/\RAtkLinearRetrainCells{} on linear models (up to \RAtkLinearRetrainDiffcalMax; Table~\ref{tab:attacks-diff}, Appendix~\ref{app:attacks}). This is the fundamental update-leakage trade-off: removing a memorised record causes its confidence to drop relative to held-out non-members. CMR+retrain matches the retrain reference rather than amplifying this leakage (forest \RAtkForestRscmrretrainDiffcalMin--\RAtkForestRscmrretrainDiffcalMax, MLP \RAtkMlpRscmrretrainDiffcalMin--\RAtkMlpRscmrretrainDiffcalMax, linear \RAtkLinearRscmrretrainDiffcalMin--\RAtkLinearRscmrretrainDiffcalMax). Crucially, low difference-attack AUC alone is \emph{not} a pass: under-unlearning methods such as MLP fine-tuning and SCRUB show small before/after shifts precisely because they leave the record in the model, so difference-attack scores must always be read jointly with post-unlearning online LiRA.
+
 \subsection{Cohort deletion and RecallSynth-CMR}
 Table~\ref{tab:cohort} (Appendix~\ref{app:tables}) and Figure~\ref{fig:cohort} report utility on the deleted region and membership inference against same-region non-members.
 

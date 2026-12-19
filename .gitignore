@@ -46,5 +46,6 @@ results/raw_run*/
 results/quick/
 results/compare_*.txt.tmp
 results/raw_prev/
+results/raw_attacks/part_*/
 paper/refcheck/dblp*
 paper/refcheck/s2*.json

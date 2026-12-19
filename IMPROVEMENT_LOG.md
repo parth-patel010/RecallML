@@ -131,3 +131,43 @@ Discrete vs float sampler, CMR+retrain, linear models, 3 datasets x {2% random, 
 - Ledger locking and tamper evidence.
 - The main tables still come from the float sampler; switching them to the discrete run is a presentation decision for Parth.
 - Then priorities 3–6 (stronger attacks, cohort-type experiments, TOFU/MUSE, independent reproduction).
+
+---
+
+## 2026-12-19 — Stronger verification attacks: 64-shadow online LiRA & before/after difference attacks (v0.2.4)
+
+**Why:** Priority 1 from Parth's 15 Dec roadmap. The main grid's 8-shadow offline LiRA is weaker than online LiRA with many shadows (Carlini et al., 2022) and does not test an adversary who queries the model both before and after unlearning (Chen et al., CCS 2021).
+
+**What changed:**
+- Added `OnlineLiRA`, `balanced_inclusion` (exact $K/2$ IN and $K/2$ OUT shadows per target, SD floor $10^{-3}$), `attack_metrics` (AUC, TPR@1% FPR, TPR@0.1% FPR), and `difference_attack` (raw confidence drop and shadow-calibrated online-LiRA LLR drop) in `recallml/mia.py`.
+- Added `experiments/strong_attacks.py` and ran the full 64-shadow (32 IN / 32 OUT) evaluation across all 3 datasets × 3 families × 4 forget sets × 5 seeds (1,360 runs) into `results/raw_attacks/attacks.csv`.
+- Added `attack_outputs` in `experiments/analyze.py` emitting `results/summary/attacks_summary.csv`, `attacks_gates.csv`, `paper/generated/tab_attacks_gates.tex`, `tab_attacks_diff.tex`, and 288 new `\RAtk*` macros.
+- Promoted 64-shadow online LiRA and before/after difference attacks to headline verification attacks in the paper (Abstract, Intro, Framework, Related Work, Setup, new Results §5.2 with Table `tab:attacks-gates`, Limitations, and Appendix D with Table `tab:attacks-diff`).
+- Added 12 unit tests in `tests/test_strong_attacks.py` (suite: 157 → 169 passing), added spot checks for `results/raw_attacks/attacks.csv` in `experiments/check_paper.py`, wired `run_all.sh` (`SKIP_ATTACKS=1`), and re-verified `chen2021unlearning` in `paper/refcheck/verification.csv`.
+
+**Before / after numbers:**
+- **Reproduction vs `results/raw/main.csv`:** 1,335 / 1,360 rows match 8-shadow offline LiRA to $\le 10^{-9}$ (460/460 linear, 300/300 forest, 575/600 MLP; max $|\Delta\mathrm{AUC}| = 0.021$ from the 2 isolated MLP cells).
+- **Original-model peak AUC (2% random):**
+  - Random forest: 0.847 (8-shadow offline) → 0.906 (32-OUT offline) → **0.954** (64-shadow online; TPR@1% FPR up to **56.4%**).
+  - MLP: 0.545 → 0.569 → **0.581** (TPR@1% FPR up to **4.1%**).
+  - Linear: 0.521 → 0.527 → **0.520** (still near chance).
+- **Full retrain under 64-shadow online LiRA:** 0 / 36 cells significantly above 0.5 (AUC 0.489–0.510).
+- **LiRA-gap gate ($|\Delta\mathrm{LiRA}| + \mathrm{CI} \le 0.05$) across 236 cells (8-shadow offline → 32-OUT offline → 64-shadow online):**
+  - Total: 170 → 158 → **165** / 236.
+  - MLP retain fine-tune: 8 → 7 → **4 / 12** (exposed by online LiRA).
+  - MLP CMR fast: 7 → 6 → **5 / 12**.
+  - Forest retrain other-seed (noise floor): 10 → 8 → **12 / 12**; MLP noise floor: 9 → 6 → **11 / 12**.
+  - **CMR + retrain:** forest 9 → 9 → **12 / 12**, MLP 9 → 9 → **9 / 12**, linear 10 → 9 → **10 / 12**.
+- **Before/after difference attack (calibrated LLR drop, Chen et al. 2021):**
+  - **Full retrain:** significantly above 0.5 in **17 / 36** cells (forest 11/12, AUC 0.536–0.824, TPR@1% FPR up to 23.2%; MLP 3/12, up to 0.561; linear 3/12, up to 0.539).
+  - **CMR + retrain:** matches retrain rather than amplifying leakage (forest 11/12, AUC 0.545–0.821, TPR@1% FPR up to 21.5%; MLP 3/12, up to 0.574; linear 1/12, up to 0.534).
+  - **Under-unlearning baselines (e.g. MLP SCRUB 1/12, fine-tune 3/12):** low difference-attack AUC occurs because the model barely moves on $F$, so difference attacks must be read jointly with post-unlearning online LiRA.
+- `numbers.tex`: 4,938 → 5,226 macros (+288). Paper: 24 → 27 pages.
+
+**Checks:** `pytest` (169/169 passing), `experiments/check_paper.py` (passing), `tectonic` PDF build clean.
+
+**What remains (next priorities):**
+- Priority 2: Cohort-type experiment (label-skewed, feature-skewed, geographically clustered, random cohorts, ≥10 seeds, CMR vs untilted copula vs retrain).
+- Priority 3: LLM benchmarks on TOFU and MUSE (RTX-4050-compatible scope, checkpointed Colab T4 chunks for GPU parts).
+- Priority 4: Independent-reproduction readiness (`REPRODUCE` guide + issue template).
+- Priority 5: Production hardening of the ledger (locking, single-writer, tamper-evident log).
