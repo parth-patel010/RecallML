@@ -171,3 +171,45 @@ Discrete vs float sampler, CMR+retrain, linear models, 3 datasets x {2% random, 
 - Priority 3: LLM benchmarks on TOFU and MUSE (RTX-4050-compatible scope, checkpointed Colab T4 chunks for GPU parts).
 - Priority 4: Independent-reproduction readiness (`REPRODUCE` guide + issue template).
 - Priority 5: Production hardening of the ledger (locking, single-writer, tamper-evident log).
+
+---
+
+## 2026-12-22 — Controlled 20-seed cohort-type study and tilt-strength ablation (v0.2.5)
+
+**Why:** Priority 2 (cohort-type experiments), run on 21–22 Dec with Parth's added requirements: a controlled design (full retrain, retain-only copula and RecallSynth-CMR on identical cohorts, seeds and retain-only encoder), four deletion patterns with geography only where real coordinates exist, 20 seeds, paired 95% CIs and effect sizes, per-dataset/per-model reporting, and a tilt-strength ablation. Goal: establish whether CMR's central cohort-utility contribution holds up.
+
+**Locked protocol (fixed in `experiments/run_cohort_study.py` / `recallml/splits.py` before the first seed; locked in the repository, not externally registered):**
+- Datasets × models: Adult, Credit-Card Fraud, California Housing × linear, random forest, MLP (hyperparameters as `configs/main.json`).
+- Matched cohort size: 5% of the training pool (|F| = 750 Adult, 938 Credit-Card, 774 Housing) in every pattern and method.
+- Patterns: random (all 3 datasets, control); label-skewed (all 3: Adult 80% y=1, Credit-Card up to 50% of pool frauds padded to |F|, Housing 80% top target quartile); feature-skewed (all 3: top 5% of `age`, `Amount`, `median_income`); geographically clustered (California Housing only, nearest 5% to a seed-hashed lat/lon anchor; no geographic features manufactured for Adult or Credit-Card). 10 dataset–pattern pairs × 3 families = 30 cells.
+- Methods: `retrain`; retain-only Gaussian `copula` + retrain; `cmr` (ε=1.0, δ=1e-5) + retrain. Ablation: `cmr_tilt0` (DP stratum counts only, α=0), `cmr_tilt0.25`, `cmr_tilt0.5`, `cmr_tilt2.0`, and `cmr_nodp` (exact no-DP oracle aggregates, α=1).
+- Hardened discrete-Gaussian sampler (public benchmark seeds, as in the rest of the benchmark).
+- 20 seeds (0–19); 4,800 model fits (`results/raw_cohort/cohort.csv`).
+- Primary metric: overall test utility (accuracy × 100 binary, R² × 100 regression); subgroup utility on the affected test slice is secondary.
+- Primary comparison: CMR − retain-only copula. Secondary: CMR − retrain and copula − retrain.
+- Statistics: paired 95% t-intervals, 10,000-resample paired bootstrap CIs, paired Cohen's d_z, two-sided paired t-test and Wilcoxon signed-rank, Holm–Bonferroni across the 30 cells (plus a structured-pattern-only Holm over 21 cells), and 80%-power minimum detectable effect.
+
+**What changed:** new `recallml/cohort_stats.py`, cohort selectors in `recallml/splits.py`, ablation knobs `tilt_strength` and `use_forget_counts` in `recallml/synth.py` (defaults reproduce Algorithm 1 exactly), `experiments/run_cohort_study.py`, `experiments/cohort_analysis.py` (hooked into `analyze.py`), `run_all.sh` step for the cohort study (`SKIP_COHORT=1`), `tests/test_cohort_study.py` (suite 169 → 177), spot checks in `check_paper.py`, paper Appendix E with two figures and two tables, and text in Abstract, Results and Limitations.
+
+**Primary result — CMR vs retain-only copula (Holm p < 0.05 over 30 cells):** CMR significantly better in **3/30** cells, all linear; significantly worse in **3/30**; 0 significant wins on forests or MLPs; 0/3 geographically clustered Housing cells significant. Mean Δ across 30 cells **−0.10 pp**; median MDE₈₀ 0.10 pp.
+- Wins: Credit-Card feature-skewed linear +0.144 ± 0.056 pp (d_z +1.20, Holm 0.001); Housing label-skewed linear +0.100 ± 0.033 pp (d_z +1.44, Holm <0.001); Credit-Card label-skewed linear +0.025 ± 0.012 pp (d_z +1.01, Holm 0.006).
+- Losses: Housing feature-skewed linear −0.755 ± 0.065 pp (d_z −5.47, Holm <0.001); Adult random MLP −0.284 ± 0.136 pp (d_z −0.98, Holm 0.008); Housing random linear −0.068 ± 0.029 pp (d_z −1.08, Holm 0.003).
+- By dataset (mean Δ; wins/losses): Adult −0.02 pp (0/1 of 9); Credit-Card +0.02 pp (2/0 of 9); Housing −0.25 pp (1/2 of 12). By family: linear −0.04 (3/2 of 10), forest +0.03 (0/0 of 10), MLP −0.29 (0/1 of 10).
+- Housing feature-skewed MLP −2.198 ± 1.691 pp (d_z −0.61) is large but not Holm-significant (0.326).
+
+**Secondary — vs full retrain (Holm over 30 cells):** CMR wins 2, loses 6 (wins: Credit-Card feature-skewed linear +0.104 pp, Credit-Card label-skewed linear +0.031 pp; losses all on Housing: feature-skewed forest −0.356, feature-skewed linear −0.938, geo forest −0.244, label-skewed forest −0.334, random forest −0.329, random linear −0.165). Retain-only copula wins 0, loses 8, all on Housing linear/forest (−0.08 to −0.39 pp). So on California Housing, synthetic replacement itself (with or without CMR) costs utility relative to retraining on the retain set alone.
+
+**Tilt-strength ablation (Δ vs copula, pp):**
+- Label-skewed linear gains are already present at α=0 (DP stratum-count allocation only): Housing +0.114 at α=0 vs +0.100 at α=1; Adult +0.082 vs +0.088; Credit-Card +0.023 vs +0.025. Subgroup utility on the depleted stratum rises in all 9 label-skewed cells.
+- Feature-skewed Housing degrades monotonically with α: linear −0.210 (α=0) → −0.518 → −0.657 → −0.755 (α=1) → −0.730 (α=2); MLP +0.013 → −1.095 → −2.048 → −2.198 → −2.211. The no-DP oracle is almost identical (−0.728 linear, −2.107 MLP), so this is the exponential tilt itself, not DP noise: tilting a retain-only generator toward a deleted feature tail is out of support and collapses effective sample size (subgroup R² × 100: linear −25.5, MLP −79.8).
+- Random cohorts: small DP-tilt tax that vanishes without DP noise (Adult MLP −0.284 at α=1 vs −0.049 no-DP and +0.007 at α=0; Housing linear −0.068 vs −0.001 no-DP and +0.002 at α=0).
+- Caveat: Credit-Card feature-skewed linear is +0.144 under DP CMR but −0.088 with the no-DP oracle, so that win cannot be attributed cleanly to accurate contribution matching.
+
+**Honest diagnosis:** The 20-seed study does not establish a broad CMR cohort-utility advantage. CMR helps in a narrow setting (linear models on label- or feature-skewed classification cohorts, ≤0.15 pp), and the label-skewed part of that comes mostly from DP stratum-count allocation rather than the exponential feature tilt. On feature-skewed regression the tilt actively hurts, and the tilt introduces a small DP-noise cost on unshifted random cohorts. The primary metric and cohort definitions were not changed after seeing results.
+
+**Checks:** `pytest` 177/177 passing; `experiments/check_paper.py` passing (230 macros used, 0 missing; 16 re-derived from raw CSVs OK); PDF rebuilt with tectonic, 27 → 29 pages. Fixed during verification: four ablation macros in `results.tex` were spelled `Cmrtiltzero` but generated as `CmrtiltZero`; "pre-registered" wording changed to "protocol-locked" because the protocol was locked in code but never registered externally. Three regenerated older figure PDFs differed only in creation timestamps and were restored.
+
+**What remains (next priorities, per Parth's 21 Dec order):**
+- Independent reproduction readiness (REPRODUCE guide + issue template).
+- TOFU and MUSE LLM benchmarks (Colab T4, chunked/checkpointed); LLM claims kept separate until evaluated.
+- Privacy ledger hardening (locking, single writer, concurrency tests, tamper-evident log).

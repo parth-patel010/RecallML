@@ -114,5 +114,32 @@ if os.path.exists(atk_csv):
         print("MISMATCH \\RAtkForestOriginalOnSixFourMax", mac["\\RAtkForestOriginalOnSixFourMax"], fo.max())
         ok = False
     checks += 1
+# 3d. spot re-derivation from controlled cohort-study CSV when present
+coh_csv = os.path.join(ROOT, "results/raw_cohort/cohort.csv")
+if os.path.exists(coh_csv):
+    cdf = pd.read_csv(coh_csv)
+    if mac.get("\\RCohNruns") != f"{len(cdf):,}".replace(",", "{,}"):
+        print("MISMATCH \\RCohNruns", mac.get("\\RCohNruns"), len(cdf))
+        ok = False
+    checks += 1
+    if mac.get("\\RCohNseeds") != str(int(cdf.seed.nunique())):
+        print("MISMATCH \\RCohNseeds", mac.get("\\RCohNseeds"), cdf.seed.nunique())
+        ok = False
+    checks += 1
+    cdf["u"] = np.where(cdf.task == "binary", 100.0 * cdf.test_acc, 100.0 * cdf.test_r2)
+    hfl_cmr = cdf[(cdf.dataset == "housing") & (cdf.pattern == "feature_skewed") & (cdf.family == "linear") & (cdf.method == "cmr")].set_index("seed").u
+    hfl_cop = cdf[(cdf.dataset == "housing") & (cdf.pattern == "feature_skewed") & (cdf.family == "linear") & (cdf.method == "copula")].set_index("seed").u
+    v_hfl = float((hfl_cmr - hfl_cop).mean())
+    if abs(v_hfl - float(mac["\\RCohCcHousingFeatureskewedLinearD"])) > 6e-3:
+        print("MISMATCH \\RCohCcHousingFeatureskewedLinearD", mac["\\RCohCcHousingFeatureskewedLinearD"], v_hfl)
+        ok = False
+    checks += 1
+    cfl_cmr = cdf[(cdf.dataset == "creditcard") & (cdf.pattern == "feature_skewed") & (cdf.family == "linear") & (cdf.method == "cmr")].set_index("seed").u
+    cfl_cop = cdf[(cdf.dataset == "creditcard") & (cdf.pattern == "feature_skewed") & (cdf.family == "linear") & (cdf.method == "copula")].set_index("seed").u
+    v_cfl = float((cfl_cmr - cfl_cop).mean())
+    if abs(v_cfl - float(mac["\\RCohCcCreditcardFeatureskewedLinearD"])) > 6e-3:
+        print("MISMATCH \\RCohCcCreditcardFeatureskewedLinearD", mac["\\RCohCcCreditcardFeatureskewedLinearD"], v_cfl)
+        ok = False
+    checks += 1
 print(f"[3] re-derived {checks} macros from raw CSV: {'OK' if ok else 'see above'}")
 sys.exit(0 if ok else 1)

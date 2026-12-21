@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.5] – 2026-12-22
+### Controlled 20-seed cohort-type study and tilt-strength ablation
+- **Cohort selectors** (`recallml/splits.py`): `random`, `label_skewed`, `feature_skewed`, `geo_clustered` with matched |F| = 5% of the pool; geographic cohorts only on California Housing (raises if lat/lon are absent).
+- **Ablation knobs** (`recallml/synth.py`): `tilt_strength` (α) and `use_forget_counts`; defaults reproduce Algorithm 1 exactly.
+- **Study runner and analysis**: `experiments/run_cohort_study.py` (20 seeds, discrete sampler, 4,800 fits in `results/raw_cohort/`), `experiments/cohort_analysis.py` and `recallml/cohort_stats.py` (paired t and bootstrap CIs, d_z, Wilcoxon, Holm, MDE₈₀) → `results/summary/cohort_study.csv`, `cohort_ablation.csv`, `figures/cohort_study.{pdf,png}`, `figures/tilt_ablation.{pdf,png}`, `paper/generated/tab_cohort_{study,ablation}.tex`, 543 new `\RCoh*` macros. `run_all.sh` gains the cohort step (`SKIP_COHORT=1`).
+- **Findings**: CMR beats retain-only copula in 3/30 cells (all linear: Credit-Card feature-skewed +0.144 pp, Housing label-skewed +0.100 pp, Credit-Card label-skewed +0.025 pp) and loses in 3/30 (Housing feature-skewed linear −0.755 pp, Adult random MLP −0.284 pp, Housing random linear −0.068 pp); 0 wins on forests/MLPs; mean Δ −0.10 pp. Versus retrain, CMR wins 2 / loses 6; copula wins 0 / loses 8 (all Housing). The tilt ablation shows label-skewed linear gains are mostly from DP stratum-count allocation (α=0), while exponential tilting causes out-of-support degradation on feature-skewed Housing (−0.76 pp linear, −2.20 pp MLP, persisting without DP noise). No broad CMR cohort-utility advantage is established.
+- **Paper, tests**: new Appendix E; Abstract, Results, Limitations updated. 8 new tests (`tests/test_cohort_study.py`, total 177 passing). Paper 29 pages.
+
 ## [0.2.4] – 2026-12-19
 ### Stronger verification attacks: 64-shadow online LiRA and before/after difference attacks (started 17 Dec, completed 19 Dec)
 - **Online LiRA (64 shadows, balanced 32 IN / 32 OUT)** (`recallml/mia.py`, `experiments/strong_attacks.py`): adds `OnlineLiRA` and `balanced_inclusion` (per-example Gaussian fits to IN and OUT logit-scaled confidences with SD floor `1e-3`, plus 32-OUT offline score and TPR at 1% and 0.1% FPR).

@@ -75,6 +75,39 @@ Table~\ref{tab:attacks-diff} reports the calibrated difference-attack AUC for 2\
 \resizebox{\linewidth}{!}{\input{generated/tab_attacks_diff.tex}}
 \end{table}
 
+\section{Controlled \RCohNseeds-seed cohort-type study and tilt-strength ablation}
+\label{app:cohort-study}
+
+\paragraph{Protocol locked before running.}
+All experimental choices were locked in \texttt{experiments/run\_cohort\_study.py} and \texttt{recallml/splits.py} prior to running any seed:
+(i) \emph{datasets and patterns}: 5\% of the training pool ($|\F|{=}750$ Adult, $938$ Credit-Card, $774$ Housing) across four deletion patterns with strictly matched $|\F|$---random control (all three datasets), label-skewed (Adult: 80\% $y{=}1$; Credit-Card: 50\% of pool frauds plus non-frauds to match $|\F|$ so the retain set stays trainable; Housing: 80\% top target quartile $y{\ge}Q_{75}$), feature-skewed (top 5\% of \texttt{age}, \texttt{Amount} and \texttt{median\_income}) and geographically clustered (California Housing \texttt{latitude}/\texttt{longitude} only; no geographic attributes are manufactured for Adult or Credit-Card);
+(ii) \emph{controlled comparison}: \texttt{retrain}, retain-only Gaussian \texttt{copula} and \texttt{cmr} ($\varepsilon{=}1.0$, $\delta{=}10^{-5}$, hardened discrete-Gaussian sampler with public benchmark seeds) evaluated on identical cohorts, identical retain-only encoder and \RCohNseeds{} seeds (\RCohNruns{} total fits across the main comparison and tilt ablation);
+(iii) \emph{inference}: primary metric is overall test utility (accuracy $\times 100$ for binary, $R^2 \times 100$ for regression), with paired 95\% $t$-intervals, 10{,}000-resample paired bootstrap CIs, paired Cohen's $d_z$, two-sided paired $t$-test and Wilcoxon signed-rank $p$-values, Holm--Bonferroni correction across all \RCohNcells{} cells, and 80\%-power minimum detectable effect ($\text{MDE}_{80}$).
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{../figures/cohort_study.pdf}
+\caption{Primary comparison ($\Delta$ utility: CMR minus retain-only copula, paired 95\% CIs over \RCohNseeds{} seeds, discrete sampler). Filled markers denote Holm--Bonferroni $p<0.05$ across all \RCohNcells{} cells. Geographic clustering is evaluated only on California Housing.}
+\label{fig:cohort-study}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{../figures/tilt_ablation.pdf}
+\caption{Tilt-strength ablation ($\alpha \in \{0, 0.25, 0.5, 1.0, 2.0\}$ with DP noise, plus exact no-DP oracle diamond) relative to retain-only copula. Panel~A: label-skewed gains are already present at $\alpha{=}0$ (DP stratum counts only). Panel~B: out-of-support feature-skewed Housing degrades monotonically with $\alpha$ and identically at the no-DP oracle. Panel~C: random-cohort losses under DP tilting vanish at the no-DP oracle.}
+\label{fig:tilt-ablation}
+\end{figure}
+
+\begin{table}[h]\centering\scriptsize
+\caption{Controlled 5\% cohort study (\RCohNseeds{} seeds, hardened discrete sampler). Primary comparison is CMR minus retain-only copula ($^*$ denotes Holm-adjusted $p<0.05$ across \RCohNcells{} cells); secondary columns compare both against full retraining on the same retain-only encoder.}
+\label{tab:cohort-study}
+\resizebox{\linewidth}{!}{\input{generated/tab_cohort_study.tex}}
+\end{table}
+
+\begin{table}[h]\centering\scriptsize
+\caption{Tilt-strength ablation: mean paired utility difference vs.\ retain-only copula (pp, \RCohNseeds{} seeds) as the exponential tilt multiplier $\alpha$ varies from $0$ (DP stratum counts only, uniform within-stratum copula) through default CMR ($\alpha{=}1.0$) to $\alpha{=}2.0$, alongside the exact no-DP oracle ($\alpha{=}1.0$, $\varepsilon{=}\infty$).}
+\label{tab:cohort-ablation}
+\resizebox{\linewidth}{!}{\input{generated/tab_cohort_ablation.tex}}
+\end{table}
+
 \section{Example verification report}
 \label{app:report}
 The verification engine emits a machine-readable report for each deletion job. Below is the report generated automatically from our results for one cell (Credit-Card Fraud, random forest, cohort deletion, seed 0, CMR+retrain). Its fields separate the assurance level, the behavioural evidence (with reference and noise floor), utility, privacy checks of the replacement data, and compute cost.

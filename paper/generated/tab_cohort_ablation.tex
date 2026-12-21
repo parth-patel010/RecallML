@@ -1,0 +1,19 @@
+\begin{tabular}{lllrrrrrr}
+\toprule
+Dataset & Pattern & Family & $\alpha{=}0$ & $\alpha{=}0.25$ & $\alpha{=}0.5$ & $\alpha{=}1.0$ & $\alpha{=}2.0$ & Oracle \\
+ & & & (counts) & (DP) & (DP) & (CMR) & (DP) & (no DP) \\
+\midrule
+Adult & Label & Linear (LR/Ridge) & $+0.08$ & $+0.10$ & $+0.11$ & $+0.09$ & $+0.06$ & $+0.14$ \\
+Adult & Label & MLP & $-0.19$ & $-0.12$ & $-0.18$ & $-0.21$ & $-0.12$ & $-0.14$ \\
+Adult & Feature & Linear (LR/Ridge) & $+0.04$ & $+0.08$ & $+0.09$ & $+0.08$ & $+0.12$ & $+0.11$ \\
+Adult & Random & MLP & $+0.01$ & $-0.11$ & $-0.01$ & $-0.28$ & $-0.18$ & $-0.05$ \\
+Credit-Card Fraud & Label & Linear (LR/Ridge) & $+0.02$ & $+0.03$ & $+0.03$ & $+0.02$ & $+0.03$ & $+0.03$ \\
+Credit-Card Fraud & Feature & Linear (LR/Ridge) & $+0.03$ & $+0.11$ & $+0.14$ & $+0.14$ & $+0.10$ & $-0.09$ \\
+California Housing & Label & Linear (LR/Ridge) & $+0.11$ & $+0.11$ & $+0.11$ & $+0.10$ & $+0.04$ & $+0.11$ \\
+California Housing & Feature & Linear (LR/Ridge) & $-0.21$ & $-0.52$ & $-0.66$ & $-0.76$ & $-0.73$ & $-0.73$ \\
+California Housing & Feature & MLP & $+0.01$ & $-1.09$ & $-2.05$ & $-2.20$ & $-2.21$ & $-2.11$ \\
+California Housing & Geo & Random forest & $+0.06$ & $-0.05$ & $+0.02$ & $+0.15$ & $+0.14$ & $+0.05$ \\
+California Housing & Geo & Linear (LR/Ridge) & $+0.02$ & $+0.03$ & $+0.03$ & $+0.04$ & $+0.05$ & $+0.07$ \\
+California Housing & Random & Linear (LR/Ridge) & $+0.00$ & $-0.00$ & $-0.00$ & $-0.07$ & $-0.12$ & $-0.00$ \\
+\bottomrule
+\end{tabular}

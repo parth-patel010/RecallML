@@ -390,6 +390,8 @@ def macros(S, G, df, meta, P):
     hardened_threshold_outputs(put)
     discrete_benchmark_outputs(put, GEN_DIR, RAW_FLOAT, G)
     attack_outputs(put, GEN_DIR, RAW_FLOAT)
+    from experiments.cohort_analysis import cohort_study_outputs
+    cohort_study_outputs(put, GEN_DIR, SUMMARY_DIR, macro_name, write)
     put(macro_name("retrain", "secmax"), fmt(rt.max(), None, 1))
     put(macro_name("retrain", "secmedian"), fmt(rt.median(), None, 1))
     lines = [f"\\newcommand{{{k}}}{{{v}}}" for k, v in sorted(mac.items())]
@@ -831,6 +833,8 @@ def figures(S, df, figdir):
     fig.savefig(os.path.join(figdir, "cohort.pdf"))
     fig.savefig(os.path.join(figdir, "cohort.png"))
     plt.close(fig)
+    from experiments.cohort_analysis import cohort_study_figures
+    cohort_study_figures(SUMMARY_DIR, figdir)
 
 
 ASSURANCE = {

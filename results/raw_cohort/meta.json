@@ -1,0 +1,102 @@
+{
+  "protocol_version": "v0.2.5",
+  "cohort_frac": 0.05,
+  "sampler": "discrete",
+  "datasets": [
+    "adult",
+    "creditcard",
+    "housing"
+  ],
+  "patterns_by_dataset": {
+    "adult": [
+      "feature_skewed",
+      "label_skewed",
+      "random"
+    ],
+    "creditcard": [
+      "feature_skewed",
+      "label_skewed",
+      "random"
+    ],
+    "housing": [
+      "feature_skewed",
+      "geo_clustered",
+      "label_skewed",
+      "random"
+    ]
+  },
+  "feature_skew_col": {
+    "adult": "age"
+  },
+  "families": [
+    "linear",
+    "forest",
+    "mlp"
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "variants": [
+    "copula",
+    "cmr",
+    "cmr_tilt0",
+    "cmr_tilt0.25",
+    "cmr_tilt0.5",
+    "cmr_tilt2.0",
+    "cmr_nodp"
+  ],
+  "dp": {
+    "eps_per_release": 1.0,
+    "delta": 1e-05,
+    "clip_quantile": 0.95,
+    "ablation_eps": [
+      0.25,
+      4.0
+    ]
+  },
+  "synth_pool_factor": 20,
+  "tilt_gamma": 0.1,
+  "primary_metric": {
+    "binary": "test_acc * 100",
+    "regression": "test_r2 * 100"
+  },
+  "python": "3.13.5",
+  "numpy": "2.5.5",
+  "torch": "2.14.1+cpu",
+  "sklearn": "1.9.1",
+  "scipy": "1.18.1",
+  "pandas": "3.0.6",
+  "cpu_count": 8,
+  "started": "2026-12-21 23:55:30 +0530",
+  "finished": "2026-12-22 00:30:20 +0530",
+  "n_rows": 4800,
+  "merged_from": [
+    "part_adult_0",
+    "part_adult_1",
+    "part_creditcard_0",
+    "part_creditcard_1",
+    "part_creditcard_2",
+    "part_housing_0",
+    "part_housing_1",
+    "part_housing_2"
+  ]
+}

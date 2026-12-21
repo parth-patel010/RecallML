@@ -32,6 +32,22 @@ if [ "${SKIP_ATTACKS:-0}" != "1" ]; then
   wait
   python3 experiments/strong_attacks.py --merge results/raw_attacks
 fi
+# controlled 20-seed cohort-type & tilt-strength ablation (paper Appendix E), ~35 min on 8 cores;
+# SKIP_COHORT=1 keeps the existing results/raw_cohort
+if [ "${SKIP_COHORT:-0}" != "1" ]; then
+  rm -rf results/raw_cohort && mkdir -p results/raw_cohort
+  OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 experiments/run_cohort_study.py --datasets adult --seeds 0..9 --threads 1 --out results/raw_cohort/part_adult_0 &
+  OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 experiments/run_cohort_study.py --datasets adult --seeds 10..19 --threads 1 --out results/raw_cohort/part_adult_1 &
+  OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 experiments/run_cohort_study.py --datasets housing --seeds 0..6 --threads 1 --out results/raw_cohort/part_housing_0 &
+  OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 experiments/run_cohort_study.py --datasets housing --seeds 7..13 --threads 1 --out results/raw_cohort/part_housing_1 &
+  OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 experiments/run_cohort_study.py --datasets housing --seeds 14..19 --threads 1 --out results/raw_cohort/part_housing_2 &
+  OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 experiments/run_cohort_study.py --datasets creditcard --seeds 0..6 --threads 1 --out results/raw_cohort/part_creditcard_0 &
+  OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 experiments/run_cohort_study.py --datasets creditcard --seeds 7..13 --threads 1 --out results/raw_cohort/part_creditcard_1 &
+  OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 experiments/run_cohort_study.py --datasets creditcard --seeds 14..19 --threads 1 --out results/raw_cohort/part_creditcard_2 &
+  wait
+  python3 experiments/run_cohort_study.py --merge results/raw_cohort
+  rm -rf results/raw_cohort/part_*
+fi
 echo "== [4/6] analysis";    rm -rf results/summary paper/generated figures && python3 experiments/privacy_accounting.py && python3 experiments/analyze.py && python3 experiments/update_readme.py
 echo "== [5/6] paper";       ( cd paper && { command -v tectonic >/dev/null && T=tectonic || T=../tools/tectonic; } && "$T" -X compile recallml.tex --keep-logs >/dev/null && echo "built paper/recallml.pdf" )
 echo "== [6/6] checks";      python3 experiments/check_paper.py

@@ -341,10 +341,16 @@ def allocate(counts, total):
     return out
 
 
-def tilt_weights(Phi_pool, target, gamma=0.1):
+def tilt_weights(Phi_pool, target, gamma=0.1, tilt_strength=1.0):
     """Maximum-entropy (KL I-projection) reweighting of a candidate pool so that the
-    weighted mean of Phi matches `target`: w ∝ exp(λᵀφ), λ = argmin logΣexp(Φλ) − λᵀt + γ/2|λ|²."""
+    weighted mean of Phi matches `target`: w ∝ exp(α λᵀφ), λ = argmin logΣexp(Φλ) − λᵀt + γ/2|λ|².
+    tilt_strength (α >= 0, default 1.0) scales the exponential tilt; α = 0 yields exact uniform
+    weights 1/n (untilted copula sampling within the stratum)."""
+    if tilt_strength < 0:
+        raise ValueError("tilt_strength must be >= 0")
     n, d = Phi_pool.shape
+    if tilt_strength == 0.0:
+        return np.full(n, 1.0 / n, dtype=float)
 
     def f(lam):
         a = Phi_pool @ lam
@@ -355,7 +361,7 @@ def tilt_weights(Phi_pool, target, gamma=0.1):
         return val, grad
 
     res = minimize(f, np.zeros(d), jac=True, method="L-BFGS-B", options={"maxiter": 500})
-    a = Phi_pool @ res.x
+    a = float(tilt_strength) * (Phi_pool @ res.x)
     w = np.exp(a - logsumexp(a))
     return w
 
@@ -426,12 +432,24 @@ class CMRArtifacts:
 
 
 def cmr_replacement(art: CMRArtifacts, frame_F, y_F, n_f, eps, delta, pool_factor, gamma, rng,
-                    sampler="ideal", dg_rng=None):
+                    sampler="ideal", dg_rng=None, tilt_strength=1.0, use_forget_counts=True):
     """RecallSynth-CMR (Algorithm 1). The forget set (frame_F, y_F) is read ONLY by
     `forget_aggregates`; everything else is a function of the retain-only artefacts,
     the public size n_f, the noisy releases and independent randomness.
-    Returns the replacement records in RAW feature space: (frame_S, y_S)."""
+    Returns the replacement records in RAW feature space: (frame_S, y_S).
+
+    Ablation controls (defaults match Algorithm 1 identically):
+      tilt_strength: exponential tilt multiplier α >= 0 (0.0 = uniform within-stratum weights).
+      use_forget_counts: if True (default), allocate strata from DP forget counts; if False,
+        allocate strata from the retain-only copula prior (with tilt_strength=0.0, this recovers
+        exact untilted retain-only copula replacement without touching F)."""
+    if tilt_strength < 0:
+        raise ValueError("tilt_strength must be >= 0")
     cop, B = art.copula, art.B
+    if not use_forget_counts and tilt_strength == 0.0:
+        # Pure retain-only copula (F is not read at all)
+        f_s, y_s = cop.sample(n_f, rng)
+        return f_s.reset_index(drop=True), np.asarray(y_s, float)
     if len(frame_F) != len(y_F) or len(y_F) != n_f:
         raise ValueError("cmr_replacement: |frame_F|, |y_F| and the public n_f must agree")
     with np.errstate(all="ignore"):                   # no data-dependent floating-point warnings
@@ -444,7 +462,7 @@ def cmr_replacement(art: CMRArtifacts, frame_F, y_F, n_f, eps, delta, pool_facto
         PhiF = art.phi(frame_F, y_F)
         counts, sums = forget_aggregates(PhiF, stF, cop.n_strata, B, eps, delta, rng, sampler=sampler, dg_rng=dg_rng)
     del PhiF, stF, yF                                 # F is not used below this line
-    alloc = allocate(counts, n_f)
+    alloc = allocate(counts if use_forget_counts else cop.prior, n_f)
     kappa = 0.0 if eps is None else gaussian_sigma(2 * B, eps, delta) / B
     frames, ys = [], []
     for s in range(cop.n_strata):
@@ -454,9 +472,12 @@ def cmr_replacement(art: CMRArtifacts, frame_F, y_F, n_f, eps, delta, pool_facto
         m = max(500, pool_factor * k)
         f_p, y_p = cop.sample(m, rng, stratum=s)
         y_p = np.asarray(y_p, float)
-        Phip = clip_rows(art.phi(f_p, y_p), B)
-        target = (sums[s] + kappa * Phip.mean(0)) / (max(counts[s], 0.0) + kappa + 1e-12)
-        w = tilt_weights(Phip, target, gamma)
+        if tilt_strength == 0.0:
+            w = np.full(m, 1.0 / m, dtype=float)
+        else:
+            Phip = clip_rows(art.phi(f_p, y_p), B)
+            target = (sums[s] + kappa * Phip.mean(0)) / (max(counts[s], 0.0) + kappa + 1e-12)
+            w = tilt_weights(Phip, target, gamma, tilt_strength=tilt_strength)
         pick = rng.choice(m, size=k, replace=False, p=w)
         frames.append(f_p.iloc[pick].reset_index(drop=True))
         ys.append(y_p[pick])

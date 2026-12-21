@@ -1,0 +1,40 @@
+\begin{tabular}{lllrrrrrr}
+\toprule
+Dataset & Pattern & Family & \multicolumn{3}{c}{Primary: CMR $-$ Copula} & CMR $-$ Retr. & Cop. $-$ Retr. & MDE$_{80}$ \\
+\cmidrule(lr){4-6}
+ & & & $\Delta$util (pp) & $d_z$ & $p_{\text{Holm}}$ & $\Delta$util (pp) & $\Delta$util (pp) & (pp) \\
+\midrule
+Adult & Random & Linear (LR/Ridge) & $-0.06 \pm 0.06$ & $-0.52$ & 0.593 & $-0.04 \pm 0.06$ & $+0.03 \pm 0.05$ & 0.08 \\
+Adult & Random & Random forest & $+0.04 \pm 0.10$ & $+0.21$ & 1.000 & $+0.07 \pm 0.08$ & $+0.03 \pm 0.08$ & 0.14 \\
+Adult & Random & MLP & $-0.28 \pm 0.14$$^*$ & $-0.98$ & 0.008 & $-0.21 \pm 0.20$ & $+0.08 \pm 0.19$ & 0.19 \\
+Adult & Label & Linear (LR/Ridge) & $+0.09 \pm 0.08$ & $+0.54$ & 0.531 & $+0.15 \pm 0.09$ & $+0.06 \pm 0.04$ & 0.11 \\
+Adult & Label & Random forest & $-0.01 \pm 0.13$ & $-0.03$ & 1.000 & $+0.01 \pm 0.10$ & $+0.01 \pm 0.11$ & 0.18 \\
+Adult & Label & MLP & $-0.21 \pm 0.18$ & $-0.57$ & 0.446 & $-0.09 \pm 0.23$ & $+0.13 \pm 0.20$ & 0.25 \\
+Adult & Feature & Linear (LR/Ridge) & $+0.08 \pm 0.07$ & $+0.58$ & 0.402 & $+0.05 \pm 0.07$ & $-0.04 \pm 0.05$ & 0.10 \\
+Adult & Feature & Random forest & $+0.04 \pm 0.12$ & $+0.14$ & 1.000 & $+0.01 \pm 0.12$ & $-0.03 \pm 0.13$ & 0.18 \\
+Adult & Feature & MLP & $+0.13 \pm 0.12$ & $+0.51$ & 0.593 & $-0.05 \pm 0.33$ & $-0.18 \pm 0.29$ & 0.17 \\
+\midrule
+Credit-Card Fraud & Random & Linear (LR/Ridge) & $-0.01 \pm 0.01$ & $-0.43$ & 0.827 & $-0.01 \pm 0.01$ & $+0.00 \pm 0.01$ & 0.01 \\
+Credit-Card Fraud & Random & Random forest & $+0.00 \pm 0.01$ & $+0.07$ & 1.000 & $-0.00 \pm 0.01$ & $-0.00 \pm 0.01$ & 0.01 \\
+Credit-Card Fraud & Random & MLP & $-0.00 \pm 0.02$ & $-0.08$ & 1.000 & $-0.00 \pm 0.03$ & $-0.00 \pm 0.02$ & 0.03 \\
+Credit-Card Fraud & Label & Linear (LR/Ridge) & $+0.02 \pm 0.01$$^*$ & $+1.01$ & 0.006 & $+0.03 \pm 0.01$ & $+0.01 \pm 0.01$ & 0.02 \\
+Credit-Card Fraud & Label & Random forest & $+0.01 \pm 0.01$ & $+0.55$ & 0.512 & $+0.01 \pm 0.01$ & $+0.00 \pm 0.01$ & 0.01 \\
+Credit-Card Fraud & Label & MLP & $+0.01 \pm 0.01$ & $+0.48$ & 0.638 & $+0.02 \pm 0.02$ & $+0.01 \pm 0.02$ & 0.02 \\
+Credit-Card Fraud & Feature & Linear (LR/Ridge) & $+0.14 \pm 0.06$$^*$ & $+1.20$ & 0.001 & $+0.10 \pm 0.06$ & $-0.04 \pm 0.02$ & 0.08 \\
+Credit-Card Fraud & Feature & Random forest & $+0.00 \pm 0.01$ & $+0.19$ & 1.000 & $+0.00 \pm 0.01$ & $-0.00 \pm 0.01$ & 0.01 \\
+Credit-Card Fraud & Feature & MLP & $-0.01 \pm 0.02$ & $-0.17$ & 1.000 & $-0.00 \pm 0.02$ & $+0.01 \pm 0.02$ & 0.03 \\
+\midrule
+California Housing & Random & Linear (LR/Ridge) & $-0.07 \pm 0.03$$^*$ & $-1.08$ & 0.003 & $-0.16 \pm 0.03$ & $-0.10 \pm 0.02$ & 0.04 \\
+California Housing & Random & Random forest & $-0.04 \pm 0.09$ & $-0.21$ & 1.000 & $-0.33 \pm 0.10$ & $-0.29 \pm 0.07$ & 0.12 \\
+California Housing & Random & MLP & $-0.01 \pm 0.12$ & $-0.03$ & 1.000 & $+0.08 \pm 0.23$ & $+0.08 \pm 0.26$ & 0.16 \\
+California Housing & Label & Linear (LR/Ridge) & $+0.10 \pm 0.03$$^*$ & $+1.44$ & $<0.001$ & $-0.04 \pm 0.03$ & $-0.14 \pm 0.02$ & 0.05 \\
+California Housing & Label & Random forest & $+0.05 \pm 0.09$ & $+0.23$ & 1.000 & $-0.33 \pm 0.09$ & $-0.38 \pm 0.08$ & 0.13 \\
+California Housing & Label & MLP & $-0.17 \pm 0.16$ & $-0.49$ & 0.638 & $-0.05 \pm 0.26$ & $+0.12 \pm 0.26$ & 0.23 \\
+California Housing & Feature & Linear (LR/Ridge) & $-0.76 \pm 0.06$$^*$ & $-5.47$ & $<0.001$ & $-0.94 \pm 0.07$ & $-0.18 \pm 0.04$ & 0.09 \\
+California Housing & Feature & Random forest & $+0.02 \pm 0.16$ & $+0.07$ & 1.000 & $-0.36 \pm 0.14$ & $-0.38 \pm 0.12$ & 0.22 \\
+California Housing & Feature & MLP & $-2.20 \pm 1.69$ & $-0.61$ & 0.326 & $-2.47 \pm 1.83$ & $-0.28 \pm 1.11$ & 2.39 \\
+California Housing & Geo & Linear (LR/Ridge) & $+0.04 \pm 0.04$ & $+0.50$ & 0.638 & $-0.04 \pm 0.04$ & $-0.08 \pm 0.03$ & 0.06 \\
+California Housing & Geo & Random forest & $+0.15 \pm 0.14$ & $+0.50$ & 0.638 & $-0.24 \pm 0.09$ & $-0.39 \pm 0.10$ & 0.19 \\
+California Housing & Geo & MLP & $-0.13 \pm 0.12$ & $-0.50$ & 0.638 & $+0.12 \pm 0.30$ & $+0.25 \pm 0.28$ & 0.17 \\
+\bottomrule
+\end{tabular}
