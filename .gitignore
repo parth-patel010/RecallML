@@ -49,3 +49,6 @@ results/raw_prev/
 results/raw_attacks/part_*/
 paper/refcheck/dblp*
 paper/refcheck/s2*.json
+# --- packaging
+build/
+dist/

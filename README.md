@@ -3,7 +3,20 @@
 **Assurance-graded verification of machine unlearning, plus RecallSynth-CMR (contribution-matched synthetic replacement) for cohort deletion.**
 Paper: [`paper/recallml.pdf`](paper/recallml.pdf) · Author: Parth Patel (Parul Polytechnic Institute) · License: Apache-2.0
 
-RecallML is a modular unlearning platform. This repository contains the parts that are implemented and evaluated so far: the **tabular engine**, the **verification engine** and **RecallSynth**. The control plane, SDK and LLM engine are design work; the paper gives a protocol for them but no LLM results.
+RecallML is a modular unlearning platform. This repository contains the parts that are implemented so far: the **deletion audit SDK and CLI** (new in 0.3.0), and the research code it builds on: the **tabular engine**, the **verification engine** and **RecallSynth**. The control plane and an LLM *unlearning* engine are design work; the paper reports no LLM results.
+
+## Audit a deletion
+
+```bash
+pip install .            # add [llm] for language models, [torch] for PyTorch
+recallml keygen          # once
+recallml audit --model-before before.joblib --model-after after.joblib --reference retrained.joblib \
+  --data train.csv --holdout holdout.csv --forget-ids deleted.csv --out audits/req_0042
+recallml verify audits/req_0042/certificate.json
+recallml gate audits/req_0042/certificate.json --max-lira-gap 0.02
+```
+
+`recallml audit-llm` probes fine-tuned language models and LoRA adapters, `recallml audit-store` checks whether deleted records are still in a vector store's files, and `action.yml` runs the gate in GitHub Actions. Everything runs locally, without network access. Start with [`docs/audit-guide.md`](docs/audit-guide.md), which also says how to read an *inconclusive* result and how many deleted records an audit needs.
 
 - **Verification, never "100% forgotten".** Every method is compared with an exact retrain reference *and* a retrain-with-another-seed noise floor, using paired per-seed 95% CIs. Forgetting is audited with a loss-threshold MIA and offline LiRA. Each result is labelled with the evidence level it supports: *behavioural*, *data-level* or *formal*.
 - **RecallSynth-CMR.** Replacement records are drawn from a generator fit on the retain set only, then exponentially tilted toward ε-DP aggregates of the forget set. Retraining on retain ∪ synthetic gives a per-individual (2ε, 2δ) bound by post-processing (paper, Prop. 1). The bound is per individual; aggregate information is kept by design.
@@ -12,7 +25,7 @@ RecallML is a modular unlearning platform. This repository contains the parts th
 
 ```bash
 pip install numpy pandas scipy scikit-learn torch matplotlib pytest   # CPU is enough
-./run_all.sh            # data + checksums -> 157 unit tests -> 5-seed benchmark (~50 min, 4 threads) + hardened-path rerun (~35 min)
+./run_all.sh            # data + checksums -> unit tests -> 5-seed benchmark (~50 min, 4 threads) + hardened-path rerun (~35 min)
                         # -> tables/figures/macros -> paper PDF -> automated paper checks
 QUICK=1 ./run_all.sh    # 1-seed smoke run into results/quick (~10 min)
 ```
@@ -22,9 +35,11 @@ To compile the paper, put `tectonic` on your PATH or place its binary at `tools/
 | Path | Contents |
 |---|---|
 | `recallml/` | data loaders with stable IDs, splits, models, unlearning methods, RecallSynth, metrics, MIAs |
+| `recallml/audit/`, `recallml/cli.py` | deletion audits, signed certificates and the `recallml` command (`docs/audit-guide.md`) |
+| `examples/` | demo scenario, PyTorch adapter, LLM canary demo, verdict calibration |
 | `experiments/` | `run_experiments.py` (benchmark), `analyze.py` (tables/figures/macros), `check_paper.py`, `compare_runs.py`, `update_readme.py` |
 | `configs/` | `main.json` (all hyperparameters, fixed a priori), `data.sha256` (checksums of the raw files) |
-| `tests/` | pytest suite: splits, unlearning methods, metrics, MIA, RecallSynth |
+| `tests/` | pytest suite: splits, unlearning methods, metrics, MIA, RecallSynth, audits, certificates and gate |
 | `results/raw/` | per-run CSV (`main.csv`, `synth_privacy.csv`, `meta.json` with library versions) |
 | `results/summary/` | aggregated CSVs, gate cells, macro values, example verification report (JSON) |
 | `figures/` | Pareto, LiRA-vs-size and cohort figures (PDF/PNG) |
@@ -81,10 +96,10 @@ Main findings (numbers with CIs are in the paper):
 ## Honest limitations
 
 - Small and medium tabular datasets (two of them subsampled), on CPU. Retraining takes seconds, so speed-ups matter little here.
-- Black-box attacks only (loss threshold, offline LiRA with 8 shadows). We tested no adaptive or before/after difference attacks. Passing an attack is behavioural evidence, not proof of removal.
+- Black-box attacks only (loss threshold, 8-shadow offline LiRA, 64-shadow online LiRA and a before/after difference attack). We tested no adaptive or white-box attacks. Passing an attack is behavioural evidence, not proof of removal.
 - Baseline hyperparameters (GA/GD/SCRUB) were fixed a priori, not tuned.
 - The CMR guarantee is per individual, holds conditional on an encoder fit independently of F (in our runs the encoder was fit on the pool, which includes F, for *all* methods), and deliberately keeps aggregate information. To remove a cohort's collective influence, retrain.
-- No LLM results. The paper's LLM section is a protocol only.
+- No LLM benchmark results. The paper's LLM section is a protocol only; `audit-llm` has been tried on tiny models trained from scratch, not on production-size ones.
 - Nothing here shows perfect or 100% forgetting.
 
 ## Citing

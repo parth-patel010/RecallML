@@ -1,0 +1,157 @@
+# Audit guide
+
+RecallML tests whether a deletion reached a model or a vector store and writes a signed certificate of what was tested. It never says that data is "forgotten". The strongest result is **no detectable leakage in the tests that were run**.
+
+| Command | Question it answers | Evidence level |
+|---|---|---|
+| `recallml audit` | Does the updated scikit-learn or PyTorch model still treat the deleted records like training data? | behavioural |
+| `recallml audit-llm` | Does the fine-tuned language model or LoRA adapter still know these records or planted canaries? | behavioural |
+| `recallml audit-store` | Are the deleted vectors and text still in the store's files? | data-level |
+| `recallml verify` | Is this certificate unchanged, and is it about these files? | |
+| `recallml gate` | Should this release be stopped? | |
+
+No command issues the *formal* level: that needs a mathematical proof about the training procedure, not a test.
+
+## Install
+
+```bash
+pip install .            # scikit-learn audits, vector stores, certificates
+pip install ".[torch]"   # PyTorch models
+pip install ".[llm]"     # language models and LoRA
+recallml keygen
+```
+
+`keygen` writes `~/.recallml/signing.key` (keep it private) and `<key id>.pub`. Set `RECALLML_HOME` to use another directory. Audits make no network calls.
+
+> Loading a pickle/joblib model or an adapter file runs code from it. Audit only files you trust.
+
+## 1. Models
+
+```bash
+python examples/make_demo.py demo && cd demo      # a small synthetic scenario to try
+recallml audit --model-before before.joblib --model-after after_good.joblib --reference reference.joblib \
+  --data train.csv --holdout holdout.csv --forget-ids forget_ids.csv --out audits/good
+```
+
+You need:
+
+- the model **before** and **after** the deletion, and a **reference** retrained from scratch without the deleted records;
+- the original training table, *including* the deleted records, because the attacks have to query the model on them;
+- a holdout table with the same columns that no model was ever trained on;
+- the deleted ids.
+
+Noise-floor models (the reference retrained with other seeds) and the shadow models for online LiRA are trained during the audit. With 64 shadow models an audit costs about 67 retrains (64 shadows and 3 noise-floor models). `audit_run.json` records the measured time.
+
+**PyTorch and other models:** copy `examples/torch_adapter.py`, edit its three functions and pass `--adapter`. Without a `train` function, online LiRA is skipped and the certificate says so.
+
+### How the verdict is reached
+
+For each attack, `gap = AUC(after) - AUC(reference)`, with a paired 95% interval.
+
+- **leakage_detected**: the interval lies outside the noise floor, in either direction. A model that is unusually *bad* on the deleted records gives them away too.
+- **no_detectable_leakage**: the interval lies inside ±`--margin` (default 0.05), *and* the same attack did detect the data in the model from before the deletion.
+- **inconclusive**: everything else. The certificate gives the reason.
+
+The before/after difference attack asks something else: can someone holding both versions tell what was deleted? Exact retraining leaks through it as well, so it counts against a model only when it leaks more than the reference does.
+
+### How many deleted records do you need?
+
+`python examples/calibrate_verdicts.py` repeats the audit where the truth is known (small forests, 8 shadow models, 40 repeats per row):
+
+| Deleted records | Truth | leakage detected | inconclusive | no detectable leakage |
+|---:|---|---:|---:|---:|
+| 20 | honest retrain | 1 | 39 | 0 |
+| 20 | half the records kept | 21 | 19 | 0 |
+| 20 | nothing deleted | 40 | 0 | 0 |
+| 60 | honest retrain | 0 | 40 | 0 |
+| 60 | half the records kept | 39 | 1 | 0 |
+| 60 | nothing deleted | 40 | 0 | 0 |
+| 200 | honest retrain | 0 | 27 | 13 |
+| 200 | half the records kept | 40 | 0 | 0 |
+| 200 | nothing deleted | 40 | 0 | 0 |
+
+No failed deletion was passed (0 of 240), and 1 of 120 honest ones was flagged. The price is that **honest deletions often come back inconclusive**, always so in this setup with 60 or fewer records. Below 20 records there is never a statistical verdict, so a single person's request cannot be audited this way on its own: audit a batch of requests together. Models that barely memorise (most linear models) are inconclusive at any size, because the attack cannot see the data even before the deletion.
+
+These are small synthetic models. Your numbers will differ.
+
+## 2. Language models
+
+```bash
+recallml canaries --out canaries           # 200 to plant, 2,000 controls
+# add the `text` of canaries/insert.jsonl to the fine-tuning data; never train on control.jsonl
+recallml audit-llm --model-before ./lora_v12 --model-after ./lora_v13 --base-model ./base \
+  --forget canaries/insert.jsonl --holdout canaries/control.jsonl --out audits/lora_v13
+```
+
+- Canaries need no retrained reference: planted and control canaries come from the same random generator, so a model that saw neither cannot tell them apart.
+- For real records, use JSON lines with `id` and `text` (or `prefix` and `secret`) and pass `--reference`. Without one the result is inconclusive, because a likelihood difference could have harmless causes.
+- Without `--model-before` the audit can find leakage but cannot clear a model.
+- With canaries there is no noise floor, so about 1 clean model in 20 is flagged by the 95% interval alone. Word-for-word extraction does not have this problem.
+- `examples/llm_canary_demo.py` trains a tiny model with canaries and a LoRA adapter on CPU.
+
+This has been tried on tiny models trained from scratch, not on production-size ones.
+
+## 3. Vector stores
+
+Export the records **before** you delete them, then delete, flush or stop the store, and scan its files:
+
+```bash
+recallml audit-store --store ./chroma --sources ./chunks \
+  --forget deleted.jsonl --control still_live.jsonl --out audits/store_0042
+```
+
+Each line is `{"id": ..., "vector": [...], "text": "..."}`; one of `vector` and `text` is enough. The control file holds records that are still live. The scan must find them, otherwise "nothing found" could simply mean that it cannot read the format. Use `--store-holds vectors` for stores that keep no text.
+
+What the scan saw with 30 of 1,500 records deleted (384 dimensions):
+
+| Store and operation | Deleted vectors still in the files | Verdict |
+|---|---:|---|
+| hnswlib 0.8.0, `mark_deleted` | 30 of 30 | leakage detected |
+| Chroma 1.5.9, `delete` (its API returns none of them) | 30 of 30 | leakage detected |
+| LanceDB 0.42.1, `delete` | 30 of 30 | leakage detected |
+| LanceDB, then `optimize` with cleanup of old versions | 30 of 30 | leakage detected |
+| LanceDB, more than 10% of rows deleted, then `optimize` | 0 of 30 | no detectable leakage |
+| SQLite, `DELETE` | 28 of 30 | leakage detected |
+| SQLite, then `VACUUM` | 0 of 30 | no detectable leakage |
+| FAISS flat, `remove_ids` | 0 of 30 | no detectable leakage |
+| FAISS SQ8 (quantised), nothing deleted | 0 of 30 | inconclusive: live vectors not found either |
+
+Speed is roughly 30 to 50 MB/s, so sample the control records (a few hundred) for large stores. `audit_run.json` lists the ids and byte offsets found. Your export files are copies of the deleted data too: delete them afterwards.
+
+## 4. Certificates
+
+`--out` receives `certificate.json` (signed), `report.md` (a readable copy) and `audit_run.json` (unsigned: timings, paths, and ids of leftovers found). The certificate itself holds hashes and counts, no record ids or contents.
+
+```bash
+recallml verify audits/good/certificate.json --artifact model_after=after_good.joblib
+```
+
+- The signature (Ed25519) covers every field. A recipient needs your public key **from you, not from the certificate**: `--public-key issuer.pub`. An unknown key is rejected.
+- `--prev last/certificate.json` links audits in a hash chain, and `recallml verify --chain a.json b.json c.json` checks it. Certificates cut from the *end* of a chain cannot be noticed, so publish or store the newest hash elsewhere.
+- The same inputs and seed give the same values. Set `SOURCE_DATE_EPOCH` to fix the timestamp as well. Some models do not train bit-identically on other hardware.
+- A signature shows who issued a certificate and that it was not changed. It does not show that the operator supplied the right files.
+
+## 5. CI gate
+
+`recallml gate certificate.json --public-key issuer.pub --max-lira-gap 0.02`
+
+| Exit code | Meaning |
+|---:|---|
+| 0 | passed |
+| 1 | leakage detected, over your limit, or certificate invalid |
+| 2 | wrong usage or unreadable input |
+| 3 | audit was inconclusive (accept with `--allow-inconclusive`) |
+
+A limit never excuses a `leakage_detected` verdict. By default the limit applies to the measured gap; `--upper-bound` applies it to the far end of the interval, which is stricter.
+
+```yaml
+- uses: parth-patel010/RecallML@<commit>
+  with:
+    certificate: audits/release/certificate.json
+    public-key: keys/issuer.pub
+    max-lira-gap: "0.02"
+```
+
+## Not covered
+
+White-box, adaptive and trained-classifier attacks; paraphrase, jailbreak and relearning attacks on language models; backups, logs, caches and other models. Certificates list what was not tested. They are test evidence, not legal advice.

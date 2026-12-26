@@ -7,6 +7,13 @@ from sklearn.metrics import f1_score, roc_auc_score
 EPS = 1e-7
 
 
+def per_example_loss(task, score, y):
+    if task == "binary":
+        p = np.clip(score, EPS, 1 - EPS)
+        return -(y * np.log(p) + (1 - y) * np.log(1 - p))
+    return (score - y) ** 2
+
+
 def ece(p, y, n_bins=15):
     """Expected calibration error of the predicted-class confidence (binary)."""
     pred = (p >= 0.5).astype(int)

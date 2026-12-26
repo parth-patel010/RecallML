@@ -1,2 +1,2 @@
-"""RecallML research prototype: tabular unlearning engine, RecallSynth, verification."""
-__version__ = "0.2.3"
+"""RecallML: deletion and memorisation audits, plus the tabular unlearning research engine behind them."""
+__version__ = "0.3.0"

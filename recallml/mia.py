@@ -25,8 +25,7 @@ from __future__ import annotations
 import numpy as np
 from scipy.stats import norm
 
-from .metrics import auc, tpr_at_fpr
-from .models import per_example_loss
+from .metrics import auc, per_example_loss, tpr_at_fpr
 
 EPS = 1e-6
 
