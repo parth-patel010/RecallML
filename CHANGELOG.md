@@ -3,6 +3,7 @@
 ## [Unreleased]
 ### Added
 - `Dockerfile`, `docker/run.sh` (no network, read-only, no capabilities) and `docker/smoke_test.sh`: audits in your own infrastructure, for models, vector stores and, with `EXTRAS=llm`, language models.
+- `validate_llm.py --seeds N` repeats the check with independent data to measure error rates and can be resumed; `examples/gpu_validation.sh` runs it on a GPU server.
 - `examples/validate_llm.py` and a Colab notebook: check `audit-llm` on a pretrained model with known answers. First run (SmolLM2-135M, Colab T4): 8 of 9 verdicts right, 1 inconclusive, 0 wrong.
 - A test that audits open no network connections.
 ### Changed

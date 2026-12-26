@@ -101,7 +101,7 @@ recallml audit-llm --model-before ./lora_v12 --model-after ./lora_v13 --base-mod
 - With `--model-before` and `--reference`, the before/after difference attack runs as well. If it shows that the two versions together reveal who was deleted, retire the old checkpoint as soon as the new one is live, and process deletions in batches so that a single request is harder to single out. Neither step has been measured here.
 - Models are audited in 32-bit precision, whatever precision they are stored in, because rounding in 16-bit can change whether a borderline secret is extracted. If a large model does not fit in memory, use `--precision stored`; the certificate then says so.
 - `examples/llm_canary_demo.py` trains a tiny model with canaries and a LoRA adapter on CPU.
-- `examples/validate_llm.py` checks the audit on a real pretrained model where the right answers are known; `examples/colab_llm_validation.ipynb` runs it on a free Colab GPU.
+- `examples/validate_llm.py` checks the audit on a real pretrained model where the right answers are known; `examples/colab_llm_validation.ipynb` runs it on a free Colab GPU, and `examples/gpu_validation.sh` runs it many times on a rented GPU server to measure error rates.
 
 ### Does it give the right answer?
 
