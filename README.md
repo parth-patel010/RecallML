@@ -24,7 +24,7 @@ recallml gate audits/req_0042/certificate.json --max-lira-gap 0.02
 ## Reproduce everything (one command)
 
 ```bash
-pip install numpy pandas scipy scikit-learn torch matplotlib pytest   # CPU is enough
+pip install -e ".[torch,test]" matplotlib   # CPU is enough
 ./run_all.sh            # data + checksums -> unit tests -> 5-seed benchmark (~50 min, 4 threads) + hardened-path rerun (~35 min)
                         # -> tables/figures/macros -> paper PDF -> automated paper checks
 QUICK=1 ./run_all.sh    # 1-seed smoke run into results/quick (~10 min)

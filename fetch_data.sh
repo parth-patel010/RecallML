@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Downloads the three public datasets and verifies checksums.
 set -euo pipefail
-cd "$(dirname "$0")/data"
+cd "$(dirname "$0")"
+mkdir -p data
+cd data
 dl() { [ -f "$2" ] || curl -sSfL -o "$2" "$1"; }
 dl https://archive.ics.uci.edu/ml/machine-learning-databases/adult/adult.data adult.data
 dl https://archive.ics.uci.edu/ml/machine-learning-databases/adult/adult.test adult.test
