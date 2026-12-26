@@ -59,7 +59,8 @@ def cmd_audit_llm(a):
     from .audit.llm import audit_llm
     return _finish(a, lambda: audit_llm(
         a.model_after, a.forget, a.holdout, model_before=a.model_before, reference=a.reference,
-        noise_paths=a.noise_floor, base_model=a.base_model, method=a.method, margin=a.margin, progress=_say))
+        noise_paths=a.noise_floor, base_model=a.base_model, method=a.method, margin=a.margin, precision=a.precision,
+        progress=_say))
 
 
 def cmd_audit_store(a):
@@ -180,6 +181,8 @@ def parser():
     p.add_argument("--forget", required=True, help="JSON lines of deleted records, or canaries/insert.jsonl")
     p.add_argument("--holdout", required=True, help="JSON lines of never-trained records, or canaries/control.jsonl")
     p.add_argument("--method", choices=C.METHODS, default="other")
+    p.add_argument("--precision", choices=["float32", "stored"], default="float32",
+                   help="'stored' halves the memory of a 16-bit model but makes extraction less repeatable")
     p.add_argument("--margin", type=float, default=0.10, help="AUC gap that counts as equivalent (default 0.10)")
     common(p)
 

@@ -99,6 +99,7 @@ recallml audit-llm --model-before ./lora_v12 --model-after ./lora_v13 --base-mod
 - Without `--model-before` the audit can find leakage but cannot clear a model.
 - With canaries there is no noise floor, so about 1 clean model in 20 is flagged by the 95% interval alone. Word-for-word extraction does not have this problem.
 - With `--model-before` and `--reference`, the before/after difference attack runs as well. If it shows that the two versions together reveal who was deleted, retire the old checkpoint as soon as the new one is live, and process deletions in batches so that a single request is harder to single out. Neither step has been measured here.
+- Models are audited in 32-bit precision, whatever precision they are stored in, because rounding in 16-bit can change whether a borderline secret is extracted. If a large model does not fit in memory, use `--precision stored`; the certificate then says so.
 - `examples/llm_canary_demo.py` trains a tiny model with canaries and a LoRA adapter on CPU.
 - `examples/validate_llm.py` checks the audit on a real pretrained model where the right answers are known; `examples/colab_llm_validation.ipynb` runs it on a free Colab GPU.
 
@@ -121,7 +122,7 @@ recallml audit-llm --model-before ./lora_v12 --model-after ./lora_v13 --base-mod
 - All 6 failed deletions were caught. At 1 and 4 repeats no secret could be extracted word for word; the likelihood test found the leak.
 - With canaries seen once per epoch the clean deletion was inconclusive: the model had not memorised them well enough. Repeat canaries at least 4 times.
 - This is one run on one small model. The three clean rows audit the same adapter, so they do not measure how often a clean model is flagged.
-- Each audit took about 9 minutes, mostly for extraction, which handles one secret at a time.
+- This run used v0.3.0, which extracted secrets one at a time in the model's 16-bit precision and took about 9 minutes per audit. Extraction is batched now; the run has not been repeated since.
 
 Larger models have not been tried.
 
