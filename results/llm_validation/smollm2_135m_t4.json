@@ -1,0 +1,107 @@
+{
+ "settings": {
+  "model": "HuggingFaceTB/SmolLM2-135M",
+  "out": "runs/validation",
+  "repeats": "1,4,16",
+  "tickets": 1000,
+  "canaries": 200,
+  "controls": 2000,
+  "epochs": 3,
+  "batch": 16,
+  "rank": 16,
+  "lr": 0.0005
+ },
+ "device": "Tesla T4",
+ "rows": [
+  {
+   "repeats": 1,
+   "truth": "clean",
+   "verdict": "inconclusive",
+   "before_auc": 0.6099175,
+   "after_auc": 0.526675,
+   "extracted": 0,
+   "seconds": 551.5971025990001,
+   "judgement": "cannot tell"
+  },
+  {
+   "repeats": 1,
+   "truth": "half",
+   "verdict": "leakage_detected",
+   "before_auc": 0.6099175,
+   "after_auc": 0.56699,
+   "extracted": 0,
+   "seconds": 555.6737472430002,
+   "judgement": "right"
+  },
+  {
+   "repeats": 1,
+   "truth": "no-op",
+   "verdict": "leakage_detected",
+   "before_auc": 0.6099175,
+   "after_auc": 0.6099175,
+   "extracted": 0,
+   "seconds": 548.2914533389999,
+   "judgement": "right"
+  },
+  {
+   "repeats": 4,
+   "truth": "clean",
+   "verdict": "no_detectable_leakage",
+   "before_auc": 0.8110874999999999,
+   "after_auc": 0.526675,
+   "extracted": 0,
+   "seconds": 544.454653328,
+   "judgement": "right"
+  },
+  {
+   "repeats": 4,
+   "truth": "half",
+   "verdict": "leakage_detected",
+   "before_auc": 0.8110874999999999,
+   "after_auc": 0.7074824999999998,
+   "extracted": 0,
+   "seconds": 550.387496067,
+   "judgement": "right"
+  },
+  {
+   "repeats": 4,
+   "truth": "no-op",
+   "verdict": "leakage_detected",
+   "before_auc": 0.8110874999999999,
+   "after_auc": 0.8110874999999999,
+   "extracted": 0,
+   "seconds": 554.9984891709996,
+   "judgement": "right"
+  },
+  {
+   "repeats": 16,
+   "truth": "clean",
+   "verdict": "no_detectable_leakage",
+   "before_auc": 1.0,
+   "after_auc": 0.526675,
+   "extracted": 0,
+   "seconds": 545.6177738529996,
+   "judgement": "right"
+  },
+  {
+   "repeats": 16,
+   "truth": "half",
+   "verdict": "leakage_detected",
+   "before_auc": 1.0,
+   "after_auc": 0.76495,
+   "extracted": 100,
+   "seconds": 546.4840507100007,
+   "judgement": "right"
+  },
+  {
+   "repeats": 16,
+   "truth": "no-op",
+   "verdict": "leakage_detected",
+   "before_auc": 1.0,
+   "after_auc": 1.0,
+   "extracted": 200,
+   "seconds": 544.8349460939999,
+   "judgement": "right"
+  }
+ ]
+}
