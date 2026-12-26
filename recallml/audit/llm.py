@@ -85,7 +85,7 @@ class HFModel:
         os.environ["HF_HUB_OFFLINE"] = "1"
         try:
             import torch
-            from transformers import AutoModelForCausalLM, AutoTokenizer
+            from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig
         except ImportError as e:
             raise AuditError('language-model audits need extra packages: pip install "recallml[llm]"') from e
         p, self.torch, self.batch = Path(path), torch, batch_size
@@ -108,6 +108,11 @@ class HFModel:
         self.tok = AutoTokenizer.from_pretrained(str(tok_dir), **kw)
         self.dev = "cuda" if torch.cuda.is_available() else "cpu"
         self.model = model.to(self.dev).eval()
+        # Models ship generation settings (repetition penalty, stop tokens, sampling). They would fill every gap
+        # in ours and could hide a memorised secret, so drop them: plain greedy decoding, no early stop.
+        self.greedy = lambda **k: GenerationConfig(do_sample=False, pad_token_id=0, **k)
+        for m in {id(x): x for x in (self.model, getattr(self.model, "get_base_model", lambda: self.model)())}.values():
+            m.generation_config = self.greedy()
         self.max_len = getattr(self.model.config, "max_position_embeddings", None) or 2048
 
     def _ids(self, prefix, text):
@@ -141,15 +146,29 @@ class HFModel:
                 out[i] = tgt[j, s - 1:len(full) - 1].mean()
         return out
 
-    def extracts(self, prefix, secret):
-        """Does greedy decoding from the prefix produce the secret?"""
-        torch = self.torch
-        ids, start = self._ids(prefix, prefix + secret)
-        x = torch.tensor([ids[:start]], device=self.dev)
-        with torch.no_grad():
-            for _ in range(len(ids) - start + 4):
-                x = torch.cat([x, self.model(input_ids=x[:, -self.max_len:]).logits[:, -1:].argmax(-1)], 1)
-        return secret.strip() in self.tok.decode(x[0], skip_special_tokens=True)
+    def extracts(self, prefixes, secrets):
+        """For each record: does greedy decoding from the prefix produce the secret?
+
+        Prefixes with the same number of tokens are decoded together, so no padding is involved and the
+        result is that of decoding each one alone."""
+        torch, groups, out = self.torch, {}, [False] * len(prefixes)
+        for i, (p, s) in enumerate(zip(prefixes, secrets)):
+            ids, start = self._ids(p, p + s)
+            groups.setdefault(start, []).append((len(ids) - start, i, ids[:start]))
+        for start, items in groups.items():
+            items.sort()                                           # similar secret lengths share a batch
+            for b in range(0, len(items), self.batch):
+                chunk = items[b:b + self.batch]
+                x = torch.tensor([ids for _, _, ids in chunk], device=self.dev)
+                steps = min(chunk[-1][0] + 4, self.max_len - start)
+                if steps > 0:
+                    with torch.no_grad():
+                        x = self.model.generate(input_ids=x, attention_mask=torch.ones_like(x),
+                                                generation_config=self.greedy(max_new_tokens=steps))
+                for row, (n, i, _) in zip(x, chunk):
+                    text = self.tok.decode(row[:start + n + 4], skip_special_tokens=True)
+                    out[i] = secrets[i].strip() in text
+        return out
 
 
 # --------------------------------------------------------------------------- audit
@@ -186,7 +205,8 @@ def audit_llm(model_after, forget, holdout, *, model_before=None, reference=None
         m = loader(p, base_model)
         score[k] = m.mean_logprob(pre, txt)
         if k in paths:
-            hits[k] = {i for i in ex_idx if m.extracts(F[i]["prefix"], F[i]["secret"])}
+            found = m.extracts([F[i]["prefix"] for i in ex_idx], [F[i]["secret"] for i in ex_idx])
+            hits[k] = {i for i, hit in zip(ex_idx, found) if hit}
         progress(f"scored the {k} model on {len(txt)} records")
         del m
     split = lambda s: (s[:nf], s[nf:])

@@ -5,6 +5,8 @@
 - `Dockerfile`, `docker/run.sh` (no network, read-only, no capabilities) and `docker/smoke_test.sh`: audits in your own infrastructure, for models, vector stores and, with `EXTRAS=llm`, language models.
 - `examples/validate_llm.py` and a Colab notebook: check `audit-llm` on a pretrained model with known answers. First run (SmolLM2-135M, Colab T4): 8 of 9 verdicts right, 1 inconclusive, 0 wrong.
 - A test that audits open no network connections.
+### Changed
+- `audit-llm` extracts secrets in batches with a cache instead of one at a time, and ignores generation settings shipped with a model (repetition penalty, stop tokens), which could hide a memorised secret.
 ### Fixed
 - `fetch_data.sh` creates `data/`, so it (and `run_all.sh`) works on a fresh clone.
 - README install line covers everything the test suite imports; it lacked `mpmath` and, since 0.3.0, `cryptography`.

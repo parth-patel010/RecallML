@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from recallml.audit import decision as D
-from recallml.audit.llm import audit_llm, make_canaries, read_jsonl
+from recallml.audit.llm import HFModel, audit_llm, make_canaries, read_jsonl
 from recallml.audit.model import AuditError
 
 
@@ -20,8 +20,8 @@ class FakeLM:
     def mean_logprob(self, prefixes, texts):
         return np.array([(-0.1 if t in self.known else -2.3) for t in texts]) + self.rng.normal(0, .05, len(texts))
 
-    def extracts(self, prefix, secret):
-        return prefix + secret in self.known
+    def extracts(self, prefixes, secrets):
+        return [p + s in self.known for p, s in zip(prefixes, secrets)]
 
 
 @pytest.fixture
@@ -65,6 +65,16 @@ def test_real_records_need_a_reference(world):
     assert audit_llm(d / "clean", d / "f", d / "h", reference=d / "clean", **kw)[0]["verdict"] == D.UNSURE
 
 
+def _decode_alone(lm, prefix, secret):
+    import torch
+    ids, start = lm._ids(prefix, prefix + secret)
+    x = torch.tensor([ids[:start]])
+    with torch.no_grad():
+        for _ in range(len(ids) - start + 4):
+            x = torch.cat([x, lm.model(input_ids=x, use_cache=False).logits[:, -1:].argmax(-1)], 1)
+    return secret in lm.tok.decode(x[0])
+
+
 def test_real_transformer_and_lora_memorise_a_planted_canary(tmp_path):
     """FR-2 on an actual GPT-2 and an actual LoRA adapter (tiny, trained here, no downloads)."""
     torch = pytest.importorskip("torch")
@@ -90,6 +100,18 @@ def test_real_transformer_and_lora_memorise_a_planted_canary(tmp_path):
     demo.fit(m, tok, text, 250, 5e-3, 1).save_pretrained(tmp_path / "lora")
     b, run = audit_llm(tmp_path / "lora", ins, ctl, base_model=tmp_path / "base")
     assert b["verdict"] == D.LEAK and b["checks"][0]["n_extracted"] >= 5
+    # generation settings shipped with a model must not hide a secret
+    cfg = tmp_path / "base/generation_config.json"
+    digits = [tok(c)["input_ids"][0] for c in "0123456789"]
+    cfg.write_text(json.dumps(json.loads(cfg.read_text()) | {"repetition_penalty": 5.0, "eos_token_id": digits,
+                                                             "no_repeat_ngram_size": 1}))
+    # decoding in batches with a cache must find exactly what plain one-at-a-time decoding finds
+    lm = HFModel(tmp_path / "lora", tmp_path / "base", batch_size=7)
+    rows = read_jsonl(ins) + read_jsonl(ctl)[:10]
+    pre, sec = [r["prefix"] for r in rows], [r["secret"] for r in rows]
+    pre[3], sec[3] = pre[3] + sec[3][:4], sec[3][4:]                # another prefix length and secret length
+    got = lm.extracts(pre, sec)
+    assert got == [_decode_alone(lm, p, s) for p, s in zip(pre, sec)] and any(got) and not all(got)
     b, _ = audit_llm(tmp_path / "base", ins, ctl)
     assert b["verdict"] == D.UNSURE and b["checks"][0]["n_extracted"] == 0
 
@@ -98,7 +120,6 @@ def test_batched_scoring_matches_one_by_one(tmp_path):
     torch = pytest.importorskip("torch")
     pytest.importorskip("transformers")
     from transformers import GPT2Config, GPT2LMHeadModel
-    from recallml.audit.llm import HFModel
     spec = importlib.util.spec_from_file_location("demo", Path(__file__).parents[1] / "examples/llm_canary_demo.py")
     demo = importlib.util.module_from_spec(spec)
     pytest.importorskip("peft")
