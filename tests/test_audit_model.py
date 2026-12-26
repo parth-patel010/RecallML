@@ -217,3 +217,20 @@ def test_leaky_model_fails_the_gate_and_wording_is_honest(demo, tmp_path, monkey
         assert "does not prove" in text and "Limitations" in text
         assert "cust-0" not in text                                                    # no record ids
         assert json.loads((tmp_path / d / "certificate.json").read_text())["attacks_not_run"]
+
+
+def test_audits_open_no_network_connections(demo, tmp_path, monkeypatch):
+    import socket
+
+    def refuse(self, address, *a):
+        raise AssertionError(f"tried to connect to {address}")
+    monkeypatch.setattr(socket.socket, "connect", refuse)
+    monkeypatch.setattr(socket.socket, "connect_ex", refuse)
+    monkeypatch.setattr(socket, "getaddrinfo", lambda *a, **k: refuse(None, a))
+    monkeypatch.setenv("RECALLML_HOME", str(tmp_path / "home"))
+    cli = lambda *a: main([str(x) for x in a])
+    assert cli("keygen") == 0
+    assert cli("audit", "--model-before", demo / "before.joblib", "--model-after", demo / "after_good.joblib", "--reference",
+               demo / "reference.joblib", "--data", demo / "train.csv", "--holdout", demo / "holdout.csv", "--forget-ids",
+               demo / "forget_ids.csv", "--shadows", 4, "--out", tmp_path / "a") == 0
+    assert cli("verify", tmp_path / "a/certificate.json") == 0

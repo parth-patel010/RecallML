@@ -25,6 +25,17 @@ recallml keygen
 
 > Loading a pickle/joblib model or an adapter file runs code from it. Audit only files you trust.
 
+### In a container, with networking off
+
+```bash
+docker build -t recallml .                                 # add --build-arg EXTRAS=llm for language models
+docker/smoke_test.sh recallml                              # offline demo: one honest and one leaky deletion
+docker/run.sh keygen
+docker/run.sh audit --model-before before.joblib ...       # same arguments, paths relative to this directory
+```
+
+Only the build needs the network. `docker/run.sh` starts the container with `--network none`, a read-only root filesystem, no capabilities and your own user id; it can write only to the current directory and your key directory. Open pickled scikit-learn models with the version that wrote them: `--build-arg PINS="scikit-learn==1.7.2"`. For a GPU, set `RECALLML_DOCKER_ARGS="--gpus all"` (not tested). Kubernetes is not covered yet.
+
 ## 1. Models
 
 ```bash
@@ -87,7 +98,9 @@ recallml audit-llm --model-before ./lora_v12 --model-after ./lora_v13 --base-mod
 - For real records, use JSON lines with `id` and `text` (or `prefix` and `secret`) and pass `--reference`. Without one the result is inconclusive, because a likelihood difference could have harmless causes.
 - Without `--model-before` the audit can find leakage but cannot clear a model.
 - With canaries there is no noise floor, so about 1 clean model in 20 is flagged by the 95% interval alone. Word-for-word extraction does not have this problem.
+- With `--model-before` and `--reference`, the before/after difference attack runs as well. If it shows that the two versions together reveal who was deleted, retire the old checkpoint as soon as the new one is live, and process deletions in batches so that a single request is harder to single out. Neither step has been measured here.
 - `examples/llm_canary_demo.py` trains a tiny model with canaries and a LoRA adapter on CPU.
+- `examples/validate_llm.py` checks the audit on a real pretrained model where the right answers are known; `examples/colab_llm_validation.ipynb` runs it on a free Colab GPU.
 
 This has been tried on tiny models trained from scratch, not on production-size ones.
 

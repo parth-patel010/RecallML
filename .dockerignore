@@ -1,0 +1,7 @@
+# only what the image needs; keeps models, data and keys out of the build context
+*
+!pyproject.toml
+!README.md
+!LICENSE
+!recallml
+**/__pycache__
