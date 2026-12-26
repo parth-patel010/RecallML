@@ -81,7 +81,7 @@ def read_jsonl(path):
 class HFModel:
     """Local causal LM: log-probability of a continuation, and greedy decoding."""
 
-    def __init__(self, path, base_model=None, batch_size=16):
+    def __init__(self, path, base_model=None, batch_size=16, precision="float32"):
         os.environ["HF_HUB_OFFLINE"] = "1"
         try:
             import torch
@@ -107,7 +107,12 @@ class HFModel:
             model, tok_dir = AutoModelForCausalLM.from_pretrained(str(p), **kw), p
         self.tok = AutoTokenizer.from_pretrained(str(tok_dir), **kw)
         self.dev = "cuda" if torch.cuda.is_available() else "cpu"
+        # In 16-bit precision the two likeliest next tokens often tie, and rounding decides whether a secret counts
+        # as extracted. 32-bit makes the answer repeatable; quantised weights cannot be converted.
+        if precision == "float32" and not getattr(model, "is_quantized", False):
+            model = model.float()
         self.model = model.to(self.dev).eval()
+        self.precision = str(next(p.dtype for p in model.parameters() if p.is_floating_point())).removeprefix("torch.")
         # Models ship generation settings (repetition penalty, stop tokens, sampling). They would fill every gap
         # in ours and could hide a memorised secret, so drop them: plain greedy decoding, no early stop.
         self.greedy = lambda **k: GenerationConfig(do_sample=False, pad_token_id=0, **k)
@@ -173,7 +178,7 @@ class HFModel:
 
 # --------------------------------------------------------------------------- audit
 def audit_llm(model_after, forget, holdout, *, model_before=None, reference=None, noise_paths=(), base_model=None,
-              method="other", margin=0.10, max_extract=200, loader=HFModel, progress=lambda s: None):
+              method="other", margin=0.10, max_extract=200, precision="float32", loader=HFModel, progress=lambda s: None):
     """`forget`: records that were deleted (or whose memorisation is in question). `holdout`: comparable records
     that were never trained on; for canaries, the control file."""
     t0 = time.perf_counter()
@@ -200,9 +205,10 @@ def audit_llm(model_after, forget, holdout, *, model_before=None, reference=None
     hashes |= {f"noise_floor_{i}_sha256": C.sha256_path(p) for i, p in enumerate(noise_paths, 1)}
 
     ex_idx = range(min(nf, max_extract)) if probe else range(0)
-    score, hits = {}, {}
+    score, hits, used = {}, {}, set()
     for k, p in [(k, p) for k, p in paths.items() if p] + [(f"noise{i}", p) for i, p in enumerate(noise_paths)]:
-        m = loader(p, base_model)
+        m = loader(p, base_model, precision=precision)
+        used.add(m.precision)
         score[k] = m.mean_logprob(pre, txt)
         if k in paths:
             found = m.extracts([F[i]["prefix"] for i in ex_idx], [F[i]["secret"] for i in ex_idx])
@@ -268,6 +274,9 @@ def audit_llm(model_after, forget, holdout, *, model_before=None, reference=None
     if any((Path(p) / "adapter_config.json").is_file() for p in paths.values() if p) and not base_model:
         limits.append("the adapter's base model was read from the path in its own configuration and is not hashed here "
                       "(pass --base-model to record it)")
+    if used != {"float32"}:
+        limits.append(f"the models were run in {', '.join(sorted(used))} precision, where rounding can change whether a "
+                      "borderline secret is extracted")
     limits += [
         "passing the listed probes is evidence against those probes only; stronger or different attacks may succeed",
         "results are averages over the tested records; a few individual records may still be exposed",
@@ -279,6 +288,7 @@ def audit_llm(model_after, forget, holdout, *, model_before=None, reference=None
         "checks": checks, "attacks_not_run": not_run, "utility": None, "verdict": verdict, "reasons": reasons,
         "known_limitations": limits,
         "parameters": {"n_deleted": nf, "n_holdout": len(H), "margin": margin, "canaries": canaries,
+                       "precision": sorted(used),
                        "noise_floor_models": len(noise)},
         "software": C.software_versions("torch", "transformers", "peft"),
     }

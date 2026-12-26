@@ -13,7 +13,9 @@ from recallml.audit.model import AuditError
 class FakeLM:
     """Knows the texts listed in its file: they get a higher likelihood and can be extracted."""
 
-    def __init__(self, path, base_model=None):
+    precision = "float32"
+
+    def __init__(self, path, base_model=None, precision=None):
         self.known = json.loads(Path(path).read_text())
         self.rng = np.random.default_rng(len(self.known))
 
@@ -137,3 +139,22 @@ def test_batched_scoring_matches_one_by_one(tmp_path):
         start = max(1, len(pre[i]))
         want = np.mean([lp[j - 1, ids[0, j]].item() for j in range(start, ids.shape[1])])
         assert got[i] == pytest.approx(want, abs=1e-5)
+
+
+def test_sixteen_bit_models_are_audited_in_32_bit_unless_asked(tmp_path):
+    torch = pytest.importorskip("torch")
+    pytest.importorskip("peft")
+    from transformers import GPT2Config, GPT2LMHeadModel
+    spec = importlib.util.spec_from_file_location("demo", Path(__file__).parents[1] / "examples/llm_canary_demo.py")
+    demo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(demo)
+    tok = demo.char_tokenizer()
+    GPT2LMHeadModel(GPT2Config(vocab_size=len(tok), n_positions=64, n_embd=32, n_layer=1, n_head=2)) \
+        .to(torch.bfloat16).save_pretrained(tmp_path / "m")
+    tok.save_pretrained(tmp_path / "m")
+    ins, ctl = make_canaries(tmp_path / "c", n=20, n_control=20)
+    b, _ = audit_llm(tmp_path / "m", ins, ctl)
+    assert b["parameters"]["precision"] == ["float32"]
+    b, _ = audit_llm(tmp_path / "m", ins, ctl, precision="stored")
+    used = b["parameters"]["precision"]                             # older transformers versions always load 32-bit
+    assert (used == ["bfloat16"]) == any("rounding" in x for x in b["known_limitations"])

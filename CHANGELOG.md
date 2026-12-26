@@ -6,7 +6,7 @@
 - `examples/validate_llm.py` and a Colab notebook: check `audit-llm` on a pretrained model with known answers. First run (SmolLM2-135M, Colab T4): 8 of 9 verdicts right, 1 inconclusive, 0 wrong.
 - A test that audits open no network connections.
 ### Changed
-- `audit-llm` extracts secrets in batches with a cache instead of one at a time, and ignores generation settings shipped with a model (repetition penalty, stop tokens), which could hide a memorised secret.
+- `audit-llm` extracts secrets in batches with a cache instead of one at a time, and ignores generation settings shipped with a model (repetition penalty, stop tokens), which could hide a memorised secret. Models are audited in 32-bit precision by default (`--precision stored` for large ones): in 16-bit, rounding decided borderline extractions. On SmolLM2-135M with 40 planted secrets, batched and one-at-a-time decoding then agree on every one.
 ### Fixed
 - `fetch_data.sh` creates `data/`, so it (and `run_all.sh`) works on a fresh clone.
 - README install line covers everything the test suite imports; it lacked `mpmath` and, since 0.3.0, `cryptography`.
