@@ -12,15 +12,9 @@ import torch
 from scipy.special import expit
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 
-EPS = 1e-7
+from .metrics import per_example_loss  # noqa: F401  (re-exported; lives in metrics so audits need no torch)
+
 N_JOBS = 4
-
-
-def per_example_loss(task, score, y):
-    if task == "binary":
-        p = np.clip(score, EPS, 1 - EPS)
-        return -(y * np.log(p) + (1 - y) * np.log(1 - p))
-    return (score - y) ** 2
 
 
 # --------------------------------------------------------------------------- linear

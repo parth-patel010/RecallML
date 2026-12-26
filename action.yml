@@ -1,0 +1,40 @@
+name: RecallML deletion gate
+description: Fail a release when a signed deletion certificate shows leakage above your limit
+inputs:
+  certificate:
+    description: Path to certificate.json
+    required: true
+  public-key:
+    description: Path to the issuer's public key. Keep it in the repository or a protected secret, not next to the certificate
+    required: true
+  max-lira-gap:
+    description: Largest allowed online-LiRA AUC gap to the retrained reference
+    required: false
+    default: ""
+  max-gap:
+    description: The same limit for every residual-membership attack
+    required: false
+    default: ""
+  allow-inconclusive:
+    description: Set to "true" to let audits pass that could not tell
+    required: false
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        CERTIFICATE: ${{ inputs.certificate }}
+        PUBLIC_KEY: ${{ inputs.public-key }}
+        MAX_LIRA_GAP: ${{ inputs.max-lira-gap }}
+        MAX_GAP: ${{ inputs.max-gap }}
+        ALLOW_INCONCLUSIVE: ${{ inputs.allow-inconclusive }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        python3 -m venv "$RUNNER_TEMP/recallml"
+        "$RUNNER_TEMP/recallml/bin/pip" install --quiet "$ACTION_PATH"
+        args=("$CERTIFICATE" --public-key "$PUBLIC_KEY")
+        if [ -n "$MAX_LIRA_GAP" ]; then args+=(--max-lira-gap "$MAX_LIRA_GAP"); fi
+        if [ -n "$MAX_GAP" ]; then args+=(--max-gap "$MAX_GAP"); fi
+        if [ "$ALLOW_INCONCLUSIVE" = "true" ]; then args+=(--allow-inconclusive); fi
+        "$RUNNER_TEMP/recallml/bin/recallml" gate "${args[@]}"

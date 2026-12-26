@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "recallml"
+description = "Deletion and memorisation audits for models and vector stores, with signed certificates"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+authors = [{ name = "Parth Patel" }]
+dynamic = ["version"]
+dependencies = ["numpy>=1.26", "scipy>=1.11", "pandas>=2.0", "scikit-learn>=1.3", "joblib>=1.3", "cryptography>=42"]
+
+[project.optional-dependencies]
+torch = ["torch>=2.2"]
+llm = ["torch>=2.2", "transformers>=4.44", "peft>=0.12"]
+parquet = ["pyarrow"]
+test = ["pytest", "mpmath"]
+
+[project.scripts]
+recallml = "recallml.cli:main"
+
+[project.urls]
+Repository = "https://github.com/parth-patel010/RecallML"
+
+[tool.setuptools]
+packages = ["recallml", "recallml.audit"]
+
+[tool.setuptools.dynamic]
+version = { attr = "recallml.__version__" }

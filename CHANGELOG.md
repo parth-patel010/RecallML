@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0] – 2026-12-26
+### Deletion audit SDK and CLI
+- **`recallml` package and command** (`pyproject.toml`, `recallml/cli.py`): `keygen`, `audit`, `audit-llm`, `canaries`, `audit-store`, `verify`, `gate`. Runs offline; PyTorch is needed only for PyTorch and language models.
+- **Model audit** (`recallml/audit/model.py`): loss, online LiRA and before/after difference attacks on any scikit-learn estimator, or any other model through an adapter file, against a retrained reference and noise-floor models.
+- **Verdict rule** (`recallml/audit/decision.py`): paired DeLong intervals on the AUC gap to the reference. `no_detectable_leakage` requires that the same attack detected the data before the deletion; otherwise the result is `inconclusive`. `examples/calibrate_verdicts.py`: 0 of 240 failed deletions passed, 1 of 120 honest ones flagged, 106 of 120 honest ones inconclusive (small synthetic forests, 20 to 200 deleted records).
+- **Language-model probes** (`recallml/audit/llm.py`): canary generator, secret likelihood, greedy extraction; Hugging Face models and LoRA adapters from local disk.
+- **Vector-store check** (`recallml/audit/store.py`): scans store files for deleted vectors and text, with live records as a positive control.
+- **Certificates** (`recallml/audit/certificate.py`): Ed25519-signed, hash-linked JSON plus a readable report; **CI gate** and `action.yml`.
+- 35 new tests (212 in total). `docs/audit-guide.md`.
+### Changed
+- `per_example_loss` moved from `recallml/models.py` to `recallml/metrics.py` (still importable from `models`), so the attacks no longer import PyTorch. No research result changes.
+- `__version__` was still 0.2.3 in v0.2.5; it is now 0.3.0. README limitations updated: they still said that no difference attacks were tested.
+
 ## [0.2.5] – 2026-12-22
 ### Controlled 20-seed cohort-type study and tilt-strength ablation
 - **Cohort selectors** (`recallml/splits.py`): `random`, `label_skewed`, `feature_skewed`, `geo_clustered` with matched |F| = 5% of the pool; geographic cohorts only on California Housing (raises if lat/lon are absent).
