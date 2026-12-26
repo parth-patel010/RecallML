@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+### Fixed
+- `fetch_data.sh` creates `data/`, so it (and `run_all.sh`) works on a fresh clone.
+- README install line covers everything the test suite imports; it lacked `mpmath` and, since 0.3.0, `cryptography`.
+
 ## [0.3.0] – 2026-12-26
 ### Deletion audit SDK and CLI
 - **`recallml` package and command** (`pyproject.toml`, `recallml/cli.py`): `keygen`, `audit`, `audit-llm`, `canaries`, `audit-store`, `verify`, `gate`. Runs offline; PyTorch is needed only for PyTorch and language models.
