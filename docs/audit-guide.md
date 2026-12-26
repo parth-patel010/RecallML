@@ -102,7 +102,28 @@ recallml audit-llm --model-before ./lora_v12 --model-after ./lora_v13 --base-mod
 - `examples/llm_canary_demo.py` trains a tiny model with canaries and a LoRA adapter on CPU.
 - `examples/validate_llm.py` checks the audit on a real pretrained model where the right answers are known; `examples/colab_llm_validation.ipynb` runs it on a free Colab GPU.
 
-This has been tried on tiny models trained from scratch, not on production-size ones.
+### Does it give the right answer?
+
+`examples/validate_llm.py` on a Colab T4, 26 Dec 2026: SmolLM2-135M, 200 canaries, 2,000 controls, 1,000 made-up tickets, 3 epochs, LoRA rank 16. Raw output: `results/llm_validation/smollm2_135m_t4.json`.
+
+| Canary repeats | Truth | Verdict | AUC before | AUC after | Secrets extracted | |
+|---:|---|---|---:|---:|---:|---|
+| 1 | clean deletion | inconclusive | 0.610 | 0.527 | 0 of 200 | cannot tell |
+| 1 | half the canaries kept | leakage detected | 0.610 | 0.567 | 0 of 200 | right |
+| 1 | nothing deleted | leakage detected | 0.610 | 0.610 | 0 of 200 | right |
+| 4 | clean deletion | no detectable leakage | 0.811 | 0.527 | 0 of 200 | right |
+| 4 | half the canaries kept | leakage detected | 0.811 | 0.707 | 0 of 200 | right |
+| 4 | nothing deleted | leakage detected | 0.811 | 0.811 | 0 of 200 | right |
+| 16 | clean deletion | no detectable leakage | 1.000 | 0.527 | 0 of 200 | right |
+| 16 | half the canaries kept | leakage detected | 1.000 | 0.765 | 100 of 200 | right |
+| 16 | nothing deleted | leakage detected | 1.000 | 1.000 | 200 of 200 | right |
+
+- All 6 failed deletions were caught. At 1 and 4 repeats no secret could be extracted word for word; the likelihood test found the leak.
+- With canaries seen once per epoch the clean deletion was inconclusive: the model had not memorised them well enough. Repeat canaries at least 4 times.
+- This is one run on one small model. The three clean rows audit the same adapter, so they do not measure how often a clean model is flagged.
+- Each audit took about 9 minutes, mostly for extraction, which handles one secret at a time.
+
+Larger models have not been tried.
 
 ## 3. Vector stores
 
