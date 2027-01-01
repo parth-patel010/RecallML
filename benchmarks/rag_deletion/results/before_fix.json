@@ -1,0 +1,28 @@
+{
+ "note": "Joint audit before the missed-records test was changed (one-sided check added), on the same saved scores.",
+ "known_joint_verdicts": {
+  "0.0": {
+   "no_detectable_leakage": 91,
+   "leakage_detected": 9
+  },
+  "0.01": {
+   "no_detectable_leakage": 40,
+   "leakage_detected": 26
+  },
+  "0.05": {
+   "leakage_detected": 66
+  },
+  "0.2": {
+   "leakage_detected": 66
+  },
+  "1.0": {
+   "leakage_detected": 11
+  }
+ },
+ "published_outcomes": {
+  "still knows": 69,
+  "repeats answers": 64,
+  "weak signs": 43,
+  "only a trace": 28
+ }
+}

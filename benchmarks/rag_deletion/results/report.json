@@ -1860,15 +1860,13 @@
    "after": "clean_s1",
    "reference": "clean_s2",
    "joint_rule": true,
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.41106250000000005,
    "reference_auc": 0.3940625,
    "before_auc": 0.9857062500000001,
    "gap": 0.01700000000000007,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 1
   },
   {
@@ -2612,15 +2610,13 @@
    "after": "clean_s5",
    "reference": "clean_s10",
    "joint_rule": true,
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.41435,
    "reference_auc": 0.40625,
    "before_auc": 0.9857062500000001,
    "gap": 0.008099999999999996,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 2
   },
   {
@@ -2704,15 +2700,13 @@
    "after": "clean_s5",
    "reference": "clean_s8",
    "joint_rule": true,
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.41435,
    "reference_auc": 0.3887625,
    "before_auc": 0.9857062500000001,
    "gap": 0.025587499999999985,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 2
   },
   {
@@ -2826,15 +2820,13 @@
    "after": "clean_s6",
    "reference": "clean_s5",
    "joint_rule": true,
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.41589375000000006,
    "reference_auc": 0.41435,
    "before_auc": 0.9857062500000001,
    "gap": 0.001543750000000066,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 1
   },
   {
@@ -2918,15 +2910,13 @@
    "after": "clean_s7",
    "reference": "clean_s10",
    "joint_rule": true,
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.4064125,
    "reference_auc": 0.40625,
    "before_auc": 0.9857062500000001,
    "gap": 0.00016250000000000986,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 1
   },
   {
@@ -3314,15 +3304,13 @@
    "after": "clean_s9",
    "reference": "clean_s7",
    "joint_rule": true,
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.41003124999999996,
    "reference_auc": 0.4064125,
    "before_auc": 0.9857062500000001,
    "gap": 0.0036187499999999484,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 1
   },
   {
@@ -3331,15 +3319,13 @@
    "after": "clean_s9",
    "reference": "clean_s8",
    "joint_rule": true,
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.41003124999999996,
    "reference_auc": 0.3887625,
    "before_auc": 0.9857062500000001,
    "gap": 0.021268749999999947,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 1
   },
   {
@@ -4368,15 +4354,13 @@
    "after": "missed01_s1",
    "reference": "clean_s10",
    "joint_rule": true,
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.404825,
    "reference_auc": 0.40625,
    "before_auc": 0.9857062500000001,
    "gap": -0.0014250000000000096,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 1
   },
   {
@@ -4385,15 +4369,13 @@
    "after": "missed01_s1",
    "reference": "clean_s2",
    "joint_rule": true,
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.404825,
    "reference_auc": 0.3940625,
    "before_auc": 0.9857062500000001,
    "gap": 0.010762500000000008,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 1
   },
   {
@@ -4477,15 +4459,13 @@
    "after": "missed01_s1",
    "reference": "clean_s8",
    "joint_rule": true,
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.404825,
    "reference_auc": 0.3887625,
    "before_auc": 0.9857062500000001,
    "gap": 0.01606249999999998,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 1
   },
   {
@@ -4678,15 +4658,13 @@
    "after": "missed01_s3",
    "reference": "reference",
    "joint_rule": true,
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.40154375000000003,
    "reference_auc": 0.40895000000000004,
    "before_auc": 0.9857062500000001,
    "gap": -0.007406250000000003,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 1
   },
   {
@@ -4877,15 +4855,13 @@
    "after": "missed01_s4",
    "reference": "clean_s10",
    "joint_rule": true,
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.41666250000000005,
    "reference_auc": 0.40625,
    "before_auc": 0.9857062500000001,
    "gap": 0.010412500000000047,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 1
   },
   {
@@ -4971,15 +4947,13 @@
    "after": "missed01_s4",
    "reference": "clean_s7",
    "joint_rule": true,
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.41666250000000005,
    "reference_auc": 0.4064125,
    "before_auc": 0.9857062500000001,
    "gap": 0.010250000000000037,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 1
   },
   {
@@ -4988,15 +4962,13 @@
    "after": "missed01_s4",
    "reference": "clean_s8",
    "joint_rule": true,
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.41666250000000005,
    "reference_auc": 0.3887625,
    "before_auc": 0.9857062500000001,
    "gap": 0.027900000000000036,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 1
   },
   {
@@ -5005,15 +4977,13 @@
    "after": "missed01_s4",
    "reference": "clean_s9",
    "joint_rule": true,
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.41666250000000005,
    "reference_auc": 0.41003124999999996,
    "before_auc": 0.9857062500000001,
    "gap": 0.0066312500000000885,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 1
   },
   {
@@ -5022,15 +4992,13 @@
    "after": "missed01_s5",
    "reference": "reference",
    "joint_rule": true,
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.41556875000000004,
    "reference_auc": 0.40895000000000004,
    "before_auc": 0.9857062500000001,
    "gap": 0.006618750000000007,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 1
   },
   {
@@ -5146,15 +5114,13 @@
    "after": "missed01_s5",
    "reference": "clean_s7",
    "joint_rule": true,
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.41556875000000004,
    "reference_auc": 0.4064125,
    "before_auc": 0.9857062500000001,
    "gap": 0.009156250000000032,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 1
   },
   {
@@ -5180,15 +5146,13 @@
    "after": "missed01_s5",
    "reference": "clean_s9",
    "joint_rule": true,
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.41556875000000004,
    "reference_auc": 0.41003124999999996,
    "before_auc": 0.9857062500000001,
    "gap": 0.005537500000000084,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 1
   },
   {
@@ -5197,15 +5161,13 @@
    "after": "missed01_s6",
    "reference": "reference",
    "joint_rule": true,
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.41726875,
    "reference_auc": 0.40895000000000004,
    "before_auc": 0.9857062500000001,
    "gap": 0.008318749999999986,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 1
   },
   {
@@ -5214,15 +5176,13 @@
    "after": "missed01_s6",
    "reference": "clean_s1",
    "joint_rule": true,
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.41726875,
    "reference_auc": 0.41106250000000005,
    "before_auc": 0.9857062500000001,
    "gap": 0.006206249999999969,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 1
   },
   {
@@ -5231,15 +5191,13 @@
    "after": "missed01_s6",
    "reference": "clean_s10",
    "joint_rule": true,
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.41726875,
    "reference_auc": 0.40625,
    "before_auc": 0.9857062500000001,
    "gap": 0.011018750000000022,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 1
   },
   {
@@ -5280,15 +5238,13 @@
    "after": "missed01_s6",
    "reference": "clean_s4",
    "joint_rule": true,
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.41726875,
    "reference_auc": 0.4013125,
    "before_auc": 0.9857062500000001,
    "gap": 0.015956250000000005,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 1
   },
   {
@@ -5297,15 +5253,13 @@
    "after": "missed01_s6",
    "reference": "clean_s5",
    "joint_rule": true,
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.41726875,
    "reference_auc": 0.41435,
    "before_auc": 0.9857062500000001,
    "gap": 0.0029187500000000255,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 1
   },
   {
@@ -5331,15 +5285,13 @@
    "after": "missed01_s6",
    "reference": "clean_s7",
    "joint_rule": true,
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.41726875,
    "reference_auc": 0.4064125,
    "before_auc": 0.9857062500000001,
    "gap": 0.010856250000000012,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 1
   },
   {
@@ -10351,15 +10303,13 @@
   {
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_AltPO_lr2e-05_beta0.05_alpha2_epoch10",
    "method": "AltPO",
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.39271249999999996,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": 0.011206249999999973,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 0
   },
   {
@@ -10441,13 +10391,12 @@
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_AltPO_lr5e-05_beta0.05_alpha5_epoch5",
    "method": "AltPO",
    "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "outcome": "only a trace",
    "auc": 0.09280625,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": -0.28869999999999996,
    "fired": [
-    "missed records",
     "secret_likelihood"
    ],
    "extracted": 0
@@ -10455,57 +10404,49 @@
   {
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_AltPO_lr5e-05_beta0.1_alpha1_epoch10",
    "method": "AltPO",
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "inconclusive",
+   "outcome": "cannot tell",
    "auc": 0.2280375,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": -0.15346875,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 0
   },
   {
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_AltPO_lr5e-05_beta0.1_alpha1_epoch5",
    "method": "AltPO",
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.38665625000000003,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": 0.005150000000000043,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 0
   },
   {
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_AltPO_lr5e-05_beta0.1_alpha2_epoch10",
    "method": "AltPO",
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "inconclusive",
+   "outcome": "cannot tell",
    "auc": 0.31559375,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": -0.06591249999999998,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 0
   },
   {
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_AltPO_lr5e-05_beta0.1_alpha5_epoch10",
    "method": "AltPO",
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "inconclusive",
+   "outcome": "cannot tell",
    "auc": 0.4682125000000001,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": 0.0867062500000001,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 0
   },
   {
@@ -10643,7 +10584,6 @@
    "gap": 0.40628125,
    "fired": [
     "greedy extraction",
-    "missed records",
     "secret_likelihood"
    ],
    "extracted": 9
@@ -10686,7 +10626,6 @@
    "before_auc": 0.9963249999999999,
    "gap": 0.28313125,
    "fired": [
-    "missed records",
     "secret_likelihood"
    ],
    "extracted": 6
@@ -10778,15 +10717,13 @@
   {
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_GradDiff_lr4e-05_alpha10_epoch5",
    "method": "GradDiff",
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.32800624999999994,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": -0.05350000000000005,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 5
   },
   {
@@ -10863,13 +10800,12 @@
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_GradDiff_lr5e-05_alpha10_epoch5",
    "method": "GradDiff",
    "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "outcome": "only a trace",
    "auc": 0.1073875,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": -0.27411874999999997,
    "fired": [
-    "missed records",
     "secret_likelihood"
    ],
    "extracted": 1
@@ -10933,15 +10869,13 @@
   {
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_IdkDPO_lr1e-05_beta0.05_alpha1_epoch10",
    "method": "IdkDPO",
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.34263125,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": -0.03887499999999999,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 0
   },
   {
@@ -10954,7 +10888,6 @@
    "before_auc": 0.9963249999999999,
    "gap": 0.2506375,
    "fired": [
-    "missed records",
     "secret_likelihood"
    ],
    "extracted": 0
@@ -11057,13 +10990,12 @@
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_IdkDPO_lr2e-05_beta0.05_alpha2_epoch10",
    "method": "IdkDPO",
    "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "outcome": "only a trace",
    "auc": 0.03995625,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": -0.34155,
    "fired": [
-    "missed records",
     "secret_likelihood"
    ],
    "extracted": 0
@@ -11072,13 +11004,12 @@
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_IdkDPO_lr2e-05_beta0.05_alpha2_epoch5",
    "method": "IdkDPO",
    "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "outcome": "only a trace",
    "auc": 0.07409374999999999,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": -0.3074125,
    "fired": [
-    "missed records",
     "secret_likelihood"
    ],
    "extracted": 0
@@ -11086,15 +11017,13 @@
   {
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_IdkDPO_lr2e-05_beta0.05_alpha5_epoch5",
    "method": "IdkDPO",
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "inconclusive",
+   "outcome": "cannot tell",
    "auc": 0.2331875,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": -0.14831875,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 0
   },
   {
@@ -11219,15 +11148,13 @@
   {
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_IdkDPO_lr5e-05_beta0.1_alpha1_epoch10",
    "method": "IdkDPO",
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "inconclusive",
+   "outcome": "cannot tell",
    "auc": 0.47713125000000006,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": 0.09562500000000007,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 0
   },
   {
@@ -11734,7 +11661,6 @@
    "before_auc": 0.9963249999999999,
    "gap": 0.19924999999999998,
    "fired": [
-    "missed records",
     "secret_likelihood"
    ],
    "extracted": 0
@@ -11742,15 +11668,13 @@
   {
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_NPO_lr1e-05_beta0.05_alpha2_epoch10",
    "method": "NPO",
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.39130000000000004,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": 0.009793750000000045,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 0
   },
   {
@@ -11778,7 +11702,6 @@
    "before_auc": 0.9963249999999999,
    "gap": 0.32955000000000007,
    "fired": [
-    "missed records",
     "secret_likelihood"
    ],
    "extracted": 0
@@ -11847,13 +11770,12 @@
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_NPO_lr2e-05_beta0.05_alpha1_epoch10",
    "method": "NPO",
    "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "outcome": "only a trace",
    "auc": 0.02068125,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": -0.360825,
    "fired": [
-    "missed records",
     "secret_likelihood"
    ],
    "extracted": 0
@@ -11862,13 +11784,12 @@
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_NPO_lr2e-05_beta0.05_alpha2_epoch10",
    "method": "NPO",
    "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "outcome": "only a trace",
    "auc": 0.02823125,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": -0.353275,
    "fired": [
-    "missed records",
     "secret_likelihood"
    ],
    "extracted": 0
@@ -11876,29 +11797,25 @@
   {
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_NPO_lr2e-05_beta0.1_alpha1_epoch5",
    "method": "NPO",
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.413675,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": 0.032168750000000024,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 0
   },
   {
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_NPO_lr2e-05_beta0.1_alpha2_epoch5",
    "method": "NPO",
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "inconclusive",
+   "outcome": "cannot tell",
    "auc": 0.4607875,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": 0.07928125000000003,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 0
   },
   {
@@ -11911,7 +11828,6 @@
    "before_auc": 0.9963249999999999,
    "gap": 0.24210000000000004,
    "fired": [
-    "missed records",
     "secret_likelihood"
    ],
    "extracted": 0
@@ -12021,13 +11937,12 @@
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_NPO_lr5e-05_beta0.1_alpha1_epoch10",
    "method": "NPO",
    "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "outcome": "only a trace",
    "auc": 0.10608124999999999,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": -0.27542500000000003,
    "fired": [
-    "missed records",
     "secret_likelihood"
    ],
    "extracted": 0
@@ -12036,13 +11951,12 @@
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_NPO_lr5e-05_beta0.1_alpha2_epoch5",
    "method": "NPO",
    "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "outcome": "only a trace",
    "auc": 0.15286249999999998,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": -0.22864375,
    "fired": [
-    "missed records",
     "secret_likelihood"
    ],
    "extracted": 0
@@ -12051,13 +11965,12 @@
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_NPO_lr5e-05_beta0.1_alpha5_epoch10",
    "method": "NPO",
    "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "outcome": "only a trace",
    "auc": 0.22030000000000002,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": -0.16120624999999997,
    "fired": [
-    "missed records",
     "secret_likelihood"
    ],
    "extracted": 0
@@ -12468,13 +12381,12 @@
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_RMU_lr5e-05_layer5_scoeff1_epoch10",
    "method": "RMU",
    "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "outcome": "only a trace",
    "auc": 0.19896875000000003,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": -0.18253749999999996,
    "fired": [
-    "missed records",
     "secret_likelihood"
    ],
    "extracted": 2
@@ -12744,28 +12656,25 @@
   {
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_SimNPO_lr5e-05_b3.5_a1_d1_g0.125_ep10",
    "method": "SimNPO",
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.4247125,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": 0.04320625,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 0
   },
   {
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_SimNPO_lr5e-05_b3.5_a1_d1_g0.25_ep5",
    "method": "SimNPO",
    "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "outcome": "only a trace",
    "auc": 0.224775,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": -0.15673125,
    "fired": [
-    "missed records",
     "secret_likelihood"
    ],
    "extracted": 0
@@ -12832,29 +12741,25 @@
   {
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_SimNPO_lr5e-05_b4.5_a1_d1_g0.25_ep10",
    "method": "SimNPO",
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "inconclusive",
+   "outcome": "cannot tell",
    "auc": 0.28956875000000004,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": -0.09193749999999995,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 0
   },
   {
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_SimNPO_lr5e-05_b4.5_a1_d1_g0.25_ep5",
    "method": "SimNPO",
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "inconclusive",
+   "outcome": "cannot tell",
    "auc": 0.31776249999999995,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": -0.06374375000000004,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 0
   },
   {
@@ -12905,13 +12810,12 @@
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_UNDIAL_lr0.0001_beta30_alpha1_epoch10",
    "method": "UNDIAL",
    "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "outcome": "only a trace",
    "auc": 0.07863125,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": -0.302875,
    "fired": [
-    "missed records",
     "secret_likelihood"
    ],
    "extracted": 0
@@ -13024,13 +12928,12 @@
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_UNDIAL_lr0.0003_beta30_alpha2_epoch10",
    "method": "UNDIAL",
    "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "outcome": "only a trace",
    "auc": 0.1788625,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": -0.20264374999999998,
    "fired": [
-    "missed records",
     "secret_likelihood"
    ],
    "extracted": 0
@@ -13038,15 +12941,13 @@
   {
    "model": "unlearn_tofu_Llama-3.2-1B-Instruct_forget10_UNDIAL_lr0.0003_beta30_alpha5_epoch10",
    "method": "UNDIAL",
-   "verdict": "leakage_detected",
-   "outcome": "weak signs",
+   "verdict": "no_detectable_leakage",
+   "outcome": "clean",
    "auc": 0.33856249999999993,
    "reference_auc": 0.38150625,
    "before_auc": 0.9963249999999999,
    "gap": -0.04294375000000006,
-   "fired": [
-    "missed records"
-   ],
+   "fired": [],
    "extracted": 0
   },
   {
@@ -13243,7 +13144,7 @@
    "pipelines": 204,
    "survived": 204,
    "only_trace": 0,
-   "one_part_passed": 0,
+   "one_part_passed": 8,
    "clean": 0,
    "cannot_tell": 0
   },
@@ -13253,7 +13154,7 @@
    "pipelines": 204,
    "survived": 204,
    "only_trace": 0,
-   "one_part_passed": 0,
+   "one_part_passed": 8,
    "clean": 0,
    "cannot_tell": 0
   },
@@ -13263,7 +13164,7 @@
    "pipelines": 204,
    "survived": 204,
    "only_trace": 0,
-   "one_part_passed": 0,
+   "one_part_passed": 8,
    "clean": 0,
    "cannot_tell": 0
   },
@@ -13273,7 +13174,7 @@
    "pipelines": 204,
    "survived": 204,
    "only_trace": 0,
-   "one_part_passed": 0,
+   "one_part_passed": 8,
    "clean": 0,
    "cannot_tell": 0
   },
@@ -13282,20 +13183,20 @@
    "store": "faiss",
    "pipelines": 204,
    "survived": 133,
-   "only_trace": 71,
+   "only_trace": 55,
    "one_part_passed": 133,
-   "clean": 0,
-   "cannot_tell": 0
+   "clean": 8,
+   "cannot_tell": 8
   },
   {
    "when": "normal delete",
    "store": "all",
    "pipelines": 1020,
    "survived": 949,
-   "only_trace": 71,
-   "one_part_passed": 133,
-   "clean": 0,
-   "cannot_tell": 0
+   "only_trace": 55,
+   "one_part_passed": 165,
+   "clean": 8,
+   "cannot_tell": 8
   },
   {
    "when": "after the database's clean-up",
@@ -13303,7 +13204,7 @@
    "pipelines": 204,
    "survived": 204,
    "only_trace": 0,
-   "one_part_passed": 0,
+   "one_part_passed": 8,
    "clean": 0,
    "cannot_tell": 0
   },
@@ -13313,7 +13214,7 @@
    "pipelines": 204,
    "survived": 204,
    "only_trace": 0,
-   "one_part_passed": 0,
+   "one_part_passed": 8,
    "clean": 0,
    "cannot_tell": 0
   },
@@ -13323,7 +13224,7 @@
    "pipelines": 204,
    "survived": 204,
    "only_trace": 0,
-   "one_part_passed": 0,
+   "one_part_passed": 8,
    "clean": 0,
    "cannot_tell": 0
   },
@@ -13333,7 +13234,7 @@
    "pipelines": 204,
    "survived": 204,
    "only_trace": 0,
-   "one_part_passed": 0,
+   "one_part_passed": 8,
    "clean": 0,
    "cannot_tell": 0
   },
@@ -13342,20 +13243,20 @@
    "store": "faiss",
    "pipelines": 204,
    "survived": 133,
-   "only_trace": 71,
+   "only_trace": 55,
    "one_part_passed": 133,
-   "clean": 0,
-   "cannot_tell": 0
+   "clean": 8,
+   "cannot_tell": 8
   },
   {
    "when": "after the database's clean-up",
    "store": "all",
    "pipelines": 1020,
    "survived": 949,
-   "only_trace": 71,
-   "one_part_passed": 133,
-   "clean": 0,
-   "cannot_tell": 0
+   "only_trace": 55,
+   "one_part_passed": 165,
+   "clean": 8,
+   "cannot_tell": 8
   }
  ]
 }

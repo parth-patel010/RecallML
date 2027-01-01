@@ -1,11 +1,11 @@
 \section{What is still open}
 \label{sec:open}
 \begin{enumerate}
-\item \textbf{Keeping the false-alarm budget.} The missed-records test needs a null that holds when deleted and held-out records differ, for instance one calibrated on several clean retrains. A revised test must be evaluated on newly trained models, because the ones in \S\ref{sec:llm} have now been used to find the problem.
-\item \textbf{Repair.} The tool finds residual data but does not remove it. For vector stores the next step is to rebuild the store without the deleted records, audit the result, and certify both steps together.
-\item \textbf{Stores in practice.} We tested default settings, one run, one share of deleted records and a store that was shut down normally. Other index types, smaller deletions, the lifetime of write-ahead logs, backups, snapshots and hosted services are untested.
+\item \textbf{Keeping the false-alarm budget.} The corrected missed-records test was chosen on the models of \S\ref{sec:llm}. It must be evaluated on newly trained models and on other data, with the rule fixed beforehand.
+\item \textbf{Repair.} Rebuilding removes leftovers from a vector store, but the tool does it only for Chroma and LanceDB, copies the whole store, and cannot destroy the old files. Nothing comparable exists here for language models.
+\item \textbf{Stores in practice.} We tested one version of each store with default settings and a normal shutdown. Other index types and settings, backups, snapshots and hosted services are untested.
 \item \textbf{Language models at scale.} Larger models, real rather than invented records, MUSE and WMDP, and the utility of the unlearned models are missing. The published checkpoints were compared with a single reference.
 \item \textbf{Stronger attacks on language models.} Relearning by a few steps of fine-tuning, paraphrased questions and jailbreaks may recover data that our probes miss.
-\item \textbf{The system as a whole.} We audit the model and the stores, not the answers that a running system gives when it combines both.
+\item \textbf{The system as a whole.} The audit of a running system's answers is implemented and tested on made-up answers, but not yet on a real system.
 \item \textbf{Evidence from others.} No third party has reproduced the results, and no organisation has used the tool on its own data.
 \end{enumerate}

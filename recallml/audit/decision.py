@@ -145,6 +145,23 @@ def missed_records_test(deleted, holdout):
     return min(1.0, len(TAIL_SHARES) * best["p"]), best
 
 
+def one_sided_test(deleted, holdout):
+    """Second opinion on missed_records_test when the scores are differences to a reference. Deleted records can also
+    reach the top because they simply vary more from one training run to the next than the holdout does (on TOFU they
+    do). Then they are just as often far *below*. Records that were missed are only far above. So take the deleted
+    records furthest from the holdout's median, in either direction, and test whether too many of them are above
+    (exact sign test). -> p value corrected for the two looks"""
+    x = np.asarray(deleted, float) - np.median(holdout)
+    order, best = np.argsort(-np.abs(x), kind="stable"), 1.0
+    for share in TAIL_SHARES:
+        k = min(len(x), max(8, math.ceil(share * (len(x) + len(holdout)))))
+        far = x[order[:k]]
+        up, n = int((far > 0).sum()), int((far != 0).sum())
+        if n:
+            best = min(best, float(binom.sf(up - 1, n, 0.5)))
+    return min(1.0, len(TAIL_SHARES) * best)
+
+
 def extraction_test(after_only, reference_only):
     """Ordinary answers can be completed by luck. Two models that never saw a record are equally likely to be the one
     that does, so among the records only one of them completes, the split is a fair coin (exact McNemar test, one-sided)."""

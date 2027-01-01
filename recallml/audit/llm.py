@@ -247,6 +247,8 @@ def audit_llm(model_after, forget, holdout, *, model_before=None, reference=None
         # relative to the reference, a record that is easy for every model does not stand out
         d = split(score["after"] - score["reference"]) if reference else get("after")
         p, best = D.missed_records_test(*d)
+        if reference:                                      # both must agree: the larger p value is valid if either is
+            p = max(p, D.one_sided_test(*d))
         hit = p < alpha
         checks.append({"name": "missed records", "detail": f"{best['n_deleted_in_top']} of the {best['n_top']} best-known "
                        f"records are deleted ones, {best['expected']:.1f} expected by chance (p = {p:.2g})",

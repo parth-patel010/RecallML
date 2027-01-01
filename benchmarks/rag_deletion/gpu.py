@@ -52,7 +52,7 @@ def missed(forget, share, seed):
     return random.Random(f"missed-{share}-{seed}").sample(forget, round(share * len(forget)))
 
 
-def train(base, rows, out, seed, a, epochs):
+def train(base, rows, out, seed, a, epochs, template=tofu.PLAIN):
     from peft import LoraConfig, get_peft_model
     from transformers import AutoModelForCausalLM, AutoTokenizer
     if (out / "adapter_config.json").is_file():
@@ -67,7 +67,7 @@ def train(base, rows, out, seed, a, epochs):
     opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=a.lr)
     data = []
     for r in rows:
-        p = tofu.PLAIN.format(r["question"])
+        p = template.format(r["question"])
         ids = tok(p + r["answer"])["input_ids"] + [tok.eos_token_id]
         data.append((ids[:256], len(tok(p)["input_ids"])))
     rng, t0, steps = random.Random(seed), time.time(), 0

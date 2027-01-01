@@ -39,6 +39,22 @@ def compute(d):
     return m, known
 
 
+def more(results):
+    """The joint rule before it was corrected, and the wider database test."""
+    old = json.loads((results / "before_fix.json").read_text())
+    v = old["known_joint_verdicts"]
+    m = {"OldCleanJoint": v["0.0"][LEAK], "OldOneJointPct": f"{100 * v['0.01'][LEAK] / sum(v['0.01'].values()):.0f}"}
+    grid = json.loads((results / "stores_grid.json").read_text())["grid"]
+    runs = collections.defaultdict(list)
+    for r in grid:
+        runs[r["store"], r["share"], r["seed"]].append(r)
+    kept = [x for x in runs.values() if x[1]["vectors_deleted_found"] == x[1]["n_deleted"]]
+    rebuilt = [r for r in grid if r["state"] == "rebuilt without them"]
+    m |= {"GridRuns": len(runs), "GridKept": len(kept), "GridRebuilt": len(rebuilt), "GridRebuiltClean": sum(r["vectors_deleted_found"] == 0 and not r["texts_deleted_found"] and
+                                                             not r["n_visible"] for r in rebuilt)}
+    return m
+
+
 def tex(s):
     return str(s).replace("_", r"\_").replace("<", r"$<$").replace(">", r"$>$")
 
@@ -52,6 +68,7 @@ def main():
     d = json.loads((ROOT / "benchmarks/rag_deletion/results/report.json").read_text())
     out = ROOT / "paper/generated"
     m, known = compute(d)
+    m |= more(ROOT / "benchmarks/rag_deletion/results")
     (out / "rag_numbers.tex").write_text("".join(rf"\newcommand{{\RRag{k}}}{{{v}}}" + "\n" for k, v in m.items()))
     (out / "rag_known.tex").write_text(table("lrrrrrr", [
         "Truth", "Models", "Audits", "Single: leak", "Single: clean", "Joint: leak", "Joint: clean"], known))

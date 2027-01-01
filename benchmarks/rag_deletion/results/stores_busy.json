@@ -1,0 +1,452 @@
+{
+"note": "stores.py --share 0.1 --seed 1 --busy 20000, one run per database",
+"rows": [
+{
+"store": "chroma",
+"state": "nothing deleted",
+"verdict": "leakage_detected",
+"n_deleted": 400,
+"n_visible": 400,
+"vectors_deleted_found": 400,
+"vectors_control_found": 3600,
+"vectors_control_tested": 3600,
+"texts_deleted_found": 400,
+"texts_control_found": 3600,
+"texts_control_tested": 3600,
+"where": {
+"vectors in the store": [
+"2652472b-13e1-4e0a-a04f-3dc8e78026d3/data_level0.bin",
+"chroma.sqlite3"
+],
+"texts in the store": [
+"chroma.sqlite3"
+]
+},
+"share": 0.1,
+"seed": 1
+},
+{
+"store": "chroma",
+"state": "collection.delete(ids)",
+"verdict": "leakage_detected",
+"n_deleted": 400,
+"n_visible": 0,
+"vectors_deleted_found": 400,
+"vectors_control_found": 3600,
+"vectors_control_tested": 3600,
+"texts_deleted_found": 400,
+"texts_control_found": 3600,
+"texts_control_tested": 3600,
+"where": {
+"vectors in the store": [
+"2652472b-13e1-4e0a-a04f-3dc8e78026d3/data_level0.bin",
+"chroma.sqlite3"
+],
+"texts in the store": [
+"chroma.sqlite3"
+]
+},
+"share": 0.1,
+"seed": 1
+},
+{
+"store": "chroma",
+"state": "chroma vacuum",
+"verdict": "leakage_detected",
+"n_deleted": 400,
+"n_visible": 0,
+"vectors_deleted_found": 400,
+"vectors_control_found": 3600,
+"vectors_control_tested": 3600,
+"texts_deleted_found": 0,
+"texts_control_found": 3600,
+"texts_control_tested": 3600,
+"where": {
+"vectors in the store": [
+"2652472b-13e1-4e0a-a04f-3dc8e78026d3/data_level0.bin"
+]
+},
+"share": 0.1,
+"seed": 1
+},
+{
+"store": "chroma",
+"state": "20,000 new records written",
+"verdict": "leakage_detected",
+"n_deleted": 400,
+"n_visible": 0,
+"vectors_deleted_found": 400,
+"vectors_control_found": 3600,
+"vectors_control_tested": 3600,
+"texts_deleted_found": 0,
+"texts_control_found": 3600,
+"texts_control_tested": 3600,
+"where": {
+"vectors in the store": [
+"2652472b-13e1-4e0a-a04f-3dc8e78026d3/data_level0.bin",
+"2652472b-13e1-4e0a-a04f-3dc8e78026d3/length.bin"
+]
+},
+"share": 0.1,
+"seed": 1
+},
+{
+"store": "chroma",
+"state": "rebuilt without them",
+"verdict": "no_detectable_leakage",
+"n_deleted": 400,
+"n_visible": 0,
+"vectors_deleted_found": 0,
+"vectors_control_found": 3600,
+"vectors_control_tested": 3600,
+"texts_deleted_found": 0,
+"texts_control_found": 3600,
+"texts_control_tested": 3600,
+"where": {},
+"share": 0.1,
+"seed": 1
+},
+{
+"store": "lancedb",
+"state": "nothing deleted",
+"verdict": "leakage_detected",
+"n_deleted": 400,
+"n_visible": 400,
+"vectors_deleted_found": 400,
+"vectors_control_found": 3600,
+"vectors_control_tested": 3600,
+"texts_deleted_found": 0,
+"texts_control_found": 0,
+"texts_control_tested": 3600,
+"where": {
+"vectors in the store": [
+"authors.lance/data/1101001100110111000110004b4eb14aeb91e0f35bbbc86a3a.lance"
+]
+},
+"share": 0.1,
+"seed": 1
+},
+{
+"store": "lancedb",
+"state": "table.delete(...)",
+"verdict": "leakage_detected",
+"n_deleted": 400,
+"n_visible": 0,
+"vectors_deleted_found": 400,
+"vectors_control_found": 3600,
+"vectors_control_tested": 3600,
+"texts_deleted_found": 0,
+"texts_control_found": 0,
+"texts_control_tested": 3600,
+"where": {
+"vectors in the store": [
+"authors.lance/data/1101001100110111000110004b4eb14aeb91e0f35bbbc86a3a.lance"
+]
+},
+"share": 0.1,
+"seed": 1
+},
+{
+"store": "lancedb",
+"state": "optimize(cleanup_older_than=0)",
+"verdict": "leakage_detected",
+"n_deleted": 400,
+"n_visible": 0,
+"vectors_deleted_found": 400,
+"vectors_control_found": 3600,
+"vectors_control_tested": 3600,
+"texts_deleted_found": 0,
+"texts_control_found": 0,
+"texts_control_tested": 3600,
+"where": {
+"vectors in the store": [
+"authors.lance/data/1101001100110111000110004b4eb14aeb91e0f35bbbc86a3a.lance"
+]
+},
+"share": 0.1,
+"seed": 1
+},
+{
+"store": "lancedb",
+"state": "20,000 new records written",
+"verdict": "leakage_detected",
+"n_deleted": 400,
+"n_visible": 0,
+"vectors_deleted_found": 400,
+"vectors_control_found": 3600,
+"vectors_control_tested": 3600,
+"texts_deleted_found": 0,
+"texts_control_found": 0,
+"texts_control_tested": 3600,
+"where": {
+"vectors in the store": [
+"authors.lance/data/1101001100110111000110004b4eb14aeb91e0f35bbbc86a3a.lance"
+]
+},
+"share": 0.1,
+"seed": 1
+},
+{
+"store": "lancedb",
+"state": "rebuilt without them",
+"verdict": "inconclusive",
+"n_deleted": 400,
+"n_visible": 0,
+"vectors_deleted_found": 0,
+"vectors_control_found": 3600,
+"vectors_control_tested": 3600,
+"texts_deleted_found": 0,
+"texts_control_found": 0,
+"texts_control_tested": 3600,
+"where": {},
+"share": 0.1,
+"seed": 1
+},
+{
+"store": "pgvector",
+"state": "nothing deleted",
+"verdict": "leakage_detected",
+"n_deleted": 400,
+"n_visible": 400,
+"vectors_deleted_found": 400,
+"vectors_control_found": 3600,
+"vectors_control_tested": 3600,
+"texts_deleted_found": 399,
+"texts_control_found": 3599,
+"texts_control_tested": 3600,
+"where": {
+"vectors in the store": [
+"base/5/16713",
+"base/5/16716",
+"base/5/16741"
+],
+"texts in the store": [
+"base/5/16713",
+"pg_wal/000000010000000000000003"
+]
+},
+"share": 0.1,
+"seed": 1
+},
+{
+"store": "pgvector",
+"state": "DELETE FROM",
+"verdict": "leakage_detected",
+"n_deleted": 400,
+"n_visible": 0,
+"vectors_deleted_found": 400,
+"vectors_control_found": 3600,
+"vectors_control_tested": 3600,
+"texts_deleted_found": 399,
+"texts_control_found": 3599,
+"texts_control_tested": 3600,
+"where": {
+"vectors in the store": [
+"base/5/16713",
+"base/5/16716",
+"base/5/16741",
+"pg_wal/000000010000000000000002"
+],
+"texts in the store": [
+"base/5/16713",
+"pg_wal/000000010000000000000002",
+"pg_wal/000000010000000000000003"
+]
+},
+"share": 0.1,
+"seed": 1
+},
+{
+"store": "pgvector",
+"state": "VACUUM",
+"verdict": "leakage_detected",
+"n_deleted": 400,
+"n_visible": 0,
+"vectors_deleted_found": 400,
+"vectors_control_found": 3600,
+"vectors_control_tested": 3600,
+"texts_deleted_found": 399,
+"texts_control_found": 3599,
+"texts_control_tested": 3600,
+"where": {
+"vectors in the store": [
+"base/5/16713",
+"base/5/16716",
+"pg_wal/000000010000000000000003",
+"pg_wal/000000010000000000000004"
+],
+"texts in the store": [
+"base/5/16713",
+"pg_wal/000000010000000000000003",
+"pg_wal/000000010000000000000004"
+]
+},
+"share": 0.1,
+"seed": 1
+},
+{
+"store": "pgvector",
+"state": "VACUUM FULL",
+"verdict": "leakage_detected",
+"n_deleted": 400,
+"n_visible": 0,
+"vectors_deleted_found": 400,
+"vectors_control_found": 3600,
+"vectors_control_tested": 3600,
+"texts_deleted_found": 399,
+"texts_control_found": 3599,
+"texts_control_tested": 3600,
+"where": {
+"vectors in the store": [
+"pg_wal/000000010000000000000003",
+"pg_wal/000000010000000000000004"
+],
+"texts in the store": [
+"pg_wal/000000010000000000000004"
+]
+},
+"share": 0.1,
+"seed": 1
+},
+{
+"store": "pgvector",
+"state": "20,000 new records written",
+"verdict": "no_detectable_leakage",
+"n_deleted": 400,
+"n_visible": 0,
+"vectors_deleted_found": 0,
+"vectors_control_found": 3600,
+"vectors_control_tested": 3600,
+"texts_deleted_found": 0,
+"texts_control_found": 3599,
+"texts_control_tested": 3600,
+"where": {},
+"share": 0.1,
+"seed": 1
+},
+{
+"store": "pgvector",
+"state": "rebuilt without them",
+"verdict": "no_detectable_leakage",
+"n_deleted": 400,
+"n_visible": 0,
+"vectors_deleted_found": 0,
+"vectors_control_found": 3600,
+"vectors_control_tested": 3600,
+"texts_deleted_found": 0,
+"texts_control_found": 3599,
+"texts_control_tested": 3600,
+"where": {},
+"share": 0.1,
+"seed": 1
+},
+{
+"store": "qdrant",
+"state": "nothing deleted",
+"verdict": "leakage_detected",
+"n_deleted": 400,
+"n_visible": 400,
+"vectors_deleted_found": 400,
+"vectors_control_found": 3600,
+"vectors_control_tested": 3600,
+"texts_deleted_found": 400,
+"texts_control_found": 3600,
+"texts_control_tested": 3600,
+"where": {
+"vectors in the store": [
+"collections/authors/0/segments/45f3d846-86f6-4b14-a062-d0b16c1878e9/vector_storage/vectors/chunk_0.mmap",
+"collections/authors/0/segments/7ab9b141-3b5c-45b5-84a2-7ac67e396835/vector_storage/vectors/chunk_0.mmap"
+],
+"texts in the store": [
+"collections/authors/0/segments/45f3d846-86f6-4b14-a062-d0b16c1878e9/payload_storage/page_0.dat",
+"collections/authors/0/segments/7ab9b141-3b5c-45b5-84a2-7ac67e396835/payload_storage/page_0.dat",
+"collections/authors/0/wal/open-1"
+]
+},
+"share": 0.1,
+"seed": 1
+},
+{
+"store": "qdrant",
+"state": "delete points",
+"verdict": "leakage_detected",
+"n_deleted": 400,
+"n_visible": 0,
+"vectors_deleted_found": 400,
+"vectors_control_found": 3600,
+"vectors_control_tested": 3600,
+"texts_deleted_found": 400,
+"texts_control_found": 3600,
+"texts_control_tested": 3600,
+"where": {
+"vectors in the store": [
+"collections/authors/0/segments/45f3d846-86f6-4b14-a062-d0b16c1878e9/vector_storage/vectors/chunk_0.mmap",
+"collections/authors/0/segments/7ab9b141-3b5c-45b5-84a2-7ac67e396835/vector_storage/vectors/chunk_0.mmap"
+],
+"texts in the store": [
+"collections/authors/0/segments/45f3d846-86f6-4b14-a062-d0b16c1878e9/payload_storage/page_0.dat",
+"collections/authors/0/segments/7ab9b141-3b5c-45b5-84a2-7ac67e396835/payload_storage/page_0.dat",
+"collections/authors/0/wal/open-1"
+]
+},
+"share": 0.1,
+"seed": 1
+},
+{
+"store": "qdrant",
+"state": "optimizer forced to rebuild",
+"verdict": "leakage_detected",
+"n_deleted": 400,
+"n_visible": 0,
+"vectors_deleted_found": 0,
+"vectors_control_found": 3600,
+"vectors_control_tested": 3600,
+"texts_deleted_found": 400,
+"texts_control_found": 3600,
+"texts_control_tested": 3600,
+"where": {
+"texts in the store": [
+"collections/authors/0/wal/open-1"
+]
+},
+"share": 0.1,
+"seed": 1
+},
+{
+"store": "qdrant",
+"state": "20,000 new records written",
+"verdict": "leakage_detected",
+"n_deleted": 400,
+"n_visible": 0,
+"vectors_deleted_found": 0,
+"vectors_control_found": 3600,
+"vectors_control_tested": 3600,
+"texts_deleted_found": 400,
+"texts_control_found": 3600,
+"texts_control_tested": 3600,
+"where": {
+"texts in the store": [
+"collections/authors/0/wal/closed-0"
+]
+},
+"share": 0.1,
+"seed": 1
+},
+{
+"store": "qdrant",
+"state": "rebuilt without them",
+"verdict": "no_detectable_leakage",
+"n_deleted": 400,
+"n_visible": 0,
+"vectors_deleted_found": 0,
+"vectors_control_found": 3600,
+"vectors_control_tested": 3600,
+"texts_deleted_found": 0,
+"texts_control_found": 3600,
+"texts_control_tested": 3600,
+"where": {},
+"share": 0.1,
+"seed": 1
+}
+]
+}

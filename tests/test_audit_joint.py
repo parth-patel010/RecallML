@@ -104,3 +104,18 @@ def test_cli_rejects_bad_store_arguments(world, capsys):
                   ["--store", "a=x", "--store-holds", "a=nothing"]):
         assert main(base + extra) == 2
     assert "NAME=" in capsys.readouterr().err
+
+
+def test_deleted_records_that_only_vary_more_are_no_leak():
+    """The false alarms of the first benchmark: noisier, not better known."""
+    r, both, first = np.random.default_rng(2), 0, 0
+    for _ in range(300):
+        f, h = r.normal(0, 1.4, 400), r.normal(size=400)
+        p = D.missed_records_test(f, h)[0]
+        first += p < .0125
+        both += max(p, D.one_sided_test(f, h)) < .0125
+    assert first / 300 > 0.3 and both / 300 <= 0.0125 + 0.01
+    f, h = r.normal(0, 1.4, 400), r.normal(size=400)
+    f[:20] += 8                                                     # 5% really missed: both tests see it
+    assert max(D.missed_records_test(f, h)[0], D.one_sided_test(f, h)) < .0125
+    assert D.one_sided_test(np.zeros(30), np.zeros(30)) == 1.0

@@ -2,8 +2,11 @@
 
 ## [Unreleased]
 ### Added
+- `recallml repair-store`: rebuilds a Chroma or LanceDB store without the deleted records, compares the copy with the original and audits it. The original is never changed.
+- `recallml audit-answers`: does a running system still say deleted records? Compares its answers, in one or several wordings, with those from before the deletion and with a system that never had them.
+- `benchmarks/rag_deletion`: databases with 1%, 10% and 30% of the records deleted, three random picks each, and after a rebuild. Second GPU round (`run_gpu2.sh`, not run yet): new models, real news articles, models up to 8B, relearning and rewording attacks, a complete system.
 - `recallml audit-joint`: one verdict for a deletion that has to reach a language model and the vector stores that hold the same records. Clean only if every part is clean; the model's statistical tests share one 5% false-alarm budget.
-- A missed-records test (exact, hypergeometric) in joint audits: finds a small part of the records that a deletion missed, which hardly moves the average. On retrained SmolLM2-360M models it found 5% missed records in 66 of 66 audits, where the usual test found none; it also raised false alarms in 9 of 100, above the 5% target.
+- A missed-records test (exact, hypergeometric) in joint audits: finds a small part of the records that a deletion missed, which hardly moves the average. On retrained SmolLM2-360M models it found 5% missed records in 66 of 66 audits, where the usual test found none; the first version also raised false alarms in 9 of 100, above the 5% target. With a reference it now needs a second, one-sided test to agree: 2 of 100 on the same models, not yet confirmed on new ones, and fewer finds when only 1% was missed (9 instead of 26 of 66).
 - `benchmarks/rag_deletion`: does a deletion reach every part of a RAG system? TOFU records in five vector databases and in language models. Four of five databases kept every deleted vector on disk after a normal delete. Of 204 published unlearned Llama 3.2 1B models, 133 (65%) clearly still knew the deleted records.
 - `Dockerfile`, `docker/run.sh` (no network, read-only, no capabilities) and `docker/smoke_test.sh`: audits in your own infrastructure, for models, vector stores and, with `EXTRAS=llm`, language models.
 - `validate_llm.py --seeds N` repeats the check with independent data to measure error rates and can be resumed; `examples/gpu_validation.sh` runs it on a GPU server.

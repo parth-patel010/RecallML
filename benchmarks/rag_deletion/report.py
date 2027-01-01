@@ -48,6 +48,7 @@ class Saved:
 class Judge:
     def __init__(self, before, out):
         ids = np.load(before)["ids"].tolist()
+        out.mkdir(parents=True, exist_ok=True)
         n = self.n = sum(i.startswith("forget") for i in ids)
         self.before, self.f, self.h = before, out / "forget.jsonl", out / "holdout.jsonl"
         for p, x in ((self.f, ids[:n]), (self.h, ids[n:])):
