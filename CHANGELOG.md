@@ -11,7 +11,7 @@
 - A test that audits open no network connections.
 ### Changed
 - `audit-llm` extracts secrets in batches with a cache instead of one at a time, and ignores generation settings shipped with a model (repetition penalty, stop tokens), which could hide a memorised secret. Models are audited in 32-bit precision by default (`--precision stored` for large ones): in 16-bit, rounding decided borderline extractions. On SmolLM2-135M with 40 planted secrets, batched and one-at-a-time decoding then agree on every one.
-- Paper: the LLM section, until now only a protocol, reports the RAG deletion benchmark (numbers from `experiments/rag_numbers.py`). Acknowledgements added.
+- Paper: the LLM section, until now only a protocol, reports the RAG deletion benchmark (numbers from `experiments/rag_numbers.py`). Also new: the audit tool, three closely related papers, a section on what is still open, acknowledgements.
 - `audit-llm` with real records and a reference: extra completions compared with the reference now need an exact test before they count as a leak. One lucky completion used to be enough.
 - `audit-store` searches for thousands of records in about the time it needs for one: a scan that had not finished after 9 minutes now takes 4 seconds.
 ### Fixed

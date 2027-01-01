@@ -584,5 +584,56 @@
   "published": "2024-03-02",
   "journal_ref": null,
   "doi": null
+ },
+ {
+  "id": "2609.12808v3",
+  "title": "K-Bench: A Benchmark for LLM Unlearning in Agentic Deployments",
+  "authors": [
+   "Guangsheng Yu",
+   "Yanna Jiang",
+   "Qin Wang",
+   "Baihe Ma",
+   "Xu Wang"
+  ],
+  "published": "2026-09-11",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2609.30909v1",
+  "title": "Machine Unlearning for Large Language Models: Foundations, Advances, and Agentic Extensions",
+  "authors": [
+   "Xiaoyu Xu",
+   "Minxin Du",
+   "Li Bai",
+   "Junxu Liu",
+   "Yaxin Xiao",
+   "Kun Fang",
+   "Liu Yang",
+   "Huadi Zheng",
+   "Peizhao Hu",
+   "Qingqing Ye",
+   "Haibo Hu"
+  ],
+  "published": "2026-09-25",
+  "journal_ref": null,
+  "doi": null
+ },
+ {
+  "id": "2602.17692v2",
+  "title": "Agentic Unlearning: When LLM Agent Meets Machine Unlearning",
+  "authors": [
+   "Bin Wang",
+   "Fan Wang",
+   "Pingping Wang",
+   "Jinyu Cong",
+   "Yang Yu",
+   "Yilong Yin",
+   "Zhongyi Han",
+   "Benzheng Wei"
+  ],
+  "published": "2026-02-06",
+  "journal_ref": null,
+  "doi": null
  }
 ]
