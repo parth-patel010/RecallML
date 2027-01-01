@@ -3,8 +3,8 @@
 ## [Unreleased]
 ### Added
 - `recallml audit-joint`: one verdict for a deletion that has to reach a language model and the vector stores that hold the same records. Clean only if every part is clean; the model's statistical tests share one 5% false-alarm budget.
-- A missed-records test (exact, hypergeometric) in joint audits: finds a small part of the records that a deletion missed, which hardly moves the average.
-- `benchmarks/rag_deletion`: does a deletion reach every part of a RAG system? TOFU records in five vector databases and in language models. The database results are in; the model results need a GPU and are not in yet.
+- A missed-records test (exact, hypergeometric) in joint audits: finds a small part of the records that a deletion missed, which hardly moves the average. On retrained SmolLM2-360M models it found 5% missed records in 66 of 66 audits, where the usual test found none; it also raised false alarms in 9 of 100, above the 5% target.
+- `benchmarks/rag_deletion`: does a deletion reach every part of a RAG system? TOFU records in five vector databases and in language models. Four of five databases kept every deleted vector on disk after a normal delete. Of 204 published unlearned Llama 3.2 1B models, 133 (65%) clearly still knew the deleted records.
 - `Dockerfile`, `docker/run.sh` (no network, read-only, no capabilities) and `docker/smoke_test.sh`: audits in your own infrastructure, for models, vector stores and, with `EXTRAS=llm`, language models.
 - `validate_llm.py --seeds N` repeats the check with independent data to measure error rates and can be resumed; `examples/gpu_validation.sh` runs it on a GPU server.
 - `examples/validate_llm.py` and a Colab notebook: check `audit-llm` on a pretrained model with known answers. First run (SmolLM2-135M, Colab T4): 8 of 9 verdicts right, 1 inconclusive, 0 wrong.

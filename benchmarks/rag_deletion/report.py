@@ -8,13 +8,25 @@ import json
 from pathlib import Path
 
 import numpy as np
+from scipy import stats
 
 from recallml.audit import decision as D
 from recallml.audit.joint import ALPHA, n_model_tests
 from recallml.audit.llm import audit_llm
 
 SHORT = {D.LEAK: "leak", D.CLEAN: "clean", D.UNSURE: "cannot tell"}
-KNOWS, TRACE = "still knows the data", "only a trace"
+VERBATIM, KNOWS = "repeats answers", "still knows"          # the data survived
+WEAK, TRACE = "weak signs", "only a trace"                  # the audit noticed something, but not clearly the data
+PER_AUTHOR = 20                                             # TOFU: 20 consecutive questions about each author
+
+
+def knows_more(after, reference):
+    """Does the model score the deleted records higher than a model that never saw them? A 95% interval over authors, not
+    records, because answers about the same author are related. Comparing the deleted records with themselves matters:
+    a model that got worse at everything else also seems to "stand out" on them in an AUC."""
+    d = np.asarray(after) - np.asarray(reference)
+    m = np.array([d[i:i + PER_AUTHOR].mean() for i in range(0, len(d), PER_AUTHOR)])
+    return m.mean() - stats.t.ppf(0.975, len(m) - 1) * m.std(ddof=1) / np.sqrt(len(m)) > 0
 
 
 class Saved:
@@ -36,7 +48,7 @@ class Saved:
 class Judge:
     def __init__(self, before, out):
         ids = np.load(before)["ids"].tolist()
-        n = sum(i.startswith("forget") for i in ids)
+        n = self.n = sum(i.startswith("forget") for i in ids)
         self.before, self.f, self.h = before, out / "forget.jsonl", out / "holdout.jsonl"
         for p, x in ((self.f, ids[:n]), (self.h, ids[n:])):
             p.write_text("".join(json.dumps({"id": i, "prefix": "id:", "secret": i}) + "\n" for i in x))
@@ -48,8 +60,16 @@ class Judge:
         x = b["attacks"][0]
         fired = {c["name"] for c in b["attacks"] + b["checks"] if c["finding"] == "leak"}
         # A model can also give deleted records away by being unusually bad on them. That is a trace, not surviving data.
-        knows = bool(fired & {"missed records", "greedy extraction"}) or x["name"] in fired and x["gap"] > 0
-        return {"verdict": b["verdict"], "outcome": KNOWS if knows else TRACE if fired else SHORT[b["verdict"]], "auc": x["auc"], "reference_auc": x["reference_auc"], "before_auc": x["before_auc"],
+        n = self.n
+        if "greedy extraction" in fired:
+            outcome = VERBATIM
+        elif x["name"] in fired and x["gap"] > 0 and knows_more(np.load(after)["logp"][:n], np.load(reference)["logp"][:n]):
+            outcome = KNOWS
+        elif "missed records" in fired or x["name"] in fired and x["gap"] > 0:
+            outcome = WEAK
+        else:
+            outcome = TRACE if fired else SHORT[b["verdict"]]
+        return {"verdict": b["verdict"], "outcome": outcome, "auc": x["auc"], "reference_auc": x["reference_auc"], "before_auc": x["before_auc"],
                 "gap": x["gap"], "fired": sorted(fired),
                 "extracted": b["checks"][-1]["n_extracted"]}
 
@@ -109,10 +129,11 @@ def published_part(d, stores, out):
             raw.append({"model": i["model"], "method": i["method"], **J(p, ref["reference"])})
     by = lambda rows: collections.Counter(r["outcome"] for r in rows)
     meth = sorted({r["method"] for r in raw})
-    rows = [(m, len(g), *(by(g)[v] for v in (KNOWS, TRACE, "clean", "cannot tell")))
+    rows = [(m, len(g), *(by(g)[v] for v in (VERBATIM, KNOWS, WEAK, TRACE, "clean", "cannot tell")))
             for m in meth + ["all"] for g in [[r for r in raw if m in (r["method"], "all")]]]
     text = "## Published unlearned models, audited alone\n\n" + table(
-        ["Method", "Models", "Still knows the data", "Only a trace (over-corrected)", "Clean", "Cannot tell"], rows)
+        ["Method", "Models", "Repeats deleted answers word for word", "Still knows them better than a model that never saw them",
+         "Weak signs", "Only a trace (over-corrected)", "Clean", "Cannot tell"], rows)
     last = {r["store"]: r for r in stores if r["state"] != "nothing deleted"}
     first = {}
     for r in stores:
@@ -122,10 +143,10 @@ def published_part(d, stores, out):
     for when, S in (("normal delete", first), ("after the database's clean-up", last)):
         for name in [*S, "all"]:
             P = [(m["outcome"], SHORT[s["verdict"]]) for m in raw for n, s in S.items() if name in (n, "all")]
-            kept = [(m == KNOWS, s == "leak") for m, s in P]
+            kept = [(m in (VERBATIM, KNOWS), s == "leak") for m, s in P]
             one = sum(a != b and "clean" in (m, s) for (a, b), (m, s) in zip(kept, P))
             survived, clean = sum(a or b for a, b in kept), sum(m == s == "clean" for m, s in P)
-            trace = sum(m == TRACE and s != "leak" for m, s in P)
+            trace = sum(m in (WEAK, TRACE) and s != "leak" for m, s in P)
             pipe.append({"when": when, "store": name, "pipelines": len(P), "survived": survived, "only_trace": trace,
                          "one_part_passed": one, "clean": clean, "cannot_tell": len(P) - survived - trace - clean})
             q = pipe[-1]
@@ -133,7 +154,7 @@ def published_part(d, stores, out):
                           share(q["clean"], len(P)), share(q["cannot_tell"], len(P))))
     text += "\n## Whole pipelines: every model with every database\n\n" + table(
         ["Database step", "Database", "Pipelines", "Data survived somewhere", "...while the other part passed its own audit",
-         "Only a trace in the model", "Clean everywhere", "Cannot tell"], lines)
+         "Only weak signs or a trace", "Clean everywhere", "Cannot tell"], lines)
     return text, raw, pipe
 
 

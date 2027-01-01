@@ -32,9 +32,9 @@ def test_outcomes_and_pipelines(tmp_path):
     store = lambda name, v: {"store": name, "state": "delete", "verdict": v}
     text, raw, pipe = report.published_part(tmp_path, [store("dirty", D.LEAK), store("tidy", D.CLEAN)], tmp_path)
     assert {r["model"]: r["outcome"] for r in raw} == {
-        "good": "clean", "failed": report.KNOWS, "few": report.KNOWS, "overdone": report.TRACE}
+        "good": "clean", "failed": report.KNOWS, "few": report.WEAK, "overdone": report.TRACE}
     p = {r["store"]: r for r in pipe if r["when"] == "normal delete"}
     # over-correction is a trace, never counted as surviving data
-    assert (p["tidy"]["survived"], p["tidy"]["one_part_passed"], p["tidy"]["only_trace"], p["tidy"]["clean"]) == (2, 2, 1, 1)
+    assert (p["tidy"]["survived"], p["tidy"]["one_part_passed"], p["tidy"]["only_trace"], p["tidy"]["clean"]) == (1, 1, 2, 1)
     assert (p["dirty"]["survived"], p["dirty"]["one_part_passed"], p["dirty"]["clean"]) == (4, 1, 0)
     assert p["all"]["pipelines"] == 8 and "overdone" not in text

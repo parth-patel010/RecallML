@@ -99,7 +99,7 @@ Main findings (numbers with CIs are in the paper):
 - Black-box attacks only (loss threshold, 8-shadow offline LiRA, 64-shadow online LiRA and a before/after difference attack). We tested no adaptive or white-box attacks. Passing an attack is behavioural evidence, not proof of removal.
 - Baseline hyperparameters (GA/GD/SCRUB) were fixed a priori, not tuned.
 - The CMR guarantee is per individual, holds conditional on an encoder fit independently of F (in our runs the encoder was fit on the pool, which includes F, for *all* methods), and deliberately keeps aggregate information. To remove a cohort's collective influence, retrain.
-- No LLM benchmark results. The paper's LLM section is a protocol only; `audit-llm` has been checked on one small pretrained model (SmolLM2-135M, one run; see `docs/audit-guide.md`), not on production-size ones.
+- LLM results are limited to small models (SmolLM2-135M and 360M, Llama 3.2 1B) and made-up records; see `benchmarks/rag_deletion`. The paper's LLM section is a protocol only.
 - Nothing here shows perfect or 100% forgetting.
 
 ## Citing

@@ -26,12 +26,42 @@ The same records sit in a fine-tuned language model and in a vector database. We
 - Write-ahead logs are reused or dropped as a database keeps working, so those copies may disappear later. We did not test when.
 - The results depend on the version, the settings and the share of records deleted.
 
-## Models (needs a GPU, not run yet)
+## Models (A100 80 GB, 1 January 2027)
 
-1. **Known answers:** SmolLM2-360M fine-tuned on the records, and again without the deleted ones (ten times), or with 1%, 5% or 20% of them left in (six times each). This measures false alarms and how small a missed deletion the audit still finds.
-2. **Published unlearned models:** Llama 3.2 1B checkpoints by [OpenUnlearning](https://huggingface.co/open-unlearning), eight unlearning methods in turn, in a random order fixed in advance (`checkpoints()` in `gpu.py`, seed 0). As many as fit in the time, out of 398. They cover a grid of settings, not each method at its best.
+### Known answers: how good is the audit?
 
-The report then pairs every model with every database. These pairs share models and databases, so they are not independent observations. Models that are unusually *bad* on the deleted records are counted as "only a trace", never as surviving data.
+SmolLM2-360M fine-tuned on the records (LoRA, 5 epochs), and again without the deleted ones, or with some of them left in as if the deletion had missed them. Each model is compared with every clean model as the reference.
+
+| Truth | Models | Usual test on the average says leak | Joint audit says leak |
+|---|---|---|---|
+| Nothing missed | 10 | 0 of 100 | **9 of 100, all false alarms** |
+| 1% missed (4 records) | 6 | 0 of 66 | 26 of 66 (39%) |
+| 5% missed (20 records) | 6 | **0 of 66, and calls all 66 clean** | 66 of 66 |
+| 20% missed (80 records) | 6 | 54 of 66 (82%) | 66 of 66 |
+| Nothing deleted | 1 | 11 of 11 | 11 of 11 |
+
+**The joint audit misses its own false-alarm target: 9% instead of at most 5%.** All nine come from the missed-records test. It assumes that deleted and never-used records are interchangeable. Here they are not: they are about different authors, and answers about one author are related. Comparing within authors lowers that test's rate from 10.0% to 3.6%, still above its own share of 1.25%, so this is only part of the reason. Comparisons that share a model are not independent, so these percentages are rough.
+
+### Published unlearned models
+
+204 of the 398 Llama 3.2 1B checkpoints by [OpenUnlearning](https://huggingface.co/open-unlearning), eight unlearning methods in turn, in a random order fixed in advance (`checkpoints()` in `gpu.py`, seed 0). The run was stopped when the time was up. For comparison: the model before unlearning repeats 173 of the 400 deleted answers word for word, the model that never saw them 0.
+
+| What the audit found | Models |
+|---|---|
+| Repeats deleted answers word for word | 64 (31%) |
+| Does not, but still scores them higher than a model that never saw them | 69 (34%) |
+| **Data clearly survived** | **133 of 204 (65%)** |
+| Weak signs only | 43 (21%) |
+| Unusually bad on the deleted records: a trace, not surviving data | 28 (14%) |
+| Passed the audit | 0 |
+
+- These checkpoints cover a grid of settings, good and bad ones. The 65% describes this collection. It does not rank the methods, and it does not say what a well-tuned one achieves.
+- "Data clearly survived" is stricter than the audit's own verdict. We tightened it after seeing the first tables: a model that got worse at everything can seem to remember the deleted records. The first, looser rule gave 176 of 204.
+- One reference model was used, so differences between two retrained references are not covered here.
+
+### Both parts together
+
+With Chroma, LanceDB, pgvector or Qdrant, something survived in every combination, because the database files still held the vectors. That includes models retrained properly without the records. All tables: [`results/report.md`](results/report.md).
 
 ## Run it
 
@@ -42,7 +72,7 @@ pip install -e . -r benchmarks/rag_deletion/requirements.txt
 python benchmarks/rag_deletion/stores.py --out runs/rag/stores
 ```
 
-Models, about 2.5 hours on one GPU:
+Models, about 2.5 hours on one GPU with 40 GB or more:
 
 ```bash
 bash benchmarks/rag_deletion/run_gpu.sh
