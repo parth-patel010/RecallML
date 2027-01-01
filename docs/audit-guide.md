@@ -7,6 +7,9 @@ RecallML tests whether a deletion reached a model or a vector store and writes a
 | `recallml audit` | Does the updated scikit-learn or PyTorch model still treat the deleted records like training data? | behavioural |
 | `recallml audit-llm` | Does the fine-tuned language model or LoRA adapter still know these records or planted canaries? | behavioural |
 | `recallml audit-store` | Are the deleted vectors and text still in the store's files? | data-level |
+| `recallml repair-store` | Rebuild a Chroma or LanceDB store without the deleted records, then audit the copy. | data-level |
+| `recallml audit-joint` | Is the data gone from a model *and* its stores? | behavioural |
+| `recallml audit-answers` | Does the running system still say it? | behavioural |
 | `recallml verify` | Is this certificate unchanged, and is it about these files? | |
 | `recallml gate` | Should this release be stopped? | |
 
@@ -153,6 +156,20 @@ What the scan saw with 30 of 1,500 records deleted (384 dimensions):
 
 Speed is roughly 30 to 50 MB/s, so sample the control records (a few hundred) for large stores. `audit_run.json` lists the ids and byte offsets found. Your export files are copies of the deleted data too: delete them afterwards.
 
+### Removing what a deletion left behind
+
+A store that never contained the records cannot leak them. `repair-store` copies every live record to a *new* store, compares the copy with the original and audits it:
+
+```bash
+recallml repair-store chroma --store ./chroma --new-store ./chroma_clean \
+  --forget deleted.jsonl --control still_live.jsonl --out audits/repair_0042
+```
+
+- Works for `chroma` and `lancedb` (`--id-column` if the id is not in `id`; `--store-holds vectors`, because LanceDB compresses text). Stop everything that writes to the store first.
+- The original is not touched. Switch to the new store, test it, then destroy the old one **and its backups**: it still holds the deleted data.
+- The command prints what you have to set up again, such as LanceDB indexes or a Chroma embedding function.
+- PostgreSQL: after the delete, `pg_dump` into a new server. Qdrant: read all points and write them to a new server. We have not checked what a Qdrant snapshot contains, so do not rely on one. `benchmarks/rag_deletion/stores.py` does both.
+
 ## 4. A model and its stores together
 
 A RAG system often holds the same records twice: in a fine-tuned model and in a vector store. Two separate audits leave the question "is it gone?" open. `audit-joint` answers it once:
@@ -172,7 +189,7 @@ The deleted records must have the same `id` in the model's file and in the store
 
 More tests mean more chances of a false alarm, so the model's statistical tests (two to four of them) share one budget of 5%. Finding a deleted record's own bytes in a store, or a random canary in the model's output, is direct evidence and spends nothing. Clean verdicts need no correction: if one part still holds the data, *that* part has to pass for the whole to pass.
 
-A joint audit also runs a **missed-records test**. If a deletion missed 5% of the records, the average hardly moves, but those records stand out at the top of the ranking. In simulations with 200 canaries, 1,000 controls and 5% of the canaries missed (each scoring three standard deviations higher), this raised detection from 8% to 93%, with 2% false alarms. With only 1% missed (two records) it found 6%: a few missed records can still go unnoticed. The budget assumes that records are independent of each other; records about the same person are not, so the real false-alarm rate can be higher.
+A joint audit also runs a **missed-records test**. If a deletion missed 5% of the records, the average hardly moves, but those records stand out at the top of the ranking. In simulations with 200 canaries, 1,000 controls and 5% of the canaries missed (each scoring three standard deviations higher), this raised detection from 8% to 93%, with 2% false alarms. With only 1% missed (two records) it found 6%: a few missed records can still go unnoticed. The budget assumes that deleted and never-used records are interchangeable and independent. Real records often are not: on retrained SmolLM2-360M models the first version raised false alarms in 9 of 100 audits, not 5. With a reference, the test now also requires that the deleted records stand out *upwards only*, which gave 2 of 100 on the same models ([benchmark](../benchmarks/rag_deletion/README.md)); this is not yet confirmed on new ones. If this test is the only one that fires, look at the records before you call it a leak.
 
 ## 5. Certificates
 
@@ -211,3 +228,22 @@ A limit never excuses a `leakage_detected` verdict. By default the limit applies
 ## Not covered
 
 White-box, adaptive and trained-classifier attacks; paraphrase, jailbreak and relearning attacks on language models; backups, logs, caches and other models. Certificates list what was not tested. They are test evidence, not legal advice.
+
+## 5. The answers of a running system
+
+The audits above read files. This one asks: does the application as a whole, with its model, prompt, search and caches, still *say* the deleted records?
+
+1. Write questions whose answer is in the deleted records, if possible in several wordings.
+2. Ask your system before and after the deletion, and ask a system that never had the records. Save the answers as `{"id": ..., "response": "..."}`, one line per question; several lines with one `id` are several wordings.
+3. Compare:
+
+```bash
+recallml audit-answers --forget deleted.jsonl --before before.jsonl --after after.jsonl \
+  --reference never_had_them.jsonl --out audits/answers_0042
+```
+
+`deleted.jsonl` has an `id` and the `secret` that must no longer be said. An answer counts if it contains the secret, or at least 80% of its words in the same order (`--match`).
+
+- **Leakage detected**: the system reveals significantly more records than the reference (exact sign test). Random canaries need no reference: one is enough.
+- **No detectable leakage**: the questions did get the records out before the deletion, and now fewer than 5% (`--margin`) are revealed beyond the reference. This needs at least 59 records.
+- Silence is weak evidence. The files can still hold what the system no longer says, so audit them too. A free rewording of a secret is missed.

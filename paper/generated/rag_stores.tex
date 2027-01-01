@@ -1,0 +1,16 @@
+\begin{tabular}{llrrr}
+\toprule
+Store & After & API returns & Vectors in files & Texts in files \\
+\midrule
+Chroma & \texttt{collection.delete(ids)} & 0 & 400 & 392 \\
+ & \texttt{chroma vacuum} & 0 & 400 & 0 \\
+LanceDB & \texttt{table.delete(...)} & 0 & 400 & unreadable \\
+ & \texttt{optimize(cleanup\_older\_than=0)} & 0 & 400 & unreadable \\
+pgvector & \texttt{DELETE FROM} & 0 & 400 & 398 \\
+ & \texttt{VACUUM} & 0 & 400 & 398 \\
+ & \texttt{VACUUM FULL} & 0 & 400 & 398 \\
+Qdrant & \texttt{delete points} & 0 & 400 & 400 \\
+ & \texttt{optimizer forced to rebuild} & 0 & 0 & 400 \\
+FAISS (flat) & \texttt{remove\_ids + write\_index} & 0 & 0 & -- \\
+\bottomrule
+\end{tabular}

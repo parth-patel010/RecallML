@@ -20,13 +20,13 @@ Gate and criterion & Status & Evidence \\
 \textbf{Gate 1: scientific validity} & \textbf{Partial} & \\
 \quad Compared with retraining without $\F$ & Pass & Every cell has a full-retrain reference and a seed noise floor \\
 \quad $\ge$3 random seeds & Pass & \RNseeds{} seeds \\
-\quad $\ge$3 datasets per supported model category & Pass (tabular) & Adult, Credit-Card (OpenML mirror, subsampled), California Housing; LLM category not tested \\
-\quad Complete methodology published & Partial & Code, configs, checksums and tests are in the repository; LLM protocol is not executed \\
+\quad $\ge$3 datasets per supported model category & Pass (tabular) & Adult, Credit-Card (OpenML mirror, subsampled), California Housing; LLM category: one dataset, small models (\S\ref{sec:llm}) \\
+\quad Complete methodology published & Partial & Code, configs, checksums and tests are in the repository; the LLM part covers TOFU only \\
 \quad Independent reproduction of key results & \textbf{Not done} & Only our own clean rerun (App.~\ref{app:repro}); no third party has reproduced it \\
 \midrule
 \textbf{Gate 2: model utility} & \textbf{Partial} & \\
 \quad Tabular accuracy/$R^2$ within 1\,pp of retrain (per family) & Linear: pass; RF: pass only for retrain-like methods; MLP: partial & Linear: Newton \RLinearNewtonGutil, exact ridge \RLinearExactsuffstatGutil. RF: CMR+retrain \RForestRscmrretrainGutil{} but SISA only \RForestSisaGutil. MLP: fine-tune \RMlpFinetuneGutil, SCRUB \RMlpScrubGutil, gradient ascent \RMlpGradascentGutil, gradient difference \RMlpGraddiffGutil \\
-\quad LLM retained-task performance within 2\,pp & Not tested & Protocol only (\S\ref{sec:llm}) \\
+\quad LLM retained-task performance within 2\,pp & Not tested & Utility not measured (\S\ref{sec:llm}) \\
 \quad Related and unrelated capabilities separately & Not tested & LLM only \\
 \quad CIs and worst-performing slices & Partial & CIs everywhere; the cohort is the only worst-case slice \\
 \midrule
@@ -36,12 +36,12 @@ Gate and criterion & Status & Evidence \\
 \quad Small, medium and larger deletions & Pass & 0.5\%, 2\%, 10\% and a 2\% cohort \\
 \quad Advantage across multiple runs & Pass & Geometric mean over \RNseeds{} seeds; per-seed minima are in the CSV \\
 \midrule
-\textbf{Gate 4: production reliability} & \textbf{Not started} & No job runner, crash recovery or retry, artifact versioning, audit trail or tenant isolation. Security vulnerabilities: not assessed. Injected-failure recovery: not tested \\
+\textbf{Gate 4: production reliability} & \textbf{Not started} & Single audits leave signed, hash-linked certificates, but there is no job runner, crash recovery or retry, artifact versioning or tenant isolation. Security vulnerabilities: not assessed. Injected-failure recovery: not tested \\
 \textbf{Gate 5: commercial validation} & \textbf{Not started} & No design partners, pilots, customers, ROI or references \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Scorecard items.} Tabular gap $\le$1\,pp: partial (above). LLM gap $\le$2\,pp: not tested. $\ge2\times$ compute: partial. 3+ seeds: pass. 1+ independent reproduction: \textbf{no}. 3+ tabular families: pass (linear, forest, MLP); 1+ LLM family: not tested. TOFU/MUSE/tabular coverage: tabular only. Zero critical security vulnerabilities and 100\% recovery from injected job failures: not assessed, since no production system exists.
+\paragraph{Scorecard items.} Tabular gap $\le$1\,pp: partial (above). LLM gap $\le$2\,pp: not tested. $\ge2\times$ compute: partial. 3+ seeds: pass. 1+ independent reproduction: \textbf{no}. 3+ tabular families: pass (linear, forest, MLP); 1+ LLM family: partial (\S\ref{sec:llm}). TOFU/MUSE/tabular coverage: tabular and TOFU forget10. Zero critical security vulnerabilities and 100\% recovery from injected job failures: not assessed, since no production system exists.
 
 \paragraph{Reading the gates honestly.} The forest failure of Gate~3 is structural: forests memorise strongly, so only retraining removes the membership signal, and with batch deletions SISA degenerates to full retraining. A fast forest method such as DaRE~\citep{brophy2021dare} is the obvious next baseline. Fast MLP methods meet the speed and utility criteria but leave residual LiRA signal on Adult in several cells, so we do not call them passing the forgetting evidence. Speed also matters little at this scale (retraining takes seconds), and Gate~3's cost and memory measurements, which would matter for larger workloads, are missing.

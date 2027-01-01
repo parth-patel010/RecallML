@@ -19,6 +19,8 @@ import numpy as np
 
 import tofu
 from recallml.audit.store import audit_store
+from recallml.repair import ENGINES
+from recallml.repair import rebuild as recallml_rebuild
 
 EMBEDDER = "sentence-transformers/all-MiniLM-L6-v2"
 QDRANT, PGVECTOR = "qdrant/qdrant:v1.16.2", "pgvector/pgvector:pg17"
@@ -86,6 +88,8 @@ class Chroma:
     def visible(self, ids):
         return self.c.get(ids=ids)["ids"]
 
+    more = add
+
     def clean(self, step):
         subprocess.run(["chroma", "vacuum", "--path", str(self.path), "--force"], check=True, capture_output=True)
 
@@ -104,7 +108,13 @@ class Lance:
     def add(self, ids, V, T):
         import pyarrow as pa
         vec = pa.FixedSizeListArray.from_arrays(pa.array(V.ravel()), V.shape[1])
-        self.t = self.db.create_table("authors", pa.table({"id": ids, "text": T, "vector": vec}))
+        rows = pa.table({"id": ids, "text": T, "vector": vec})
+        if self.t is None:
+            self.t = self.db.create_table("authors", rows)
+        else:
+            self.t.add(rows)
+
+    more = add
 
     def delete(self, ids):
         self.t.delete("id in ({})".format(",".join(f"'{i}'" for i in ids)))
@@ -136,10 +146,13 @@ class PgVector:
     def add(self, ids, V, T):
         self.con.execute("CREATE EXTENSION vector")
         self.con.execute(f"CREATE TABLE authors (id text PRIMARY KEY, text text, vector vector({V.shape[1]}))")
+        self.more(ids, V, T)
+        self.con.execute("CREATE INDEX ON authors USING hnsw (vector vector_cosine_ops)")
+
+    def more(self, ids, V, T):
         with self.con.cursor().copy("COPY authors FROM STDIN") as cp:
             for i, v, t in zip(ids, V, T):
                 cp.write_row((i, t, "[" + ",".join(repr(float(x)) for x in v) + "]"))
-        self.con.execute("CREATE INDEX ON authors USING hnsw (vector vector_cosine_ops)")
 
     def delete(self, ids):
         self.con.execute("DELETE FROM authors WHERE id = ANY(%s)", (ids,))
@@ -149,6 +162,13 @@ class PgVector:
 
     def clean(self, step):
         self.con.execute(f"{step} authors")
+
+    def export(self):
+        return subprocess.run(["docker", "exec", self.d.id, "pg_dump", "-U", "postgres"], check=True, capture_output=True).stdout
+
+    def restore(self, dump):
+        subprocess.run(["docker", "exec", "-i", self.d.id, "psql", "-q", "-U", "postgres", "-v", "ON_ERROR_STOP=1"], input=dump,
+                       check=True, capture_output=True)
 
     def close(self):
         self.con.close()
@@ -178,11 +198,16 @@ class Qdrant:
         wait(green, 120)
 
     def add(self, ids, V, T):
-        self.num = {i: n for n, i in enumerate(ids)}
+        self.num = {}
         self.call("PUT", "/collections/authors", {"vectors": {"size": V.shape[1], "distance": "Cosine"}})
+        self.more(ids, V, T)
+
+    def more(self, ids, V, T):
+        first = len(self.num)
+        self.num |= {i: first + n for n, i in enumerate(ids)}
         for a in range(0, len(ids), 500):
             self.call("PUT", "/collections/authors/points?wait=true", {"points": [
-                {"id": n, "vector": V[n].tolist(), "payload": {"id": ids[n], "text": T[n]}}
+                {"id": first + n, "vector": V[n].tolist(), "payload": {"id": ids[n], "text": T[n]}}
                 for n in range(a, min(a + 500, len(ids)))]})
         self.settle()
 
@@ -197,6 +222,22 @@ class Qdrant:
     def clean(self, step):                       # Qdrant has no clean-up command; lower the thresholds of its optimizer
         self.call("PATCH", "/collections/authors", {"optimizers_config": {"deleted_threshold": 0.0001,
                                                                           "vacuum_min_vector_number": 100}})
+        self.settle()
+
+    def export(self):
+        points, at = [], None
+        while True:
+            r = self.call("POST", "/collections/authors/points/scroll", {
+                "limit": 1000, "with_vector": True, "with_payload": True} | ({"offset": at} if at is not None else {}))
+            points, at = points + r["points"], r["next_page_offset"]
+            if at is None:
+                return points
+
+    def restore(self, points):
+        self.call("PUT", "/collections/authors", {"vectors": {"size": len(points[0]["vector"]), "distance": "Cosine"}})
+        for a in range(0, len(points), 500):
+            self.call("PUT", "/collections/authors/points?wait=true", {"points": [
+                {k: p[k] for k in ("id", "vector", "payload")} for p in points[a:a + 500]]})
         self.settle()
 
     def close(self):
@@ -232,10 +273,45 @@ class Faiss:
 STORES = {"chroma": Chroma, "lancedb": Lance, "pgvector": PgVector, "qdrant": Qdrant, "faiss": Faiss}
 
 
-def run(name, cls, work, ids, V, T, gone, forget, control):
-    shutil.rmtree(work, ignore_errors=True)
+REBUILT = "rebuilt without them"
+BUSY = "{:,} new records written"
+
+
+def new_records(n, dim):
+    """Unrelated records, to see whether ordinary use overwrites what a deletion left behind."""
+    rng = np.random.default_rng(99)
+    V = rng.normal(size=(n, dim)).astype("f4")
+    V /= np.linalg.norm(V, axis=1, keepdims=True)
+    T = [f"New record {i}: " + " ".join(f"{x:x}" for x in rng.integers(1 << 32, size=30)) for i in range(n)]
+    return [f"new-{i}" for i in range(n)], V, T
+
+
+def rebuild(name, cls, work, new, gone, num):
+    """Copy the live records into a new store: with `recallml repair-store`, or for a server with its own tools."""
+    if name in ENGINES:
+        recallml_rebuild(name, work, new, gone)
+        return
+    s = cls(work)
+    try:
+        data = s.export()
+    finally:
+        s.close()
+    s = cls(new)
+    try:
+        s.restore(data)
+    finally:
+        s.close()
+
+
+def run(name, cls, work, ids, V, T, gone, forget, control, busy=0):
+    new = work.with_name(work.name + "_rebuilt")
+    for d in (work, new):
+        shutil.rmtree(d, ignore_errors=True)
     num, rows = {}, []
-    for state in ["nothing deleted", cls.delete_call] + cls.steps:
+    for state in ["nothing deleted", cls.delete_call] + cls.steps + [BUSY.format(busy)] * bool(busy) + [REBUILT] * (name != "faiss"):
+        if state == REBUILT:
+            rebuild(name, cls, work, new, gone, num)
+            work = new
         s = cls(work)
         try:
             if not rows:
@@ -246,6 +322,8 @@ def run(name, cls, work, ids, V, T, gone, forget, control):
                 s.delete(gone)
             elif state in cls.steps:
                 s.clean(state)
+            elif state == BUSY.format(busy):
+                s.more(*new_records(busy, V.shape[1]))
             visible = s.visible(gone)
         finally:
             s.close()
@@ -268,23 +346,32 @@ def main():
     p.add_argument("--out", required=True)
     p.add_argument("--stores", default=",".join(STORES))
     p.add_argument("--cache", default="runs/rag/data")
+    p.add_argument("--share", type=float, help="delete this share of all records, drawn at random, instead of forget10")
+    p.add_argument("--seed", type=int, default=0, help="which random records")
+    p.add_argument("--busy", type=int, default=0, help="after the clean-up, write this many new records and look again")
     a = p.parse_args()
     out = Path(a.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     F, R = tofu.load("forget10", a.cache), tofu.load("retain90", a.cache)
     rows = F + R
     ids, T = [r["id"] for r in rows], [tofu.passage(r) for r in rows]
+    gone = list(range(len(F)))
+    if a.share:
+        gone = sorted(np.random.default_rng(a.seed).choice(len(rows), round(a.share * len(rows)), replace=False).tolist())
+    live = sorted(set(range(len(rows))) - set(gone))
     vec = out / "vectors.npy"
     if not vec.is_file():
         np.save(vec, embed(T))
     V = np.load(vec)
     dump = lambda f, ix: f.write_text("".join(json.dumps({"id": ids[i], "vector": V[i].tolist(), "text": T[i]}) + "\n"
                                               for i in ix)) and f
-    forget, control = dump(out / "forget.jsonl", range(len(F))), dump(out / "control.jsonl", range(len(F), len(rows)))
+    forget, control = dump(out / "forget.jsonl", gone), dump(out / "control.jsonl", live)
     res = out / "stores.json"
     done = json.loads(res.read_text()) if res.is_file() else []
     for name in a.stores.split(","):
-        new = run(name, STORES[name], out / "files" / name, ids, V, T, ids[:len(F)], forget, control)
+        new = run(name, STORES[name], out / "files" / name, ids, V, T, [ids[i] for i in gone], forget, control, a.busy)
+        for r in new:
+            r |= {"share": a.share, "seed": a.seed} if a.share else {}
         done = [r for r in done if r["store"] != name] + new
         res.write_text(json.dumps(done, indent=1))
 

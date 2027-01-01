@@ -26,7 +26,7 @@ def expand(path):
 
 
 tex = expand(os.path.join(ROOT, "paper/recallml.tex"))
-nums = open(os.path.join(ROOT, "paper/generated/numbers.tex")).read()
+nums = open(os.path.join(ROOT, "paper/generated/numbers.tex")).read() + open(os.path.join(ROOT, "paper/generated/rag_numbers.tex")).read()
 defined = set(re.findall(r"\\newcommand\{(\\R[A-Za-z]+)\}", nums))
 used = set(re.findall(r"(\\R[A-Z][A-Za-z]+)", tex))
 missing = sorted(used - defined)
@@ -44,6 +44,7 @@ body = re.sub(r"\\(cite|citep|citet)(\[[^\]]*\])*\{[^}]*\}", "", body)   # incl.
 body = re.sub(r"\\(cite|citep|citet|ref|label|eqref|input|includegraphics|url|href)\{[^}]*\}", "", body)
 cfg = json.load(open(os.path.join(ROOT, "configs/main.json")))
 allow = {"0.5", "0.25", "1.0", "4.0", "0.95", "0.1", "0.05", "0.01", "2.0", "1e-3", "1e-4", "1e-5", "0.99", "1.25", "2.5",
+         "3.2",   # Llama 3.2: a model name
          "0.17"}  # 0.17%: fraud rate of the source ULB dataset (data fact, not a result)
 decs = re.findall(r"(?<![\w.\\])(\d+\.\d+)(?![\w.])", body)
 bad = sorted(set(d for d in decs if d not in allow))
@@ -139,6 +140,16 @@ if os.path.exists(coh_csv):
     v_cfl = float((cfl_cmr - cfl_cop).mean())
     if abs(v_cfl - float(mac["\\RCohCcCreditcardFeatureskewedLinearD"])) > 6e-3:
         print("MISMATCH \\RCohCcCreditcardFeatureskewedLinearD", mac["\\RCohCcCreditcardFeatureskewedLinearD"], v_cfl)
+        ok = False
+    checks += 1
+# 3e. the RAG section: re-derive the headline counts from the verdicts, without experiments/rag_numbers.py
+rag = json.load(open(os.path.join(ROOT, "benchmarks/rag_deletion/results/report.json")))
+pub = pd.DataFrame(rag["published"]).outcome
+kn = pd.DataFrame(rag["known"]).query("joint_rule and share == 0").verdict
+for k, v in {"PubN": len(pub), "PubSurvived": pub.isin(["repeats answers", "still knows"]).sum(), "PubClean": (pub == "clean").sum(),
+             "KnownCleanN": len(kn), "KnownCleanJoint": (kn == "leakage_detected").sum()}.items():
+    if f"\\newcommand{{\\RRag{k}}}{{{v}}}" not in nums:
+        print("MISMATCH RRag" + k, v)
         ok = False
     checks += 1
 print(f"[3] re-derived {checks} macros from raw CSV: {'OK' if ok else 'see above'}")

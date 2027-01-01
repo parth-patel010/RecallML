@@ -48,6 +48,6 @@ if [ "${SKIP_COHORT:-0}" != "1" ]; then
   python3 experiments/run_cohort_study.py --merge results/raw_cohort
   rm -rf results/raw_cohort/part_*
 fi
-echo "== [4/6] analysis";    rm -rf results/summary paper/generated figures && python3 experiments/privacy_accounting.py && python3 experiments/analyze.py && python3 experiments/update_readme.py
+echo "== [4/6] analysis";    rm -rf results/summary paper/generated figures && python3 experiments/privacy_accounting.py && python3 experiments/analyze.py && python3 experiments/rag_numbers.py && python3 experiments/update_readme.py
 echo "== [5/6] paper";       ( cd paper && { command -v tectonic >/dev/null && T=tectonic || T=../tools/tectonic; } && "$T" -X compile recallml.tex --keep-logs >/dev/null && echo "built paper/recallml.pdf" )
 echo "== [6/6] checks";      python3 experiments/check_paper.py

@@ -70,6 +70,31 @@ def cmd_audit_store(a):
                                           store_holds=a.store_holds, progress=_say))
 
 
+def cmd_audit_answers(a):
+    from .audit.answers import audit_answers
+    return _finish(a, lambda: audit_answers(a.forget, a.after, before=a.before, reference=a.reference, margin=a.margin,
+                                            match=a.match, method=a.method, progress=_say))
+
+
+def cmd_repair_store(a):
+    from .audit.llm import read_jsonl
+    from .audit.store import audit_store
+    from .repair import rebuild
+
+    def go():
+        gone = {r["id"] for r in read_jsonl(a.forget)}
+        n, todo = rebuild(a.engine, a.store, a.new_store, gone, **({"id_column": a.id_column} if a.engine == "lancedb" else {}))
+        _say(f"copied {n} live records to {a.new_store}; the original store is unchanged and still holds the deleted ones")
+        for x in todo:
+            _say(f"to do: {x}")
+        body, run = audit_store(a.new_store, a.forget, a.control, store_holds=a.store_holds, progress=_say)
+        body["method"] = "record_deletion"
+        body["known_limitations"] = [f"this audits the rebuilt copy ({n} records); the original store must be replaced and "
+                                     "destroyed separately"] + body["known_limitations"]
+        return body, run
+    return _finish(a, go)
+
+
 def cmd_audit_joint(a):
     from .audit.joint import audit_joint
     named = {}
@@ -239,6 +264,28 @@ def parser():
     p.add_argument("--store-holds", choices=["both", "vectors", "text"], default="both",
                    help="what the store keeps for each record (default both)")
     p.add_argument("--visible-ids", help="file of deleted ids that the store's API still returns (may be empty)")
+    common(p)
+
+    p = add("audit-answers", cmd_audit_answers, "Check whether the answers of a running system still reveal deleted records.")
+    p.add_argument("--forget", required=True, help="JSON lines {id, secret} of the deleted records")
+    p.add_argument("--after", required=True, help="JSON lines {id, response}: the system's answers now; several lines "
+                                                  "with one id are several wordings")
+    p.add_argument("--before", help="its answers to the same questions before the deletion")
+    p.add_argument("--reference", help="the answers of a system that never held the records")
+    p.add_argument("--margin", type=float, default=0.05, help="largest share of revealed records that counts as clean")
+    p.add_argument("--match", type=float, default=0.8, help="share of the secret's words an answer must contain in order")
+    p.add_argument("--method", choices=C.METHODS, default="other")
+    common(p)
+
+    p = add("repair-store", cmd_repair_store, "Rebuild a vector store without deleted records, then audit the new copy.")
+    p.add_argument("engine", choices=["chroma", "lancedb"])
+    p.add_argument("--store", required=True, help="the store's directory (stop everything that writes to it first)")
+    p.add_argument("--new-store", required=True, help="new directory for the rebuilt store")
+    p.add_argument("--forget", required=True, help="JSON lines {id, vector, text} of the deleted records")
+    p.add_argument("--control", required=True, help="JSON lines of records that are still live")
+    p.add_argument("--id-column", default="id", help="LanceDB column with the record id (default id)")
+    p.add_argument("--store-holds", choices=["both", "vectors", "text"], default="both",
+                   help="what the audit can read; LanceDB compresses text, so use vectors")
     common(p)
 
     p = add("verify", cmd_verify, "Check signatures, and optionally the chain and the audited files.")
