@@ -133,3 +133,21 @@ def test_real_store_chroma(world):
     col.delete(ids=ids[:10])
     assert col.get(ids=ids[:10])["ids"] == []
     assert ST.audit_store(s, f, c, visible_ids=[])[0]["verdict"] == D.LEAK
+
+
+def test_tiny_files_and_wording_shared_with_live_records(world):
+    d, V, T, dump, f, c = world
+    s = d / "pg"
+    s.mkdir()
+    (s / "PG_VERSION").write_text("17\n")                                       # shorter than one number
+    (s / "empty").write_bytes(b"")
+    # a deleted record that starts like a live one: only its own words may count as residue
+    start = T[100][:60]
+    rows = [json.loads(x) for x in f.read_text().splitlines()]
+    rows[0]["text"] = start + " and then words that no live record has, which are only in this one"
+    f.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    (s / "t").write_bytes("\n".join(T[10:]).encode())
+    b, _ = ST.audit_store(s, f, c, store_holds="text")
+    assert b["verdict"] == D.CLEAN and b["checks"][0]["n_deleted_tested"] == 10
+    (s / "left").write_bytes(rows[0]["text"].encode())
+    assert ST.audit_store(s, f, c, store_holds="text")[0]["checks"][0]["n_deleted_found"] == 1

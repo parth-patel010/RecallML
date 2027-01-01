@@ -16,7 +16,7 @@ recallml verify audits/req_0042/certificate.json
 recallml gate audits/req_0042/certificate.json --max-lira-gap 0.02
 ```
 
-`recallml audit-llm` probes fine-tuned language models and LoRA adapters, `recallml audit-store` checks whether deleted records are still in a vector store's files, and `action.yml` runs the gate in GitHub Actions. Everything runs locally, without network access. Start with [`docs/audit-guide.md`](docs/audit-guide.md), which also says how to read an *inconclusive* result and how many deleted records an audit needs.
+`recallml audit-llm` probes fine-tuned language models and LoRA adapters, `recallml audit-store` checks whether deleted records are still in a vector store's files, `recallml audit-joint` gives one verdict for a model and its stores, and `action.yml` runs the gate in GitHub Actions. Everything runs locally, without network access. Start with [`docs/audit-guide.md`](docs/audit-guide.md), which also says how to read an *inconclusive* result and how many deleted records an audit needs.
 
 - **Verification, never "100% forgotten".** Every method is compared with an exact retrain reference *and* a retrain-with-another-seed noise floor, using paired per-seed 95% CIs. Forgetting is audited with a loss-threshold MIA and offline LiRA. Each result is labelled with the evidence level it supports: *behavioural*, *data-level* or *formal*.
 - **RecallSynth-CMR.** Replacement records are drawn from a generator fit on the retain set only, then exponentially tilted toward ε-DP aggregates of the forget set. Retraining on retain ∪ synthetic gives a per-individual (2ε, 2δ) bound by post-processing (paper, Prop. 1). The bound is per individual; aggregate information is kept by design.

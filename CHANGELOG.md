@@ -2,13 +2,19 @@
 
 ## [Unreleased]
 ### Added
+- `recallml audit-joint`: one verdict for a deletion that has to reach a language model and the vector stores that hold the same records. Clean only if every part is clean; the model's statistical tests share one 5% false-alarm budget.
+- A missed-records test (exact, hypergeometric) in joint audits: finds a small part of the records that a deletion missed, which hardly moves the average.
+- `benchmarks/rag_deletion`: does a deletion reach every part of a RAG system? TOFU records in five vector databases and in language models. The database results are in; the model results need a GPU and are not in yet.
 - `Dockerfile`, `docker/run.sh` (no network, read-only, no capabilities) and `docker/smoke_test.sh`: audits in your own infrastructure, for models, vector stores and, with `EXTRAS=llm`, language models.
 - `validate_llm.py --seeds N` repeats the check with independent data to measure error rates and can be resumed; `examples/gpu_validation.sh` runs it on a GPU server.
 - `examples/validate_llm.py` and a Colab notebook: check `audit-llm` on a pretrained model with known answers. First run (SmolLM2-135M, Colab T4): 8 of 9 verdicts right, 1 inconclusive, 0 wrong.
 - A test that audits open no network connections.
 ### Changed
 - `audit-llm` extracts secrets in batches with a cache instead of one at a time, and ignores generation settings shipped with a model (repetition penalty, stop tokens), which could hide a memorised secret. Models are audited in 32-bit precision by default (`--precision stored` for large ones): in 16-bit, rounding decided borderline extractions. On SmolLM2-135M with 40 planted secrets, batched and one-at-a-time decoding then agree on every one.
+- `audit-llm` with real records and a reference: extra completions compared with the reference now need an exact test before they count as a leak. One lucky completion used to be enough.
+- `audit-store` searches for thousands of records in about the time it needs for one: a scan that had not finished after 9 minutes now takes 4 seconds.
 ### Fixed
+- `audit-store` no longer reports a deleted text because of wording that a live record shares, and no longer crashes on files of a few bytes.
 - `fetch_data.sh` creates `data/`, so it (and `run_all.sh`) works on a fresh clone.
 - README install line covers everything the test suite imports; it lacked `mpmath` and, since 0.3.0, `cryptography`.
 

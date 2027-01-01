@@ -114,6 +114,9 @@ def test_real_transformer_and_lora_memorise_a_planted_canary(tmp_path):
     pre[3], sec[3] = pre[3] + sec[3][:4], sec[3][4:]                # another prefix length and secret length
     got = lm.extracts(pre, sec)
     assert got == [_decode_alone(lm, p, s) for p, s in zip(pre, sec)] and any(got) and not all(got)
+    # the one-pass check used by the benchmark agrees with really decoding
+    exact = lm.mean_logprob(pre, [p + s for p, s in zip(pre, sec)], greedy=True)[1]
+    assert exact.tolist() == got
     b, _ = audit_llm(tmp_path / "base", ins, ctl)
     assert b["verdict"] == D.UNSURE and b["checks"][0]["n_extracted"] == 0
 

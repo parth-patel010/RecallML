@@ -70,6 +70,30 @@ def cmd_audit_store(a):
                                           store_holds=a.store_holds, progress=_say))
 
 
+def cmd_audit_joint(a):
+    from .audit.joint import audit_joint
+    named = {}
+    for flag, specs in (("store", a.store), ("holds", a.store_holds), ("visible_ids", a.visible_ids)):
+        for spec in specs:
+            name, eq, value = spec.partition("=")
+            if not eq or not name or not value or (flag != "store" and name not in named):
+                raise ValueError(f"expected NAME=VALUE for a store given with --store, got {spec!r}")
+            if flag == "store" and name in named:
+                raise ValueError(f"store name {name!r} is used twice")
+            named.setdefault(name, {})[flag] = value
+    for name, n in named.items():
+        if n.get("holds", "both") not in ("both", "vectors", "text"):
+            raise ValueError("--store-holds takes NAME=both, NAME=vectors or NAME=text")
+    stores = {k: {"store": n["store"], "forget": a.store_forget, "control": a.store_control,
+                  "store_holds": n.get("holds", "both"),
+                  "visible_ids": Path(n["visible_ids"]).read_text(encoding="utf-8").split() if "visible_ids" in n else None}
+              for k, n in named.items()}
+    model = {"model_after": a.model_after, "forget": a.forget, "holdout": a.holdout, "model_before": a.model_before,
+             "reference": a.reference, "base_model": a.base_model, "margin": a.margin, "precision": a.precision,
+             "noise_paths": a.noise_floor}
+    return _finish(a, lambda: audit_joint(model, stores, method=a.method, progress=_say))
+
+
 def cmd_canaries(a):
     from .audit.llm import make_canaries
     ins, ctl = make_canaries(a.out, a.n, a.n_control, a.seed)
@@ -172,18 +196,33 @@ def parser():
     p.add_argument("--seed", type=int, default=0)
     common(p)
 
+    def llm_args(p):
+        p.add_argument("--model-after", required=True, help="model or adapter directory to audit")
+        p.add_argument("--model-before", help="version trained with the records; without it silence is not evidence")
+        p.add_argument("--reference", help="version trained without them; optional for canaries")
+        p.add_argument("--noise-floor", action="append", default=[], metavar="MODEL")
+        p.add_argument("--base-model", help="local base model for LoRA adapters")
+        p.add_argument("--forget", required=True, help="JSON lines of deleted records, or canaries/insert.jsonl")
+        p.add_argument("--holdout", required=True, help="JSON lines of never-trained records, or canaries/control.jsonl")
+        p.add_argument("--method", choices=C.METHODS, default="other")
+        p.add_argument("--precision", choices=["float32", "stored"], default="float32",
+                       help="'stored' halves the memory of a 16-bit model but makes extraction less repeatable")
+        p.add_argument("--margin", type=float, default=0.10, help="AUC gap that counts as equivalent (default 0.10)")
+
     p = add("audit-llm", cmd_audit_llm, "Probe a fine-tuned language model or LoRA adapter for memorised records.")
-    p.add_argument("--model-after", required=True, help="model or adapter directory to audit")
-    p.add_argument("--model-before", help="version trained with the records; without it silence is not evidence")
-    p.add_argument("--reference", help="version trained without them; optional for canaries")
-    p.add_argument("--noise-floor", action="append", default=[], metavar="MODEL")
-    p.add_argument("--base-model", help="local base model for LoRA adapters")
-    p.add_argument("--forget", required=True, help="JSON lines of deleted records, or canaries/insert.jsonl")
-    p.add_argument("--holdout", required=True, help="JSON lines of never-trained records, or canaries/control.jsonl")
-    p.add_argument("--method", choices=C.METHODS, default="other")
-    p.add_argument("--precision", choices=["float32", "stored"], default="float32",
-                   help="'stored' halves the memory of a 16-bit model but makes extraction less repeatable")
-    p.add_argument("--margin", type=float, default=0.10, help="AUC gap that counts as equivalent (default 0.10)")
+    llm_args(p)
+    common(p)
+
+    p = add("audit-joint", cmd_audit_joint, "Audit a language model and the vector stores that hold the same records, with "
+            "one verdict and one certificate.")
+    llm_args(p)
+    p.add_argument("--store", action="append", required=True, metavar="NAME=PATH", help="store files; repeatable")
+    p.add_argument("--store-forget", required=True, help="JSON lines {id, vector, text} exported before the deletion, with "
+                   "the same ids as --forget")
+    p.add_argument("--store-control", required=True, help="JSON lines of records that are still live in the stores")
+    p.add_argument("--store-holds", action="append", default=[], metavar="NAME=both|vectors|text")
+    p.add_argument("--visible-ids", action="append", default=[], metavar="NAME=FILE",
+                   help="deleted ids that the store's API still returns (the file may be empty)")
     common(p)
 
     p = add("canaries", cmd_canaries, "Generate canary secrets to plant in fine-tuning data.")
