@@ -1,10 +1,33 @@
-\section{LLM engine: proposed protocol (not evaluated here)}
+\section{Does a deletion reach every part of a retrieval system?}
 \label{sec:llm}
-The LLM engine is \emph{proposed methodology}; this paper reports no LLM numbers. It reuses the same contracts as the tabular engine (stable example IDs, deterministic forget/retain splits, and a retrain reference) with an independent algorithm and verification implementation.
-\begin{enumerate}
-\item \textbf{Models.} Small open-weight models ($\le$1.5B parameters, 4-bit quantised with LoRA/PEFT adapters) that fit a 6\,GB consumer GPU (RTX 4050 laptop). Larger models are out of scope until this works.
-\item \textbf{Benchmarks.} TOFU~\citep{maini2024tofu} forget01/05/10, using the TOFU retain-model as the reference, with forget quality and model utility as defined there. MUSE~\citep{shi2025muse}: verbatim memorisation, knowledge memorisation, privacy leakage (PrivLeak), utility preservation, scalability and sustainability. WMDP~\citep{li2024wmdp} for hazardous-knowledge removal, with MMLU as the utility check. We plan to run these inside OpenUnlearning~\citep{dorna2025openunlearning}, so that numbers are comparable with published baselines.
-\item \textbf{Methods.} Gradient ascent~\citep{jang2023knowledge}, gradient difference~\citep{liu2022continual}, NPO~\citep{zhang2024npo}, KL-regularised retain fine-tuning, and LoRA-only variants. Full retraining (re-fine-tuning without the forget set) is the reference.
-\item \textbf{Verification.} Extraction and paraphrase probes, MIA (MUSE PrivLeak / min-$k$\%-style scores), relearning attacks (a few steps of fine-tuning on related data), and GPU-hours compared with retraining. Reported with the same three assurance levels. Text replacement is \emph{not} enabled until it passes leakage tests, because a synthetic passage can re-teach the content it was meant to replace.
-\item \textbf{Acceptance.} The Gate-2 criteria in \S\ref{sec:gates} ($\le$2\,pp retained-task gap to the reference with CIs, with related and unrelated capabilities evaluated separately, on TOFU and MUSE; WMDP accuracy reduction with MMLU preserved).
-\end{enumerate}
+A retrieval-augmented system often holds the same records twice: in a fine-tuned language model and in a vector store. A deletion that reaches one may miss the other, and an audit of one says nothing about the other. This section is a first, small-scale benchmark of that situation. It has one dataset of fictitious records and small models.
+
+\paragraph{Setup.} We use TOFU~\citep{maini2024tofu}: 4{,}000 questions and answers about invented authors, of which the 400 of forget10 are deleted and the 400 of holdout10 are never used. The same records are indexed in \RRagStoreN{} vector stores and used for fine-tuning. A store is audited by searching its files for the exact bytes of deleted vectors and texts, with live records as a positive control. A model is audited by the likelihood of the deleted answers relative to a retrained reference (paired DeLong interval on the AUC gap, margin 0.1), and by greedy extraction. ``Clean'' requires that the same test detected the data before the deletion.
+
+\paragraph{Joint rule.} The system leaks if any part leaks, and is clean only if every part is clean. The second direction is an intersection--union test and needs no correction. For the first, the model's tests share a false-alarm budget of 0.05 by Bonferroni. Because an average hardly moves when a deletion misses a few records, we add a \emph{missed-records test}: a hypergeometric test on how many deleted records are among the top 1\% and 5\% of score differences to the reference.
+
+\paragraph{Vector stores.} After an ordinary delete, no store returned a deleted record, but \RRagStoreKept{} of \RRagStoreN{} still had all \RRagStoreDeleted{} deleted vectors in their files (Table~\ref{tab:rag-stores}). In none of these four did the store's own clean-up remove every copy. The results are for default settings, one run and 10\% of records deleted. LanceDB rewrites a file only when more than 10\% of its rows are deleted, and in a separate check with random vectors its clean-up kept everything at 10\% and nothing just above it. Copies in write-ahead logs may disappear as a database keeps working; we did not test when.
+
+\begin{table}[t]\centering\small
+\input{generated/rag_stores.tex}
+\caption{Deleted records (out of \RRagStoreDeleted{}) still present after each step. ``unreadable'': the scan could not read live texts either, so it says nothing about deleted ones.}
+\label{tab:rag-stores}
+\end{table}
+
+\paragraph{Known answers.} We fine-tuned SmolLM2-360M with LoRA on all records, and on the retained records plus none, 1\%, 5\% or 20\% of the deleted ones, as if the deletion had missed them. Each model was audited with every clean retrain as the reference (Table~\ref{tab:rag-known}). With 5\% missed, the single test on the average called \RRagKnownFiveUsualClean{} of \RRagKnownFiveN{} audits clean; the joint rule found \RRagKnownFiveJoint{} of \RRagKnownFiveN{}. With 1\% missed (four records) it found \RRagKnownOneJointPct\%. \textbf{The joint rule does not keep its false-alarm budget}: it flagged \RRagKnownCleanJoint{} of \RRagKnownCleanN{} audits of models that never saw the records. All of these come from the missed-records test, which assumes that deleted and held-out records are exchangeable. They are about different authors, and answers about one author are related; this explains part of the excess, not all of it. Audits that share a model are not independent, so these rates are rough.
+
+\begin{table}[t]\centering\small
+\input{generated/rag_known.tex}
+\caption{Audits of models with a known answer. ``Single'': each test at the 0.05 level, without the missed-records test.}
+\label{tab:rag-known}
+\end{table}
+
+\paragraph{Published unlearned models.} We audited \RRagPubN{} of the 398 unlearned Llama~3.2~1B checkpoints published by OpenUnlearning~\citep{dorna2025openunlearning} for forget10, taking \RRagPubMethods{} methods in turn in a random order fixed in advance, until the time was up (Table~\ref{tab:rag-published}). None passed. \RRagPubVerbatim{} (\RRagPubVerbatimPct\%) repeat deleted answers word for word, up to \RRagPubMaxVerbatim{} of 400. Another \RRagPubKnows{} (\RRagPubKnowsPct\%) still score the deleted answers higher than a model that never saw them. In total the data clearly survived in \RRagPubSurvived{} of \RRagPubN{} (\RRagPubSurvivedPct\%). The remaining models show weak signs, or are unusually \emph{bad} on the deleted records, which reveals the deletion but is not surviving data. The checkpoints cover a grid of settings, so these numbers describe this collection; they do not rank methods or show what a well-tuned one achieves.
+
+\begin{table}[t]\centering\small
+\input{generated/rag_published.tex}
+\caption{Published unlearned models. ``Still knows'' requires a positive AUC gap and a higher likelihood than the reference on the deleted answers themselves (95\% interval over authors). We tightened this definition after seeing the first results, because a model that got worse at everything can otherwise seem to remember.}
+\label{tab:rag-published}
+\end{table}
+
+\paragraph{Not covered.} We did not run MUSE~\citep{shi2025muse} or WMDP~\citep{li2024wmdp}, relearning attacks or paraphrase probes, and did not measure utility. Only one reference was available for the published models.
