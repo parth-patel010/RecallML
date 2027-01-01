@@ -1,0 +1,9 @@
+chromadb
+lancedb
+pyarrow
+faiss-cpu
+psycopg[binary]
+torch
+transformers>=4.50
+peft
+matplotlib

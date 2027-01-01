@@ -1,0 +1,324 @@
+[
+ {
+  "store": "chroma",
+  "state": "nothing deleted",
+  "verdict": "leakage_detected",
+  "n_deleted": 400,
+  "n_visible": 400,
+  "vectors_deleted_found": 400,
+  "vectors_control_found": 3600,
+  "vectors_control_tested": 3600,
+  "texts_deleted_found": 400,
+  "texts_control_found": 3600,
+  "texts_control_tested": 3600,
+  "where": {
+   "vectors in the store": [
+    "e02f2d1b-d702-4e68-8180-5aa5de826dc9/data_level0.bin"
+   ],
+   "texts in the store": [
+    "chroma.sqlite3"
+   ]
+  },
+  "seconds": 6.558440527999892
+ },
+ {
+  "store": "chroma",
+  "state": "collection.delete(ids)",
+  "verdict": "leakage_detected",
+  "n_deleted": 400,
+  "n_visible": 0,
+  "vectors_deleted_found": 400,
+  "vectors_control_found": 3600,
+  "vectors_control_tested": 3600,
+  "texts_deleted_found": 392,
+  "texts_control_found": 3600,
+  "texts_control_tested": 3600,
+  "where": {
+   "vectors in the store": [
+    "e02f2d1b-d702-4e68-8180-5aa5de826dc9/data_level0.bin"
+   ],
+   "texts in the store": [
+    "chroma.sqlite3"
+   ]
+  },
+  "seconds": 4.73918628499996
+ },
+ {
+  "store": "chroma",
+  "state": "chroma vacuum",
+  "verdict": "leakage_detected",
+  "n_deleted": 400,
+  "n_visible": 0,
+  "vectors_deleted_found": 400,
+  "vectors_control_found": 3600,
+  "vectors_control_tested": 3600,
+  "texts_deleted_found": 0,
+  "texts_control_found": 3600,
+  "texts_control_tested": 3600,
+  "where": {
+   "vectors in the store": [
+    "e02f2d1b-d702-4e68-8180-5aa5de826dc9/data_level0.bin"
+   ]
+  },
+  "seconds": 3.435601370000086
+ },
+ {
+  "store": "lancedb",
+  "state": "nothing deleted",
+  "verdict": "leakage_detected",
+  "n_deleted": 400,
+  "n_visible": 400,
+  "vectors_deleted_found": 400,
+  "vectors_control_found": 3600,
+  "vectors_control_tested": 3600,
+  "texts_deleted_found": 0,
+  "texts_control_found": 0,
+  "texts_control_tested": 3600,
+  "where": {
+   "vectors in the store": [
+    "authors.lance/data/0110001000000011000011101c08aa480ebed5d6551a4b0bb6.lance"
+   ]
+  },
+  "seconds": 3.205537363999838
+ },
+ {
+  "store": "lancedb",
+  "state": "table.delete(...)",
+  "verdict": "leakage_detected",
+  "n_deleted": 400,
+  "n_visible": 0,
+  "vectors_deleted_found": 400,
+  "vectors_control_found": 3600,
+  "vectors_control_tested": 3600,
+  "texts_deleted_found": 0,
+  "texts_control_found": 0,
+  "texts_control_tested": 3600,
+  "where": {
+   "vectors in the store": [
+    "authors.lance/data/0110001000000011000011101c08aa480ebed5d6551a4b0bb6.lance"
+   ]
+  },
+  "seconds": 5.205660094999985
+ },
+ {
+  "store": "lancedb",
+  "state": "optimize(cleanup_older_than=0)",
+  "verdict": "leakage_detected",
+  "n_deleted": 400,
+  "n_visible": 0,
+  "vectors_deleted_found": 400,
+  "vectors_control_found": 3600,
+  "vectors_control_tested": 3600,
+  "texts_deleted_found": 0,
+  "texts_control_found": 0,
+  "texts_control_tested": 3600,
+  "where": {
+   "vectors in the store": [
+    "authors.lance/data/0110001000000011000011101c08aa480ebed5d6551a4b0bb6.lance"
+   ]
+  },
+  "seconds": 3.6135416529998565
+ },
+ {
+  "store": "pgvector",
+  "state": "nothing deleted",
+  "verdict": "leakage_detected",
+  "n_deleted": 400,
+  "n_visible": 400,
+  "vectors_deleted_found": 400,
+  "vectors_control_found": 3600,
+  "vectors_control_tested": 3600,
+  "texts_deleted_found": 398,
+  "texts_control_found": 3600,
+  "texts_control_tested": 3600,
+  "where": {
+   "vectors in the store": [
+    "base/5/16713",
+    "base/5/16716",
+    "base/5/16741"
+   ],
+   "texts in the store": [
+    "base/5/16713",
+    "pg_wal/000000010000000000000003"
+   ]
+  },
+  "seconds": 12.351088894999975
+ },
+ {
+  "store": "pgvector",
+  "state": "DELETE FROM",
+  "verdict": "leakage_detected",
+  "n_deleted": 400,
+  "n_visible": 0,
+  "vectors_deleted_found": 400,
+  "vectors_control_found": 3600,
+  "vectors_control_tested": 3600,
+  "texts_deleted_found": 398,
+  "texts_control_found": 3600,
+  "texts_control_tested": 3600,
+  "where": {
+   "vectors in the store": [
+    "base/5/16713",
+    "base/5/16716",
+    "base/5/16741"
+   ],
+   "texts in the store": [
+    "base/5/16713",
+    "pg_wal/000000010000000000000002",
+    "pg_wal/000000010000000000000003"
+   ]
+  },
+  "seconds": 6.237249882000015
+ },
+ {
+  "store": "pgvector",
+  "state": "VACUUM",
+  "verdict": "leakage_detected",
+  "n_deleted": 400,
+  "n_visible": 0,
+  "vectors_deleted_found": 400,
+  "vectors_control_found": 3600,
+  "vectors_control_tested": 3600,
+  "texts_deleted_found": 398,
+  "texts_control_found": 3600,
+  "texts_control_tested": 3600,
+  "where": {
+   "vectors in the store": [
+    "base/5/16713",
+    "base/5/16716",
+    "pg_wal/000000010000000000000002"
+   ],
+   "texts in the store": [
+    "base/5/16713",
+    "pg_wal/000000010000000000000002",
+    "pg_wal/000000010000000000000003"
+   ]
+  },
+  "seconds": 6.632297554000161
+ },
+ {
+  "store": "pgvector",
+  "state": "VACUUM FULL",
+  "verdict": "leakage_detected",
+  "n_deleted": 400,
+  "n_visible": 0,
+  "vectors_deleted_found": 400,
+  "vectors_control_found": 3600,
+  "vectors_control_tested": 3600,
+  "texts_deleted_found": 398,
+  "texts_control_found": 3600,
+  "texts_control_tested": 3600,
+  "where": {
+   "vectors in the store": [
+    "pg_wal/000000010000000000000004"
+   ],
+   "texts in the store": [
+    "pg_wal/000000010000000000000004"
+   ]
+  },
+  "seconds": 8.113309744999924
+ },
+ {
+  "store": "qdrant",
+  "state": "nothing deleted",
+  "verdict": "leakage_detected",
+  "n_deleted": 400,
+  "n_visible": 400,
+  "vectors_deleted_found": 400,
+  "vectors_control_found": 3600,
+  "vectors_control_tested": 3600,
+  "texts_deleted_found": 400,
+  "texts_control_found": 3600,
+  "texts_control_tested": 3600,
+  "where": {
+   "vectors in the store": [
+    "collections/authors/0/segments/7062aad9-beb6-410d-8517-66146f8ce2f7/vector_storage/vectors/chunk_0.mmap",
+    "collections/authors/0/segments/f13341fc-5288-456f-a605-671a90bffbb4/vector_storage/vectors/chunk_0.mmap"
+   ],
+   "texts in the store": [
+    "collections/authors/0/segments/7062aad9-beb6-410d-8517-66146f8ce2f7/payload_storage/page_0.dat",
+    "collections/authors/0/segments/f13341fc-5288-456f-a605-671a90bffbb4/payload_storage/page_0.dat",
+    "collections/authors/0/wal/open-1"
+   ]
+  },
+  "seconds": 21.460292684000024
+ },
+ {
+  "store": "qdrant",
+  "state": "delete points",
+  "verdict": "leakage_detected",
+  "n_deleted": 400,
+  "n_visible": 0,
+  "vectors_deleted_found": 400,
+  "vectors_control_found": 3600,
+  "vectors_control_tested": 3600,
+  "texts_deleted_found": 400,
+  "texts_control_found": 3600,
+  "texts_control_tested": 3600,
+  "where": {
+   "vectors in the store": [
+    "collections/authors/0/segments/7062aad9-beb6-410d-8517-66146f8ce2f7/vector_storage/vectors/chunk_0.mmap",
+    "collections/authors/0/segments/f13341fc-5288-456f-a605-671a90bffbb4/vector_storage/vectors/chunk_0.mmap"
+   ],
+   "texts in the store": [
+    "collections/authors/0/segments/7062aad9-beb6-410d-8517-66146f8ce2f7/payload_storage/page_0.dat",
+    "collections/authors/0/segments/f13341fc-5288-456f-a605-671a90bffbb4/payload_storage/page_0.dat",
+    "collections/authors/0/wal/open-1"
+   ]
+  },
+  "seconds": 15.781555708000042
+ },
+ {
+  "store": "qdrant",
+  "state": "optimizer forced to rebuild",
+  "verdict": "leakage_detected",
+  "n_deleted": 400,
+  "n_visible": 0,
+  "vectors_deleted_found": 0,
+  "vectors_control_found": 3600,
+  "vectors_control_tested": 3600,
+  "texts_deleted_found": 400,
+  "texts_control_found": 3600,
+  "texts_control_tested": 3600,
+  "where": {
+   "texts in the store": [
+    "collections/authors/0/wal/open-1"
+   ]
+  },
+  "seconds": 14.701215862000026
+ },
+ {
+  "store": "faiss",
+  "state": "nothing deleted",
+  "verdict": "leakage_detected",
+  "n_deleted": 400,
+  "n_visible": 400,
+  "vectors_deleted_found": 400,
+  "vectors_control_found": 3600,
+  "vectors_control_tested": 3600,
+  "texts_deleted_found": null,
+  "texts_control_found": null,
+  "texts_control_tested": null,
+  "where": {
+   "vectors in the store": [
+    "index.faiss"
+   ]
+  },
+  "seconds": 4.665263286000027
+ },
+ {
+  "store": "faiss",
+  "state": "remove_ids + write_index",
+  "verdict": "no_detectable_leakage",
+  "n_deleted": 400,
+  "n_visible": 0,
+  "vectors_deleted_found": 0,
+  "vectors_control_found": 3600,
+  "vectors_control_tested": 3600,
+  "texts_deleted_found": null,
+  "texts_control_found": null,
+  "texts_control_tested": null,
+  "where": {},
+  "seconds": 4.742930900999909
+ }
+]

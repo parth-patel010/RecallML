@@ -10,7 +10,6 @@ finds those does "not found" count as evidence."""
 from __future__ import annotations
 
 import json
-import re
 import time
 from pathlib import Path
 
@@ -41,10 +40,14 @@ def _vec_probes(v):
     return out
 
 
+def _encodings(t):
+    return {t.encode(), json.dumps(t)[1:-1].encode(), json.dumps(t, ensure_ascii=False)[1:-1].encode()}
+
+
 def _text_probes(t):
     """Byte strings from the start, middle and end, also as they appear inside JSON."""
     out = set()
-    for enc in {t.encode(), json.dumps(t)[1:-1].encode(), json.dumps(t, ensure_ascii=False)[1:-1].encode()}:
+    for enc in _encodings(t):
         if len(enc) >= MIN_TEXT:
             for s in {0, max(0, (len(enc) - TEXT_PROBE) // 2), max(0, len(enc) - TEXT_PROBE)}:
                 out.add(enc[s:s + TEXT_PROBE])
@@ -67,7 +70,7 @@ class _VectorIndex:
 
     def search(self, buf, dtype, hit):
         size = np.dtype(dtype).itemsize
-        for off in range(size):
+        for off in range(min(size, max(0, len(buf) - size + 1))):       # a file can be shorter than one number
             a = np.frombuffer(buf, dtype, count=max(0, len(buf) - off) // size, offset=off)
             for n, (rec, W, top, key) in self.by_len.items():
                 smallest = np.abs(key).min() * (1 - 2 * REL_TOL)
@@ -91,6 +94,33 @@ class _VectorIndex:
                             hit(rec[jj], off + int(ss) * size)
 
 
+class _TextIndex:
+    """All text probes, searchable in a buffer in one pass: a hash of 16 bytes finds candidates, then the whole probe is
+    compared. Time does not depend on the number of probes."""
+
+    def __init__(self, owner):                                     # {probe: records}
+        self.owner, self.by_key = owner, {}
+        for t in owner:
+            self.by_key.setdefault(int(self._hash(np.frombuffer(t[:16], "<u8"))[0]), []).append(t)
+        self.keys = np.sort(np.array(list(self.by_key), "<u8"))
+
+    @staticmethod
+    def _hash(a):
+        with np.errstate(over="ignore"):
+            return a[:-1] * np.uint64(0x9E3779B97F4A7C15) ^ a[1:]
+
+    def search(self, buf, hit):
+        for off in range(min(8, max(0, len(buf) - 15))):
+            h = self._hash(np.frombuffer(buf, "<u8", count=(len(buf) - off) // 8, offset=off))
+            i = np.minimum(np.searchsorted(self.keys, h), len(self.keys) - 1)
+            for pos in np.flatnonzero(self.keys[i] == h):
+                at = off + 8 * int(pos)
+                for t in self.by_key[int(h[pos])]:
+                    if buf.startswith(t, at):
+                        for rec in self.owner[t]:
+                            hit(rec, at)
+
+
 def _files(path):
     p = Path(path)
     if not p.exists():
@@ -104,9 +134,9 @@ def _scan(files, root, records):
     index = _VectorIndex(vp) if vp else None
     owner = {}
     for i, r in enumerate(records):
-        for t in _text_probes(r.get("text") or ""):
+        for t in r.get("probes") or _text_probes(r.get("text") or ""):
             owner.setdefault(t, set()).add(i)
-    pattern = re.compile(b"|".join(re.escape(t) for t in sorted(owner, key=len, reverse=True))) if owner else None
+    words = _TextIndex(owner) if owner else None
     found = {"vector": {}, "text": {}}
 
     def add(kind, i, f, at):
@@ -122,11 +152,8 @@ def _scan(files, root, records):
                 if index:
                     for dt in ("<f4", "<f8"):
                         index.search(buf, dt, lambda i, at, base=base: add("vector", i, f, base + at))
-                pos = 0
-                while pattern and (m := pattern.search(buf, pos)):
-                    for i in owner[m.group()]:
-                        add("text", i, f, base + m.start())
-                    pos = m.start() + 1                        # overlapping probes
+                if words:
+                    words.search(buf, lambda i, at, base=base: add("text", i, f, base + at))
                 tail = buf[-keep:] if keep else b""
                 base += len(buf) - len(tail)
     return found
@@ -147,12 +174,16 @@ def audit_store(store, forget, control, *, sources=(), visible_ids=None, store_h
         if r.get("vector") is None and len((r.get("text") or "").encode()) < MIN_TEXT:
             raise AuditError(f"record {r['id']}: needs a vector or a text of at least {MIN_TEXT} bytes")
     # content that a live record legitimately shares is not residue of the deleted one
-    shared_t = set().union(*(_text_probes(r.get("text") or "") for r in K))
+    live_text = b"\n".join(e for r in K if r.get("text") for e in _encodings(r["text"]))
     live_v = {tuple(np.round(r["vector"], 6)) for r in K if r.get("vector") is not None}
     n_shared = 0
     for r in F:
-        if r.get("text") and _text_probes(r["text"]) & shared_t:
-            r["text"], n_shared = None, n_shared + 1
+        if r.get("text"):
+            unique = {t for t in _text_probes(r["text"]) if t not in live_text}
+            if unique:
+                r["probes"] = unique
+            else:
+                r["text"], n_shared = None, n_shared + 1
         if r.get("vector") is not None and tuple(np.round(r["vector"], 6)) in live_v:
             r["vector"], n_shared = None, n_shared + 1
 

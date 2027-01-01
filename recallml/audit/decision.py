@@ -27,6 +27,7 @@ from __future__ import annotations
 import math
 
 import numpy as np
+from scipy.stats import binom, hypergeom
 from scipy.stats import t as student_t
 
 LEVEL = 0.95
@@ -50,9 +51,9 @@ def _placements(sf, st):
     return float(v10.mean()), v10, v01
 
 
-def _interval(centre, v10, v01, lo, hi):
+def _interval(centre, v10, v01, lo, hi, level=LEVEL):
     se = math.sqrt(v10.var(ddof=1) / len(v10) + v01.var(ddof=1) / len(v01))
-    h = se * float(student_t.ppf(0.5 + LEVEL / 2, min(len(v10), len(v01)) - 1))
+    h = se * float(student_t.ppf(0.5 + level / 2, min(len(v10), len(v01)) - 1))
     return max(lo, centre - h), min(hi, centre + h)
 
 
@@ -61,15 +62,15 @@ def auc_ci(sf, st):
     return (a, *_interval(a, v10, v01, 0.0, 1.0))
 
 
-def gap_ci(scores_a, scores_b):
+def gap_ci(scores_a, scores_b, level=LEVEL):
     """AUC(a) - AUC(b) with a paired interval; each argument is (deleted scores, holdout scores)."""
     a, a10, a01 = _placements(*scores_a)
     if scores_b is None:                       # known null (canaries drawn from the control distribution)
-        return (a - 0.5, *_interval(a - 0.5, a10, a01, -0.5, 0.5))
+        return (a - 0.5, *_interval(a - 0.5, a10, a01, -0.5, 0.5, level))
     b, b10, b01 = _placements(*scores_b)
     if len(a10) != len(b10) or len(a01) != len(b01):
         raise ValueError("both models must be scored on the same records")
-    return (a - b, *_interval(a - b, a10 - b10, a01 - b01, -1.0, 1.0))
+    return (a - b, *_interval(a - b, a10 - b10, a01 - b01, -1.0, 1.0, level))
 
 
 def tpr_at_1pct_fpr(sf, st):
@@ -79,8 +80,10 @@ def tpr_at_1pct_fpr(sf, st):
     return float(np.mean(np.asarray(sf) > np.quantile(st, 0.99)))
 
 
-def judge(name, role, after, reference, before=None, noise=(), margin=0.05, known_null=False):
-    """Evaluate one attack. Each model argument is (deleted scores, holdout scores)."""
+def judge(name, role, after, reference, before=None, noise=(), margin=0.05, known_null=False,
+          leak_level=LEVEL):
+    """Evaluate one attack. Each model argument is (deleted scores, holdout scores). `leak_level`: confidence level of
+    the interval that can show a leak; a joint audit raises it, because it has several chances of a false alarm."""
     if reference is None and not known_null:
         raise ValueError("a reference is required unless the null is known by design")
     auc, lo, hi = auc_ci(*after)
@@ -94,14 +97,19 @@ def judge(name, role, after, reference, before=None, noise=(), margin=0.05, know
             "noise_floor": max((abs(g) for g in noise_gaps), default=None)}
     threshold = max(out["noise_floor"], MIN_EFFECT) if noise_gaps else (MIN_EFFECT if known_null else margin)
     out["leak_threshold"] = threshold
+    if leak_level != LEVEL:
+        glo_leak, ghi_leak = gap_ci(after, reference, leak_level)[1:]
+        out |= {"leak_level": leak_level, "leak_gap_ci": [glo_leak, ghi_leak]}
+    else:
+        glo_leak, ghi_leak = glo, ghi
     enough = min(len(after[0]), len(after[1])) >= MIN_RECORDS
     if role == UPDATE:
-        out["finding"] = "leak" if enough and glo > threshold else "reported"
+        out["finding"] = "leak" if enough and glo_leak > threshold else "reported"
         return out
     out["before_gap_ci95"] = None if before is None else list(gap_ci(before, reference)[1:])
     b = out["before_gap_ci95"]
     out["has_power"] = bool(enough and b is not None and (b[0] > margin or b[1] < -margin))
-    if enough and (glo > threshold or ghi < -threshold):
+    if enough and (glo_leak > threshold or ghi_leak < -threshold):
         out["finding"] = "leak"
     elif not out["has_power"]:
         out["finding"] = "no_power"
@@ -110,6 +118,54 @@ def judge(name, role, after, reference, before=None, noise=(), margin=0.05, know
     else:
         out["finding"] = "inconclusive"
     return out
+
+
+TAIL_SHARES = (0.01, 0.05)
+
+
+def missed_records_test(deleted, holdout):
+    """Were a *few* of the deleted records missed? An average such as the AUC barely moves then, but those records are
+    extreme. Count the deleted records among the top 1% and top 5% of all scores. If the model saw neither group, each
+    record is equally likely to be there, so the count is hypergeometric: an exact test, without a fitted
+    distribution. -> (p value corrected for the two looks, detail of the more extreme look)"""
+    a, b = np.asarray(deleted, float), np.asarray(holdout, float)
+    n = len(a) + len(b)
+    allv = np.concatenate([a, b])
+    best = None
+    for share in TAIL_SHARES:
+        k = math.ceil(share * n)
+        cut = np.sort(allv)[-k]
+        top = np.greater_equal
+        if (allv >= cut).sum() > 2 * k and (allv > cut).any():   # ties at the cut would swamp the top: leave them out
+            top = np.greater
+        k, x = int(top(allv, cut).sum()), int(top(a, cut).sum())  # chosen without looking at the groups: still exact
+        p = float(hypergeom.sf(x - 1, n, len(a), k))
+        if best is None or p < best["p"]:
+            best = {"p": p, "share": share, "n_top": k, "n_deleted_in_top": x, "expected": k * len(a) / n}
+    return min(1.0, len(TAIL_SHARES) * best["p"]), best
+
+
+def extraction_test(after_only, reference_only):
+    """Ordinary answers can be completed by luck. Two models that never saw a record are equally likely to be the one
+    that does, so among the records only one of them completes, the split is a fair coin (exact McNemar test, one-sided)."""
+    n = after_only + reference_only
+    return float(binom.sf(after_only - 1, n, 0.5)) if n else 1.0
+
+
+def combine(parts):
+    """Verdict for several parts that hold the same records, from [(name, verdict, reasons)].
+
+    Any part with a leak is a leak; all parts must be clean for a clean verdict. For the second direction no correction
+    is needed: if at least one part still holds the data, calling the whole clean requires *that* part to pass, so the
+    chance is at most that part's own error rate (an intersection-union test). For the first direction the chances of a
+    false alarm add up, so the caller must run each statistical test at 1 - 0.05 / (number of tests) (Bonferroni)."""
+    if not parts:
+        raise ValueError("nothing to combine")
+    for want in (LEAK, UNSURE, CLEAN):
+        hit = [(n, r) for n, v, r in parts if v == want]
+        if hit and (want != CLEAN or len(hit) == len(parts)):
+            return want, [f"{n}: {x}" for n, reasons in hit for x in reasons]
+    raise ValueError("unknown verdict")
 
 
 def verdict(results, n_deleted, n_holdout, margin):
@@ -123,11 +179,12 @@ def verdict(results, n_deleted, n_holdout, margin):
                 why.append(f"{r['name']}: comparing the versions before and after exposes the deleted records more "
                            f"than the reference update does (AUC gap {r['gap']:+.3f})")
             else:
+                ci = r.get("leak_gap_ci", r["gap_ci95"])
                 base = "the reference" if r["reference_source"] == "reference model" else "never-planted canaries"
                 side = "still treats the deleted records like training data" if r["gap"] > 0 else \
                     "is unusually bad on the deleted records, which also reveals them (over-correction)"
                 why.append(f"{r['name']}: the updated model {side} compared with {base} "
-                           f"(AUC gap {r['gap']:+.3f}, 95% CI {r['gap_ci95'][0]:+.3f} to {r['gap_ci95'][1]:+.3f}, "
+                           f"(AUC gap {r['gap']:+.3f}, {100 * r.get('leak_level', LEVEL):g}% CI {ci[0]:+.3f} to {ci[1]:+.3f}, "
                            f"threshold {r['leak_threshold']:.3f})")
         return LEAK, why
     if n < MIN_RECORDS:

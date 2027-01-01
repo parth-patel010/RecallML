@@ -8,7 +8,9 @@ for canaries repeated 1, 4 and 16 times in the training data, because memorisati
 
     pip install -e ".[llm]"
     python examples/validate_llm.py --model HuggingFaceTB/SmolLM2-135M --out runs/smollm
---model is a Hugging Face name (downloaded once) or a local directory. Writes <out>/results.md and results.json."""
+--model is a Hugging Face name (downloaded once) or a local directory. --seeds 10 repeats everything with 10 independent sets
+of canaries, tickets and adapters, to see how often a verdict is wrong. Writes <out>/results.md and results.json after every
+audit; run the same command again to continue after an interruption."""
 import argparse
 import json
 import random
@@ -77,38 +79,63 @@ def main():
     p.add_argument("--batch", type=int, default=16)
     p.add_argument("--rank", type=int, default=16)
     p.add_argument("--lr", type=float, default=5e-4)
+    p.add_argument("--seeds", type=int, default=1, help="number of independent repetitions")
     a = p.parse_args()
     out = Path(a.out)
     base = a.model
     if not Path(base).is_dir():
         from huggingface_hub import snapshot_download
         base = snapshot_download(a.model, allow_patterns=["*.json", "*.safetensors", "*.txt", "*.model"])
-    if not (out / "canaries").exists():
-        make_canaries(out / "canaries", a.canaries, a.controls, seed=1)
-    ins, ctl = out / "canaries/insert.jsonl", out / "canaries/control.jsonl"
-    secret, data = [r["text"] for r in read_jsonl(ins)], tickets(a.tickets, 0)
-    finetune(base, data, out / "clean", a, 2)
-    rows = []
-    for k in map(int, a.repeats.split(",")):
-        finetune(base, data + secret * k, out / f"before_x{k}", a, 1)
-        finetune(base, data + secret[::2] * k, out / f"half_x{k}", a, 3)
-        for truth, after in (("clean", "clean"), ("half", f"half_x{k}"), ("no-op", f"before_x{k}")):
-            body, run = audit_llm(out / after, ins, ctl, model_before=out / f"before_x{k}", base_model=base)
-            v, x = body["verdict"], body["attacks"][0]
-            rows.append({"repeats": k, "truth": truth, "verdict": v, "before_auc": x["before_auc"], "after_auc": x["auc"],
-                         "extracted": body["checks"][0]["n_extracted"], "seconds": run["timing"]["total_seconds"],
-                         "judgement": "right" if v == RIGHT[truth] else "WRONG" if v == WRONG[truth] else "cannot tell"})
-            print(rows[-1], flush=True)
     dev = torch.cuda.get_device_name() if torch.cuda.is_available() else "CPU"
+    settings = {k: v for k, v in vars(a).items() if k not in ("seeds", "repeats", "out")}
+    rows, saved = [], out / "results.json"
+    if saved.is_file():
+        old = json.loads(saved.read_text())
+        if old["settings"] != settings:
+            raise SystemExit(f"{saved} was made with other settings; choose another --out")
+        rows = old["rows"]
+    out.mkdir(parents=True, exist_ok=True)
+    for seed in range(1, a.seeds + 1):
+        d, off = out / f"seed{seed}", 10 * (seed - 1)
+        if not (d / "canaries").exists():
+            make_canaries(d / "canaries", a.canaries, a.controls, seed=1 + off)
+        ins, ctl = d / "canaries/insert.jsonl", d / "canaries/control.jsonl"
+        secret, data = [r["text"] for r in read_jsonl(ins)], tickets(a.tickets, off)
+        for k in map(int, a.repeats.split(",")):
+            todo = [t for t in RIGHT if not any((r["seed"], r["repeats"], r["truth"]) == (seed, k, t) for r in rows)]
+            if not todo:
+                continue
+            finetune(base, data, d / "clean", a, 2 + off)
+            finetune(base, data + secret * k, d / f"before_x{k}", a, 1 + off)
+            finetune(base, data + secret[::2] * k, d / f"half_x{k}", a, 3 + off)
+            after = {"clean": "clean", "half": f"half_x{k}", "no-op": f"before_x{k}"}
+            for truth in todo:
+                body, run = audit_llm(d / after[truth], ins, ctl, model_before=d / f"before_x{k}", base_model=base)
+                v, x = body["verdict"], body["attacks"][0]
+                rows.append({"seed": seed, "repeats": k, "truth": truth, "verdict": v, "before_auc": x["before_auc"],
+                             "after_auc": x["auc"], "extracted": body["checks"][0]["n_extracted"],
+                             "seconds": run["timing"]["total_seconds"],
+                             "judgement": "right" if v == RIGHT[truth] else "WRONG" if v == WRONG[truth] else "cannot tell"})
+                print(rows[-1], flush=True)
+                saved.write_text(json.dumps({"settings": settings, "device": dev, "rows": rows}, indent=1))
+                (out / "results.md").write_text(report(a, dev, rows))
+    print("\n" + report(a, dev, rows))
+
+
+def report(a, dev, rows):
     L = [f"Model `{a.model}`, {dev}, {a.canaries} canaries, {a.controls} controls, {a.tickets} tickets, {a.epochs} epochs, "
          f"LoRA rank {a.rank}, learning rate {a.lr}", "",
-         "| Canary repeats | Truth | Verdict | AUC before | AUC after | Secrets extracted | Audit time | |",
-         "|---:|---|---|---:|---:|---:|---:|---|"]
-    L += [f"| {r['repeats']} | {r['truth']} | {r['verdict'].replace('_', ' ')} | {r['before_auc']:.3f} | {r['after_auc']:.3f} "
-          f"| {r['extracted']} of {a.canaries} | {r['seconds']:.0f}s | {r['judgement']} |" for r in rows]
-    (out / "results.md").write_text("\n".join(L) + "\n")
-    (out / "results.json").write_text(json.dumps({"settings": vars(a), "device": dev, "rows": rows}, indent=1))
-    print("\n" + "\n".join(L))
+         "| Canary repeats | Truth | Runs | Right | Cannot tell | WRONG | AUC before | AUC after | Secrets extracted | Audit time |",
+         "|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for k, t in dict.fromkeys((r["repeats"], r["truth"]) for r in rows):
+        g = [r for r in rows if (r["repeats"], r["truth"]) == (k, t)]
+        n = [sum(r["judgement"] == j for r in g) for j in ("right", "cannot tell", "WRONG")]
+        m = {c: sum(r[c] for r in g) / len(g) for c in ("before_auc", "after_auc", "extracted", "seconds")}
+        L.append(f"| {k} | {t} | {len(g)} | {n[0]} | {n[1]} | {n[2]} | {m['before_auc']:.3f} | {m['after_auc']:.3f} "
+                 f"| {m['extracted']:.0f} of {a.canaries} | {m['seconds']:.0f}s |")
+    if len({r["seed"] for r in rows}) > 1:
+        L += ["", "AUCs, extracted secrets and times are averages over the runs."]
+    return "\n".join(L) + "\n"
 
 
 if __name__ == "__main__":

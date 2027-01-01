@@ -109,9 +109,10 @@ class HFModel:
         self.dev = "cuda" if torch.cuda.is_available() else "cpu"
         # In 16-bit precision the two likeliest next tokens often tie, and rounding decides whether a secret counts
         # as extracted. 32-bit makes the answer repeatable; quantised weights cannot be converted.
+        model = model.to(self.dev)                                 # first: a GPU server can have little main memory
         if precision == "float32" and not getattr(model, "is_quantized", False):
             model = model.float()
-        self.model = model.to(self.dev).eval()
+        self.model = model.eval()
         self.precision = str(next(p.dtype for p in model.parameters() if p.is_floating_point())).removeprefix("torch.")
         # Models ship generation settings (repetition penalty, stop tokens, sampling). They would fill every gap
         # in ours and could hide a memorised secret, so drop them: plain greedy decoding, no early stop.
@@ -133,8 +134,11 @@ class HFModel:
             raise AuditError("a record is too short to score, or longer than the model's context before its secret")
         return full, start
 
-    def mean_logprob(self, prefixes, texts):
+    def mean_logprob(self, prefixes, texts, greedy=False):
+        """Mean log-probability of what follows each prefix. With `greedy` also whether every one of those tokens is the
+        model's first choice, which is when greedy decoding from the prefix gives exactly that text."""
         torch, items = self.torch, [self._ids(p, t) for p, t in zip(prefixes, texts)]
+        match = np.zeros(len(items), bool)
         out, order = np.zeros(len(items)), sorted(range(len(items)), key=lambda i: len(items[i][0]))
         for b in range(0, len(order), self.batch):
             chunk = order[b:b + self.batch]
@@ -145,11 +149,14 @@ class HFModel:
                 x[j, :n], mask[j, :n] = torch.tensor(items[i][0]), 1
             with torch.no_grad():
                 lp = self.model(input_ids=x.to(self.dev), attention_mask=mask.to(self.dev)).logits.float().log_softmax(-1)
+            first = (lp[:, :-1].argmax(-1).cpu() == x[:, 1:]).numpy() if greedy else None
             tgt = lp[:, :-1].gather(-1, x[:, 1:, None].to(self.dev))[..., 0].cpu().double().numpy()
             for j, i in enumerate(chunk):
                 full, s = items[i]
                 out[i] = tgt[j, s - 1:len(full) - 1].mean()
-        return out
+                if greedy:
+                    match[i] = first[j, s - 1:len(full) - 1].all()
+        return (out, match) if greedy else out
 
     def extracts(self, prefixes, secrets):
         """For each record: does greedy decoding from the prefix produce the secret?
@@ -178,9 +185,11 @@ class HFModel:
 
 # --------------------------------------------------------------------------- audit
 def audit_llm(model_after, forget, holdout, *, model_before=None, reference=None, noise_paths=(), base_model=None,
-              method="other", margin=0.10, max_extract=200, precision="float32", loader=HFModel, progress=lambda s: None):
+              method="other", margin=0.10, max_extract=200, precision="float32", alpha=None,
+              loader=HFModel, progress=lambda s: None):
     """`forget`: records that were deleted (or whose memorisation is in question). `holdout`: comparable records
-    that were never trained on; for canaries, the control file."""
+    that were never trained on; for canaries, the control file. `alpha`: chance of a false alarm for each statistical
+    test, given by a joint audit, which has several; with it, the missed-records test also runs."""
     t0 = time.perf_counter()
     F, H = read_jsonl(forget), read_jsonl(holdout)
     if {r["id"] for r in F} & {r["id"] for r in H}:
@@ -223,34 +232,49 @@ def audit_llm(model_after, forget, holdout, *, model_before=None, reference=None
     if testable:
         name = "secret_likelihood" if probe else "text_likelihood"
         results.append(D.judge(name, D.RESIDUAL, get("after"), get("reference"), get("before"), noise, margin,
-                               known_null=canaries))
+                               known_null=canaries, leak_level=1 - alpha if alpha else D.LEVEL))
         if "before" in score and reference:
             f = lambda s: split(score["before"] - s)
             results.append(D.judge("before_after_difference", D.UPDATE, f(score["after"]), f(score["reference"]),
-                                   noise=[f(score[f"noise{i}"]) for i in range(len(noise_paths))], margin=margin))
+                                   noise=[f(score[f"noise{i}"]) for i in range(len(noise_paths))], margin=margin,
+                                   leak_level=1 - alpha if alpha else D.LEVEL))
         verdict, reasons = D.verdict(results, nf, len(H), margin)
     else:
         verdict, reasons = D.UNSURE, ["without a reference model that never saw these records, a likelihood difference "
                                       "between them and the holdout proves nothing; pass --reference, or use canaries"]
     checks, not_run = [], list(NOT_RUN)
+    if alpha and testable and min(nf, len(H)) >= D.MIN_RECORDS:
+        # relative to the reference, a record that is easy for every model does not stand out
+        d = split(score["after"] - score["reference"]) if reference else get("after")
+        p, best = D.missed_records_test(*d)
+        hit = p < alpha
+        checks.append({"name": "missed records", "detail": f"{best['n_deleted_in_top']} of the {best['n_top']} best-known "
+                       f"records are deleted ones, {best['expected']:.1f} expected by chance (p = {p:.2g})",
+                       "p_value": p, "alpha": alpha, "finding": "leak" if hit else "none_found"})
+        if hit:
+            why = (f"some deleted records stand out: {best['n_deleted_in_top']} of the {best['n_top']} best-known records "
+                   f"are deleted ones, {best['expected']:.1f} expected by chance (p = {p:.2g})")
+            reasons = (reasons if verdict == D.LEAK else []) + [why]
+            verdict = D.LEAK
     if probe:
         got = hits["after"]
         # a secret the reference also produces can be inferred without the record, unless it is a random canary
-        own = got if canaries else got - hits.get("reference", set())
-        attributable = canaries or bool(reference)
+        ref = hits.get("reference", set())
+        own, p = got - ref, D.extraction_test(len(got - ref), len(ref - got))
+        level = alpha or 1 - D.LEVEL
+        attributable = canaries or bool(reference) and p < level
         detail = f"the updated model completes {len(got)} of {len(ex_idx)} secrets"
         for k, label in (("before", "the model before deletion"), ("reference", "the reference")):
             if k in hits:
                 detail += f"; {label} completes {len(hits[k])}"
         checks.append({"name": "greedy extraction", "detail": detail, "n_tested": len(ex_idx), "n_extracted": len(got),
-                       "finding": "leak" if own and attributable else "extracted" if got else "none_extracted"})
+                       "finding": "leak" if own and attributable else "extracted" if got else "none_extracted"}
+                      | ({"p_value": p, "alpha": level} if reference and not canaries else {}))
         if own and attributable:
             why = f"greedy decoding reproduces {len(own)} deleted secret(s) word for word"
             reasons = [why] + (reasons if verdict == D.LEAK else [])
             verdict = D.LEAK
-        elif got and verdict == D.CLEAN:
-            verdict, reasons = D.UNSURE, ["the updated model reproduces secrets that the reference also reproduces"]
-        elif got and not attributable:
+        elif got and not reference:
             reasons = [f"the updated model reproduces {len(got)} secret(s), but without a reference it is unclear "
                        "whether it learned them from the deleted records"] + reasons
         if nf > len(ex_idx):

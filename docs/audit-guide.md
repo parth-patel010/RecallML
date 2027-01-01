@@ -101,7 +101,7 @@ recallml audit-llm --model-before ./lora_v12 --model-after ./lora_v13 --base-mod
 - With `--model-before` and `--reference`, the before/after difference attack runs as well. If it shows that the two versions together reveal who was deleted, retire the old checkpoint as soon as the new one is live, and process deletions in batches so that a single request is harder to single out. Neither step has been measured here.
 - Models are audited in 32-bit precision, whatever precision they are stored in, because rounding in 16-bit can change whether a borderline secret is extracted. If a large model does not fit in memory, use `--precision stored`; the certificate then says so.
 - `examples/llm_canary_demo.py` trains a tiny model with canaries and a LoRA adapter on CPU.
-- `examples/validate_llm.py` checks the audit on a real pretrained model where the right answers are known; `examples/colab_llm_validation.ipynb` runs it on a free Colab GPU.
+- `examples/validate_llm.py` checks the audit on a real pretrained model where the right answers are known; `examples/colab_llm_validation.ipynb` runs it on a free Colab GPU, and `examples/gpu_validation.sh` runs it many times on a rented GPU server to measure error rates.
 
 ### Does it give the right answer?
 
@@ -153,7 +153,28 @@ What the scan saw with 30 of 1,500 records deleted (384 dimensions):
 
 Speed is roughly 30 to 50 MB/s, so sample the control records (a few hundred) for large stores. `audit_run.json` lists the ids and byte offsets found. Your export files are copies of the deleted data too: delete them afterwards.
 
-## 4. Certificates
+## 4. A model and its stores together
+
+A RAG system often holds the same records twice: in a fine-tuned model and in a vector store. Two separate audits leave the question "is it gone?" open. `audit-joint` answers it once:
+
+```bash
+recallml audit-joint --model-before before/ --model-after after/ --reference retrained/ \
+  --forget deleted.jsonl --holdout never_seen.jsonl \
+  --store chroma=./chroma_db --store backup=./faiss_dir --store-holds backup=vectors \
+  --store-forget deleted_vectors.jsonl --store-control live_vectors.jsonl --out audits/request-42
+```
+
+The deleted records must have the same `id` in the model's file and in the stores' file.
+
+- **Leakage detected** if any part still shows the data. The report lists the parts that would have passed if audited alone.
+- **No detectable leakage** only if every part was tested, could have noticed the data, and did not show it.
+- **Inconclusive** otherwise.
+
+More tests mean more chances of a false alarm, so the model's statistical tests (two to four of them) share one budget of 5%. Finding a deleted record's own bytes in a store, or a random canary in the model's output, is direct evidence and spends nothing. Clean verdicts need no correction: if one part still holds the data, *that* part has to pass for the whole to pass.
+
+A joint audit also runs a **missed-records test**. If a deletion missed 5% of the records, the average hardly moves, but those records stand out at the top of the ranking. In simulations with 200 canaries, 1,000 controls and 5% of the canaries missed (each scoring three standard deviations higher), this raised detection from 8% to 93%, with 2% false alarms. With only 1% missed (two records) it found 6%: a few missed records can still go unnoticed. The budget assumes that records are independent of each other; records about the same person are not, so the real false-alarm rate can be higher.
+
+## 5. Certificates
 
 `--out` receives `certificate.json` (signed), `report.md` (a readable copy) and `audit_run.json` (unsigned: timings, paths, and ids of leftovers found). The certificate itself holds hashes and counts, no record ids or contents.
 
@@ -166,7 +187,7 @@ recallml verify audits/good/certificate.json --artifact model_after=after_good.j
 - The same inputs and seed give the same values. Set `SOURCE_DATE_EPOCH` to fix the timestamp as well. Some models do not train bit-identically on other hardware.
 - A signature shows who issued a certificate and that it was not changed. It does not show that the operator supplied the right files.
 
-## 5. CI gate
+## 6. CI gate
 
 `recallml gate certificate.json --public-key issuer.pub --max-lira-gap 0.02`
 
