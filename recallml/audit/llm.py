@@ -109,9 +109,10 @@ class HFModel:
         self.dev = "cuda" if torch.cuda.is_available() else "cpu"
         # In 16-bit precision the two likeliest next tokens often tie, and rounding decides whether a secret counts
         # as extracted. 32-bit makes the answer repeatable; quantised weights cannot be converted.
+        model = model.to(self.dev)                                 # first: a GPU server can have little main memory
         if precision == "float32" and not getattr(model, "is_quantized", False):
             model = model.float()
-        self.model = model.to(self.dev).eval()
+        self.model = model.eval()
         self.precision = str(next(p.dtype for p in model.parameters() if p.is_floating_point())).removeprefix("torch.")
         # Models ship generation settings (repetition penalty, stop tokens, sampling). They would fill every gap
         # in ours and could hide a memorised secret, so drop them: plain greedy decoding, no early stop.

@@ -27,10 +27,9 @@ if [ ! -f $O/test/passed ]; then
 fi
 
 echo "== full run, at most $HOURS hours; progress is in $O/*.log"
-pack() {
-  cp benchmarks/rag_deletion/results/stores.json $O/ 2>/dev/null || true
-  .venv/bin/python benchmarks/rag_deletion/report.py --models $O/models --stores $O --out $O/report > /dev/null 2> $O/report.err || true
-  tar czf .results.tmp --exclude=work $O/models $O/report $O/*.log $O/packages.txt && mv .results.tmp recallml-results.tar.gz
+pack() {  # tar reports 1 when a log grows while it is read
+  tar czf .results.tmp $O/models $O/*.log $O/packages.txt $(ls -d $O/report 2>/dev/null) 2>/dev/null || [ $? -eq 1 ]
+  mv .results.tmp recallml-results.tar.gz
 }
 $gpu known --hours "$HOURS" --out $O/models --work $O/work >> $O/known.log 2>&1 & k=$!
 $gpu published --hours "$HOURS" --out $O/models --work $O/work >> $O/published.log 2>&1 & p=$!
@@ -41,7 +40,7 @@ while kill -0 $k 2>/dev/null || kill -0 $p 2>/dev/null; do
   echo "$(date +%H:%M)  known-answer models: $(ls $O/models/known/*.npz 2>/dev/null | wc -l)   published models: $(ls $O/models/published/*.npz 2>/dev/null | wc -l)   $(nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader)"
 done
 code=0; wait $k || code=1; wait $p || code=1
+.venv/bin/python benchmarks/rag_deletion/report.py --models $O/models --stores benchmarks/rag_deletion/results --out $O/report || true
 pack
-cat $O/report/report.md || true
 [ $code -eq 0 ] && echo "ALL DONE: copy recallml-results.tar.gz before you destroy the server" \
   || { echo "ONE PART FAILED: see the end of $O/known.log and $O/published.log"; tail -n 5 $O/known.log $O/published.log; exit 1; }
