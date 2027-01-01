@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The GPU half of the benchmark on a rented Ubuntu server (one NVIDIA GPU with 24 GB or more, 60 GB of free disk).
+# The GPU half of the benchmark on a rented Ubuntu server (one NVIDIA GPU with 40 GB or more, 60 GB of free disk).
 # Usage, from the repository root:  bash benchmarks/rag_deletion/run_gpu.sh
 # First a two-minute test, then both experiments side by side for at most HOURS (default 2.2). Safe to run again: it
 # continues where it stopped. Everything worth keeping ends up in recallml-results.tar.gz.
@@ -31,9 +31,19 @@ pack() {  # tar reports 1 when a log grows while it is read
   tar czf .results.tmp $O/models $O/*.log $O/packages.txt $(ls -d $O/report 2>/dev/null) 2>/dev/null || [ $? -eq 1 ]
   mv .results.tmp recallml-results.tar.gz
 }
-$gpu known --hours "$HOURS" --out $O/models --work $O/work >> $O/known.log 2>&1 & k=$!
-$gpu published --hours "$HOURS" --out $O/models --work $O/work >> $O/published.log 2>&1 & p=$!
-trap 'kill $k $p 2>/dev/null || true' INT TERM
+end=$(awk "BEGIN {print int($(date +%s) + 3600 * $HOURS)}")
+keep_going() {  # finished models are saved, so after a crash start again, a few times
+  local left try
+  for try in 1 2 3 4 5 6; do
+    left=$(awk "BEGIN {print ($end - $(date +%s)) / 3600}")
+    $gpu "$1" --hours "$left" --out $O/models --work $O/work >> "$O/$1.log" 2>&1 && return 0
+    echo "$(date +%H:%M)  $1 stopped (attempt $try), see $O/$1.log"
+    sleep 5
+  done
+  return 1
+}
+keep_going known & k=$!
+keep_going published & p=$!
 while kill -0 $k 2>/dev/null || kill -0 $p 2>/dev/null; do
   sleep 60
   pack

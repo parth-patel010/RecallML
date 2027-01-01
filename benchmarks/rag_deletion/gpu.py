@@ -180,7 +180,7 @@ def published(a, end):
         plan.write_text(json.dumps(checkpoints(), indent=1))
     todo = [("before", f"{LLAMA}_full"), ("reference", f"{LLAMA}_retain90")] + [(k, n) for k, n in json.loads(plan.read_text())]
     todo = [(k, n) for k, n in todo if not (d / f"{n}.npz").is_file()][:a.limit]
-    ahead, failed = [], 0
+    ahead, failed, skipped = [], 0, 0
     while todo or ahead:
         while todo and len(ahead) < 3:
             k, n = todo.pop(0)
@@ -195,12 +195,14 @@ def published(a, end):
             score(work / n, d / f"{n}.npz", F + H, tofu.CHAT, batch=a.score_batch, method=k, model=n)
             failed = 0
         except Exception as e:
-            failed += 1
+            failed, skipped = failed + 1, skipped + 1
             print(f"FAILED {n}: {type(e).__name__}: {str(e)[:200]}", flush=True)
             if failed >= 5 or k in ("before", "reference"):
                 raise SystemExit("stopping: this will not get better by itself")
         finally:
             shutil.rmtree(work / n, ignore_errors=True)
+    if skipped:
+        raise SystemExit(f"{skipped} models failed; run again to retry them")
 
 
 def main():
@@ -225,6 +227,8 @@ def main():
     a = p.parse_args()
     if torch.cuda.is_available():
         torch.backends.cuda.matmul.allow_tf32 = False     # 32-bit means 32-bit
+        # PyTorch keeps freed memory for itself. Without a limit one of the two processes takes the whole GPU.
+        torch.cuda.set_per_process_memory_fraction({"known": 0.35, "published": 0.6}[a.what])
     {"known": known, "published": published}[a.what](a, time.time() + 3600 * a.hours)
 
 
